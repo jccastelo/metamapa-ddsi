@@ -1,0 +1,78 @@
+@startuml diagrama_de_clases
+
+
+' CLASES, INTERFACES Y ENUMS '
+
+
+' definir si obtener hechos a partir de las fuentes o ambos
+class Coleccion {
+    - titulo
+    - descripcion
+    - criterioDePertenencia
+    - fuente:Fuente
+    - hechos:Map<Hecho>
+}
+
+class Hecho {
+    - titulo
+    - descripcion
+    - categoria
+    - lugar
+    - fecha
+    - fechaDeCarga
+    - contenidoMultimedia
+    - estaEliminado:Boolean
+    - origen:Fuente
+}
+
+interface Fuente {
+    + traerHechos():void
+}
+
+class FuenteEstatica {
+    - pathArchivoCsv:String
+    --
+    + traerHechos():void
+}
+
+class FuenteDinamica {
+    --
+    + traerHechos():void
+}
+
+class FuenteProxy {
+    --
+    + traerHechos():void
+}
+
+
+
+class SolicitudDeEliminacion {
+
+}
+
+
+class Visualizador {
+
+}
+
+class Contribuyente {
+
+}
+
+class Administrador {
+
+}
+
+
+
+' RELACIONES '
+
+Coleccion --> Fuente
+
+FuenteEstatica .u.|> Fuente
+FuenteDinamica .u.|> Fuente
+FuenteProxy .u.|> Fuente
+
+
+@enduml
