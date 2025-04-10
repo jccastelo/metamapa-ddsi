@@ -4,75 +4,162 @@
 ' CLASES, INTERFACES Y ENUMS '
 
 
-' definir si obtener hechos a partir de las fuentes o ambos
 class Coleccion {
-    - titulo
-    - descripcion
-    - criterioDePertenencia
+    - titulo:String
+    - descripcion:String
+    - criterioDePertenencia:Criterio
     - fuente:Fuente
-    - hechos:Map<Hecho>
+    - hechos:List<Hecho>
+    --
+    + agregarHecho():void
 }
+
 
 class Hecho {
-    - titulo
-    - descripcion
-    - categoria
-    - lugar
-    - fecha
-    - fechaDeCarga
-    - contenidoMultimedia
+    - titulo:String
+    - descripcion:String
+    - categoria:Categoria
+    - contenidoMultimedia:ContenidoMultimedia
+    - longitud:String
+    - latitud:String
+    - fechaAcontecimiento:LocalTime
+    - fechaDeCarga:LocalTime
+    - origen:Origen
     - estaEliminado:Boolean
-    - origen:Fuente
 }
 
+enum Origen {
+    MANUAL
+    DATASET
+    CONTRIBUYENTE
+}
+
+class ContenidoMultimedia {
+    - path:String
+    - descripcion:String
+    - tipoDeContenido:TipoDeContenido
+}
+
+enum TipoDeContenido {
+    FOTO
+    VIDEO
+    AUDIO
+}
+
+
+
 interface Fuente {
-    + traerHechos():void
+    + extraerHechos():List<Hecho>
 }
 
 class FuenteEstatica {
     - pathArchivoCsv:String
     --
-    + traerHechos():void
+    + extraerHechos():void
 }
 
 class FuenteDinamica {
     --
-    + traerHechos():void
+    + extraerHechos():void
 }
 
 class FuenteProxy {
     --
-    + traerHechos():void
+    + extraerHechos():void
 }
 
 
 
-class SolicitudDeEliminacion {
+class Criterio {
 
 }
 
+
+class Usuario {
+    - nombre:String
+    - apellido:String
+    - edad:Integer
+    - rol:RolUsuario
+    - hechosAportados:Integer
+    --
+    modificarRol():void
+}
+
+' queda pendiende COMO SUBE ESOS HECHOS'
+interface RolUsuario {
+    + obtenerHechos(coleccion:Coleccion):List<Hecho>
+    + subirHecho(hecho:Hecho):void
+    + SolicitarEliminacion(hecho:Hecho):void
+}
 
 class Visualizador {
-
+    + obtenerHechos(coleccion:Coleccion):List<Hecho>
+    + subirHecho(hecho:Hecho):void
+    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Contribuyente {
-
+    + obtenerHechos(coleccion:Coleccion):List<Hecho>
+    + subirHecho(hecho:Hecho):void
+    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Administrador {
-
+    + obtenerHechos(coleccion:Coleccion):List<Hecho>
+    + subirHecho(hecho:Hecho):void
+    + crearColeccion():void
+    + SolicitarEliminacion(hecho:Hecho):void
+    + aceptarEliminacion(solicitud:SolicitudDeEliminacion):void
+    + rechazarEliminacion(solicitud:SolicitudDeEliminacion):void
 }
 
+class SolicitudDeEliminacion {
+    - solicitante:Usuario
+    - hechoAEliminar:Hecho
+    - motivoDeEliminacion:String
+    - estadoSolicitud:EstadoSolicitud
+    - administradorQueReviso:Usuario
+    --
+    + actualizarEstado(estado:EstadoSolicitud):void
+    + actualizarHecho():void
+}
+
+enum EstadoSolicitud {
+    PENDIENTE
+    CONFIRMADA
+    RECHAZADA
+}
 
 
 ' RELACIONES '
 
 Coleccion --> Fuente
+Coleccion --> "*" Hecho
+Coleccion --> Criterio
 
-FuenteEstatica .u.|> Fuente
-FuenteDinamica .u.|> Fuente
-FuenteProxy .u.|> Fuente
+Fuente ..> Hecho
 
+Hecho --> Origen
+Hecho --> ContenidoMultimedia
+ContenidoMultimedia --> TipoDeContenido
+
+FuenteEstatica ..|> Fuente
+FuenteDinamica ..|> Fuente
+FuenteProxy ..|> Fuente
+
+Usuario --> RolUsuario
+
+RolUsuario ..> Coleccion
+RolUsuario ..> Hecho
+
+Visualizador ..|> RolUsuario
+Contribuyente ..|> RolUsuario
+Administrador ..|> RolUsuario
+
+Administrador ..> SolicitudDeEliminacion
+
+SolicitudDeEliminacion --> EstadoSolicitud
+SolicitudDeEliminacion --> "*" Usuario
+SolicitudDeEliminacion --> Hecho
 
 @enduml
