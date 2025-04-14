@@ -21,7 +21,7 @@ interface CriterioDePertenencia {
 }
 
 class CriterioCategoria {
-    - categoria:String
+    - categoria:Categoria
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -49,13 +49,14 @@ class CriterioCompuesto {
 class Hecho {
     - titulo:String
     - descripcion:String
-    - categoria:String
+    - categoria:List<Categoria>
     - contenidoMultimedia:ContenidoMultimedia
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalTime
     - fechaDeCarga:LocalTime
     - origen:Origen
     - estaEliminado:Boolean
+    - usuario:Usuario
 }
 
 class Ubicacion {
@@ -81,7 +82,9 @@ enum TipoDeContenido {
     AUDIO
 }
 
-
+class Categoria{
+    -nombreCategoria :String
+}
 
 interface Fuente {
     + extraerHechos():List<Hecho>
@@ -167,12 +170,15 @@ Fuente ..> Hecho
 Hecho --> Origen
 Hecho --> Ubicacion
 Hecho --> ContenidoMultimedia
+Hecho --> Categoria
 ContenidoMultimedia --> TipoDeContenido
 
 CriterioCategoria ..|> CriterioDePertenencia
+CriterioCategoria --> Categoria
 CriterioFecha ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
 CriterioCompuesto ..|> CriterioDePertenencia
+
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
