@@ -9,7 +9,7 @@ class Coleccion {
     - descripcion:String
     - criterioDePertenencia:CriterioDePertenencia
     - fuente:Fuente
-    - hechos:Map<Hecho>
+    - hechos:List<Hecho>
     --
     + agregarHecho():void
 }
@@ -56,7 +56,7 @@ class Hecho {
     - fechaDeCarga:LocalTime
     - origen:Origen
     - estaEliminado:Boolean
-    - usuario:Usuario
+    - contribuyente:Contribuyente
 }
 
 class Ubicacion {
@@ -120,48 +120,48 @@ class FiltroFecha{
 }
 
 
-class Usuario {
+'class Usuario {
+'    - nombre:String
+'    - apellido:String
+'    - edad:Integer
+'    - rol:RolUsuario
+'    - hechosAportados:Integer
+'    --
+'    modificarRol():void
+'}
+
+
+'interface RolUsuario {
+'    + obtenerHechos(coleccion:Coleccion):Map<Hecho>
+'    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
+'}
+
+' redefine subirHecho porque primero deberia setear un nombre '
+'class Visualizador {
+'}
+
+class Contribuyente {
     - nombre:String
     - apellido:String
     - edad:Integer
-    - rol:RolUsuario
-    - hechosAportados:Integer
-    --
-    modificarRol():void
-}
 
-
-interface RolUsuario {
-    + obtenerHechos(coleccion:Coleccion):Map<Hecho>
-    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
-}
-
-' redefine subirHecho porque primero deberia setear un nombre '
-class Visualizador {
-    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
-    + buscarHechos(coleccion:Coleccion, filtros:List<Filtro>)
-}
-
-class Contribuyente {
-    + SolicitarEliminacion(hecho:Hecho):void
+'    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Administrador {
-    + crearColeccion():void
-    + aceptarEliminacion(solicitud:SolicitudDeEliminacion):void
-    + rechazarEliminacion(solicitud:SolicitudDeEliminacion):void
+    - nombre:String
 }
 
 class SolicitudDeEliminacion {
-    - solicitante:Usuario
+    - solicitante:Contribuyente
     - hechoAEliminar:Hecho
     - motivoDeEliminacion:String
     - estadoSolicitud:EstadoSolicitud
-    - administradorQueReviso:Usuario
-    --
-    + actualizarEstado(estado:EstadoSolicitud):void
+    - administradorQueReviso:Administrador
+
     + actualizarHecho():void
 }
+
 
 enum EstadoSolicitud {
     PENDIENTE
@@ -197,19 +197,19 @@ FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
 FuenteProxy ..|> Fuente
 
-Usuario --> RolUsuario
+'Usuario --> RolUsuario
 
-RolUsuario ..> Coleccion
-RolUsuario ..> Hecho
+'RolUsuario ..> Coleccion
+'RolUsuario ..> Hecho
 
-Visualizador ..|> RolUsuario
-Contribuyente ..|> RolUsuario
-Administrador ..|> RolUsuario
+'Visualizador ..|> RolUsuario
+'Contribuyente ..|> RolUsuario
+'Administrador ..|> RolUsuario
 
 Administrador ..> SolicitudDeEliminacion
 
 SolicitudDeEliminacion --> EstadoSolicitud
-SolicitudDeEliminacion --> "*" Usuario
+SolicitudDeEliminacion --> "*" Contribuyente
 SolicitudDeEliminacion --> Hecho
 
 @enduml
