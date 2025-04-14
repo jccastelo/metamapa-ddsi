@@ -12,6 +12,7 @@ class Coleccion {
     - hechos:List<Hecho>
     --
     + agregarHecho():void
+    + filtrarPor(filtro:Filtro) : List<Hecho>
 }
 
 
@@ -115,8 +116,15 @@ class FiltroTexto{
 }
 
 class FiltroFecha{
-    - fechaInicial:LocalTime
-    - fechaFinal:LocalTime
+    - fecha:LocalTime
+}
+
+class FiltroUbicacion{
+    - ubicacion:Ubicacion
+}
+
+class FiltroCategoria{
+    - categoria:Categoria
 }
 
 
@@ -175,6 +183,7 @@ enum EstadoSolicitud {
 Coleccion --> Fuente
 Coleccion --> "*" Hecho
 Coleccion --> CriterioDePertenencia
+Coleccion .u.> Filtro
 
 Fuente ..> Hecho
 
@@ -192,6 +201,8 @@ CriterioCompuesto ..|> CriterioDePertenencia
 
 FiltroFecha ..|> Filtro
 FiltroTexto ..|> Filtro
+FiltroUbicacion ..|> Filtro
+FiltroCategoria ..|> Filtro
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
