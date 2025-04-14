@@ -7,25 +7,54 @@
 class Coleccion {
     - titulo:String
     - descripcion:String
-    - criterioDePertenencia:Criterio
+    - criterioDePertenencia:CriterioDePertenencia
     - fuente:Fuente
-    - hechos:List<Hecho>
+    - hechos:Map<Hecho>
     --
     + agregarHecho():void
+}
+
+
+interface CriterioDePertenencia {
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioCategoria {
+    - categoria:String
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioFecha {
+    - fechaInicial:LocalTime
+    - fechaFinal:LocalTime
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioUbicacion {
+    - ubicacion:Ubicacion
+    --
+    +cumpleCriterio(hecho:Hecho):Boolean
 }
 
 
 class Hecho {
     - titulo:String
     - descripcion:String
-    - categoria:Categoria
+    - categoria:String
     - contenidoMultimedia:ContenidoMultimedia
-    - longitud:String
-    - latitud:String
+    - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalTime
     - fechaDeCarga:LocalTime
     - origen:Origen
     - estaEliminado:Boolean
+}
+
+class Ubicacion {
+    - longitud:Float
+    - latitud:Float
 }
 
 enum Origen {
@@ -70,10 +99,6 @@ class FuenteProxy {
 
 
 
-class Criterio {
-
-}
-
 
 class Usuario {
     - nombre:String
@@ -87,25 +112,21 @@ class Usuario {
 
 ' queda pendiende COMO SUBE ESOS HECHOS'
 interface RolUsuario {
-    + obtenerHechos(coleccion:Coleccion):List<Hecho>
+    + obtenerHechos(coleccion:Coleccion):Map<Hecho>
     + subirHecho(hecho:Hecho):void
     + SolicitarEliminacion(hecho:Hecho):void
 }
 
+' redefine subirHecho porque primero deberia setear un nombre '
 class Visualizador {
-    + obtenerHechos(coleccion:Coleccion):List<Hecho>
     + subirHecho(hecho:Hecho):void
-    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Contribuyente {
-    + obtenerHechos(coleccion:Coleccion):List<Hecho>
-    + subirHecho(hecho:Hecho):void
-    + SolicitarEliminacion(hecho:Hecho):void
+
 }
 
 class Administrador {
-    + obtenerHechos(coleccion:Coleccion):List<Hecho>
     + subirHecho(hecho:Hecho):void
     + crearColeccion():void
     + SolicitarEliminacion(hecho:Hecho):void
@@ -135,13 +156,18 @@ enum EstadoSolicitud {
 
 Coleccion --> Fuente
 Coleccion --> "*" Hecho
-Coleccion --> Criterio
+Coleccion --> CriterioDePertenencia
 
 Fuente ..> Hecho
 
 Hecho --> Origen
+Hecho --> Ubicacion
 Hecho --> ContenidoMultimedia
 ContenidoMultimedia --> TipoDeContenido
+
+CriterioCategoria ..|> CriterioDePertenencia
+CriterioFecha ..|> CriterioDePertenencia
+CriterioUbicacion ..|> CriterioDePertenencia
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
