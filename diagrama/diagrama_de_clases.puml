@@ -106,7 +106,18 @@ class FuenteProxy {
     + extraerHechos():void
 }
 
+interface Filtro{
+    -cumpleFiltro(Hecho unHecho)
+}
 
+class FiltroTexto{
+    -textoAFiltrar:String
+}
+
+class FiltroFecha{
+    - fechaInicial:LocalTime
+    - fechaFinal:LocalTime
+}
 
 
 class Usuario {
@@ -123,16 +134,16 @@ class Usuario {
 interface RolUsuario {
     + obtenerHechos(coleccion:Coleccion):Map<Hecho>
     + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
-    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 ' redefine subirHecho porque primero deberia setear un nombre '
 class Visualizador {
     + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
+    + buscarHechos(coleccion:Coleccion, filtros:List<Filtro>)
 }
 
 class Contribuyente {
-
+    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Administrador {
@@ -179,6 +190,8 @@ CriterioFecha ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
 CriterioCompuesto ..|> CriterioDePertenencia
 
+FiltroFecha ..|> Filtro
+FiltroTexto ..|> Filtro
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
