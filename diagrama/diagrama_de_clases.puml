@@ -36,7 +36,13 @@ class CriterioFecha {
 class CriterioUbicacion {
     - ubicacion:Ubicacion
     --
-    +cumpleCriterio(hecho:Hecho):Boolean
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioCompuesto {
+    - criterios:CriterioDePertenencia
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
 }
 
 
@@ -110,16 +116,16 @@ class Usuario {
     modificarRol():void
 }
 
-' queda pendiende COMO SUBE ESOS HECHOS'
+
 interface RolUsuario {
     + obtenerHechos(coleccion:Coleccion):Map<Hecho>
-    + subirHecho(hecho:Hecho):void
+    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
     + SolicitarEliminacion(hecho:Hecho):void
 }
 
 ' redefine subirHecho porque primero deberia setear un nombre '
 class Visualizador {
-    + subirHecho(hecho:Hecho):void
+    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
 }
 
 class Contribuyente {
@@ -127,9 +133,7 @@ class Contribuyente {
 }
 
 class Administrador {
-    + subirHecho(hecho:Hecho):void
     + crearColeccion():void
-    + SolicitarEliminacion(hecho:Hecho):void
     + aceptarEliminacion(solicitud:SolicitudDeEliminacion):void
     + rechazarEliminacion(solicitud:SolicitudDeEliminacion):void
 }
@@ -168,6 +172,7 @@ ContenidoMultimedia --> TipoDeContenido
 CriterioCategoria ..|> CriterioDePertenencia
 CriterioFecha ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
+CriterioCompuesto ..|> CriterioDePertenencia
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
