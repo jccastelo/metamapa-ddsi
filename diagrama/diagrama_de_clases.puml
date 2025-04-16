@@ -12,7 +12,7 @@ class Coleccion {
     - hechos:List<Hecho>
     --
     + agregarHecho():void
-    + filtrarPor(filtro:Filtro) : List<Hecho>
+    + filtrarPor(filtro:Filtro):List<Hecho>
 }
 
 
@@ -41,7 +41,7 @@ class CriterioUbicacion {
 }
 
 class CriterioCompuesto {
-    - criterios:CriterioDePertenencia
+    - criterios:List<CriterioDePertenencia>
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -84,7 +84,7 @@ enum TipoDeContenido {
 }
 
 class Categoria{
-    -nombreCategoria :String
+    -nombreCategoria:String
 }
 
 interface Fuente {
@@ -108,11 +108,11 @@ class FuenteProxy {
 }
 
 interface Filtro{
-    -cumpleFiltro(Hecho unHecho)
+    + cumpleFiltro(hecho:Hecho):Boolean
 }
 
 class FiltroTexto{
-    -textoAFiltrar:String
+    - textoAFiltrar:String
 }
 
 class FiltroFecha{
@@ -128,37 +128,18 @@ class FiltroCategoria{
 }
 
 
-'class Usuario {
-'    - nombre:String
-'    - apellido:String
-'    - edad:Integer
-'    - rol:RolUsuario
-'    - hechosAportados:Integer
-'    --
-'    modificarRol():void
-'}
-
-
-'interface RolUsuario {
-'    + obtenerHechos(coleccion:Coleccion):Map<Hecho>
-'    + subirHecho(hecho:Hecho, fuente:FuenteDinamica):void
-'}
-
-' redefine subirHecho porque primero deberia setear un nombre '
-'class Visualizador {
-'}
 
 class Contribuyente {
     - nombre:String
     - apellido:String
     - edad:Integer
-
-'    + SolicitarEliminacion(hecho:Hecho):void
 }
 
 class Administrador {
     - nombre:String
 }
+
+
 
 class SolicitudDeEliminacion {
     - solicitante:Contribuyente
@@ -178,6 +159,7 @@ enum EstadoSolicitud {
 }
 
 
+
 ' RELACIONES '
 
 Coleccion --> Fuente
@@ -189,12 +171,15 @@ Fuente ..> Hecho
 
 Hecho --> Origen
 Hecho --> Ubicacion
+Hecho --> "*" Categoria
+Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
-Hecho --> Categoria
 ContenidoMultimedia --> TipoDeContenido
 
+
+
+CriterioDePertenencia ..> Hecho
 CriterioCategoria ..|> CriterioDePertenencia
-CriterioCategoria --> Categoria
 CriterioFecha ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
 CriterioCompuesto ..|> CriterioDePertenencia
@@ -207,15 +192,6 @@ FiltroCategoria ..|> Filtro
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
 FuenteProxy ..|> Fuente
-
-'Usuario --> RolUsuario
-
-'RolUsuario ..> Coleccion
-'RolUsuario ..> Hecho
-
-'Visualizador ..|> RolUsuario
-'Contribuyente ..|> RolUsuario
-'Administrador ..|> RolUsuario
 
 Administrador ..> SolicitudDeEliminacion
 
