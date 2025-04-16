@@ -33,7 +33,6 @@ Administrador -- GestionarColeccion
 Administrador -- GestionarSistema
 Administrador -- RevisarEtiquetar
 
-SubirHechos --.> FuenteDinamica : <include>
 NavegarColeccion <--. FiltrarColeccion : <extend>
 
 @enduml
