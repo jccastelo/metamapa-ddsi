@@ -147,6 +147,8 @@ class SolicitudDeEliminacion {
     - motivoDeEliminacion:String
     - estadoSolicitud:EstadoSolicitud
     - administradorQueReviso:Administrador
+    - fechaAlta: LocalTime
+    - fechaRevision: LocalTime
 
     + actualizarHecho():void
 }

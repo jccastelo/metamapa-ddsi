@@ -24,7 +24,7 @@ public class TestFiltros {
     hecho.setTitulo("Fallo en vuelo deja múltiples daños en Belén");
     hecho.setDescripcion("Grave fallo en vuelo ocurrió en las inmediaciones ...");
 
-    FiltroTexto filtro = new FiltroTexto("vuelo");
+    FiltroTexto filtro = new FiltroTexto("grave");
 
     assertTrue(filtro.cumpleFiltro(hecho));
   }
