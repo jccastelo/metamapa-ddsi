@@ -34,10 +34,11 @@ public class Coleccion {
     sb.append("Fuentes: ").append(listaDeFuentes).append("\n");
     sb.append("Cantidad de hechos: ").append(listaDeHechos.size()).append("\n");
 
-    sb.append("Hechos:\n");
-    for (Hecho hecho : listaDeHechos) {
-      sb.append("- ").append(hecho).append("\n");
-    }
+//    junto a la info de la coleccion imprime la lista completa de hechos
+//    sb.append("Hechos:\n");
+//    for (Hecho hecho : listaDeHechos) {
+//      sb.append("- ").append(hecho).append("\n");
+//    }
 
     return sb.toString();
   }

@@ -64,6 +64,11 @@ public class CargaManual {
     coleccion.setListaDeHechos(List.of(hecho1, hecho2, hecho3, hecho4, hecho5));
 
     System.out.println(coleccion);
+    System.out.println(coleccion.getListaDeHechos());
+
+    //Un hecho Puntual
+    //System.out.println("Primer Hecho: ");
+    //System.out.println(coleccion.getListaDeHechos().get(0));
 
     Assertions.assertEquals(5, coleccion.getListaDeHechos().size());
   }
