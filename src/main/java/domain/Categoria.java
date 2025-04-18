@@ -1,9 +1,12 @@
 package domain;
 
-public class Categoria {
-    private String nombreCategoria;
+import lombok.Getter;
 
-    public Categoria(String nombreCategoria) {
-        this.nombreCategoria = nombreCategoria;
-    }
+@Getter
+public class Categoria {
+  private String nombreCategoria;
+
+  public Categoria(String nombreCategoria) {
+    this.nombreCategoria = nombreCategoria;
+  }
 }

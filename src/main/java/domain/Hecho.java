@@ -6,7 +6,8 @@ import domain.ubicacion.Ubicacion;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -17,12 +18,24 @@ public class Hecho {
   private List<Categoria> categorias;
   private ContenidoMultimedia contenidoMultimedia;
   private Ubicacion ubicacion;
-  private List<Categoria> categoriasDelHecho;
-  private LocalDateTime fechaAcontecimiento;
-  private LocalDateTime fechaDeCarga;
-  private Origen origenDelHecho;
+  private LocalDate fechaAcontecimiento;
+  private LocalDate fechaDeCarga;
+  private Origen origen;
   private Boolean estaEliminado;
   private Contribuyente contribuyenteQueLoCargo;
+
+  public Hecho(String titulo, Ubicacion ubicacion, LocalDate fechaAcontecimiento, Origen origen) {
+    this.titulo = titulo;
+    this.descripcion = "";
+    this.categorias = new ArrayList<Categoria>();
+    this.contenidoMultimedia = null;
+    this.ubicacion = ubicacion;
+    this.fechaAcontecimiento = fechaAcontecimiento;
+    this.fechaDeCarga = LocalDate.now();
+    this.origen = origen;
+    this.estaEliminado = false;
+    this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
+  }
 
 
   public boolean contieneTexto(String texto) {
@@ -30,5 +43,8 @@ public class Hecho {
         descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
+  public void agregarCategoria(Categoria categoria) {
+    this.categorias.add(categoria);
+  }
 
 }
