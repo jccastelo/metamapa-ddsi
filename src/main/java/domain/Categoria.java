@@ -9,4 +9,12 @@ public class Categoria {
   public Categoria(String nombreCategoria) {
     this.nombreCategoria = nombreCategoria;
   }
+
+
+
+//Para un print
+  @Override
+  public String toString() {
+    return nombreCategoria;
+  }
 }

@@ -23,4 +23,15 @@ public class Ubicacion {
         && (Math.abs(this.longitud - otraUbicacion.getLongitud()) < epsilon);
   }
 
+
+
+
+//Para un print
+  @Override
+  public String toString() {
+    return "{ " +
+        "lat: " + latitud +
+        ", long: " + longitud +
+        " }";
+  }
 }

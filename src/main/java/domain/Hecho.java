@@ -37,6 +37,20 @@ public class Hecho {
     this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
   }
 
+  // SEGUNDO CONSTRUCTOR para la carga manual. NECESITO LA DESCRIPCION y CATEGORIA, LATITUD y LONGITUD
+  public Hecho(String titulo, String descripcion, String categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, Origen origen) {
+    this.titulo = titulo;
+    this.descripcion = descripcion;
+    this.categorias = List.of(new Categoria(categoria));
+    this.contenidoMultimedia = null;
+    this.ubicacion = new Ubicacion(latitud, longitud);
+    this.fechaAcontecimiento = fechaAcontecimiento;
+    this.fechaDeCarga = LocalDate.now();
+    this.origen = origen;
+    this.estaEliminado = false;
+    this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
+  }
+
 
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase()) ||
@@ -47,4 +61,16 @@ public class Hecho {
     this.categorias.add(categoria);
   }
 
+
+  //Para un print
+  @Override
+  public String toString() {
+    return "Hecho { \n\t" +
+        "titulo = '" + titulo + "\n\t" +
+        "categorias = " + categorias + "\n\t" +
+        "ubicacion = " + ubicacion + "\n\t" +
+        "fecha = " + fechaAcontecimiento + "\n\t" +
+        "origen = " + origen + "\n" +
+        "}\n";
+  }
 }
