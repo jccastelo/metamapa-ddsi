@@ -62,8 +62,6 @@ public class Hecho {
   }
 
 
-
-
   //Para un print
   @Override
   public String toString() {
