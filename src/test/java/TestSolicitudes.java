@@ -1,0 +1,87 @@
+import domain.Administrador;
+import domain.Categoria;
+import domain.Contribuyente;
+import domain.Hecho;
+import domain.solicitudes.EstadoSolicitud;
+import domain.solicitudes.SolicitudEliminacion;
+import domain.ubicacion.Ubicacion;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.Duration;
+import java.time.LocalDate;
+
+public class TestSolicitudes {
+  private Hecho hecho;
+  private Contribuyente contribuyente;
+  private Contribuyente contribuyente2;
+  private SolicitudEliminacion solicitudEliminacion1;
+  private SolicitudEliminacion solicitudEliminacion2;
+
+  @BeforeEach
+  public void init() {
+    this.hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe");
+    this.hecho.setDescripcion("Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.");
+    Categoria eventoSanitario = new Categoria("Evento sanitario");
+    this.hecho.agregarCategoria(eventoSanitario);
+    Ubicacion ubicacion = new Ubicacion(-32.786098, -60.741543);
+    this.hecho.setUbicacion(ubicacion);
+    LocalDate fecha = LocalDate.of(2005, 7,5);
+    this.hecho.setFechaAcontecimiento(fecha);
+
+    this.contribuyente = new Contribuyente("Lucas", "Bruno", 30);
+    this.contribuyente2 = new Contribuyente("Paula", "Juan", 20);
+  }
+
+  @Test
+  @DisplayName("Crear una solicitud de eliminación asociada a este hecho. Quedará en estado pendiente.")
+  public void test1() {
+    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
+    this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
+    assertEquals(this.hecho, this.solicitudEliminacion1.getHechoAEliminar());
+    assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion1.getEstadoSolicitud());
+  }
+
+  @Test
+  @DisplayName("El motivo de esta solicitud deberá tener al menos 500 caracteres.")
+  public void test2() {
+    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
+    this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
+    assertTrue(this.solicitudEliminacion1.getMotivoSolicitud().length() >= 500);
+  }
+
+  @Test
+  @DisplayName("Rechazar esta solicitud un día después de su creación. Dado que fue rechazada, el hecho puede ser agregado a cualquier colección.")
+  public void test3() {
+    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
+    this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
+    solicitudEliminacion1.rechazarSolicitud(this.solicitudEliminacion1.getFechaSolicitud().plusDays(1));
+    assertEquals(EstadoSolicitud.RECHAZADA, this.solicitudEliminacion1.getEstadoSolicitud());
+    Duration duracion = Duration.between(this.solicitudEliminacion1.getFechaSolicitud(), this.solicitudEliminacion1.getFechaRevision());
+    assertTrue(duracion.toHours() >= 24);
+    //TODO: TESTEAR QUE SE PUEDE AGREGAR EL HECHO A UNA COLECCION
+  }
+
+  @Test
+  @DisplayName("Generar otra solicitud para el mismo hecho.")
+  public void test4() {
+    String motivo = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema.";
+    this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
+    assertEquals(this.hecho, this.solicitudEliminacion2.getHechoAEliminar());
+    assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion2.getEstadoSolicitud());
+  }
+
+  @Test
+  @DisplayName("Ahora esta solicitud es aceptada a las 2 horas. Esta vez el hecho no debería poder agregarse a una colección, puesto que este fue eliminado.")
+  public void test5() {
+    String motivo = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema.";
+    this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
+    this.solicitudEliminacion2.aceptarSolicitud(this.solicitudEliminacion2.getFechaSolicitud().plusHours(2));
+    assertEquals(EstadoSolicitud.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitud());
+    Duration duracion = Duration.between(this.solicitudEliminacion2.getFechaSolicitud(), this.solicitudEliminacion2.getFechaRevision());
+    assertEquals(2, duracion.toHours());
+    //TODO: TESTEAR QUE NO SE PUEDE AGREGAR EL HECHO A UNA COLECCION
+  }
+}

@@ -3,14 +3,19 @@ package domain.solicitudes;
 import domain.Administrador;
 import domain.Contribuyente;
 import domain.Hecho;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
+@Setter
+@Getter
 public class SolicitudEliminacion {
   private Contribuyente solicitante;
   private Hecho hechoAEliminar;
   private String motivoSolicitud;
   private EstadoSolicitud estadoSolicitud;
-  private Administrador revisor;
+  private Administrador revisor; //TODO: discutir en grupo si eliminamos o no esta variable
   private LocalDateTime fechaSolicitud;
   private LocalDateTime fechaRevision;
 
@@ -24,14 +29,14 @@ public class SolicitudEliminacion {
     this.fechaRevision = null;
   }
 
-  public void eliminarHecho() {
+  public void aceptarSolicitud(LocalDateTime fechaDeRevision) {
     this.hechoAEliminar.setEstaEliminado(true);
     this.estadoSolicitud = EstadoSolicitud.CONFIRMADA;
-    this.fechaRevision = LocalDateTime.now();
+    this.fechaRevision = fechaDeRevision;
   }
 
-  public void rechazarSolicitud() {
+  public void rechazarSolicitud(LocalDateTime fechaDeRevision) {
     this.estadoSolicitud = EstadoSolicitud.RECHAZADA;
-    this.fechaRevision = LocalDateTime.now();
+    this.fechaRevision = fechaDeRevision;
   }
 }

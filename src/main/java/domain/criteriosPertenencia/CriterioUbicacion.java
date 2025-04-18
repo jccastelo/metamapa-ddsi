@@ -12,6 +12,6 @@ public class CriterioUbicacion implements CriterioDePertenencia {
 
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
-    return hecho.getUbicacion().equals(this.ubicacion);
+    return hecho.getUbicacion().esIgualA(this.ubicacion);
   }
 }
