@@ -40,7 +40,7 @@ public class Hecho {
 
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase()) ||
-        descripcion.toLowerCase().contains(texto.toLowerCase());
+          descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
   public void agregarCategoria(Categoria categoria) {

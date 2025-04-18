@@ -1,5 +1,5 @@
 package domain;
 
 public class Administrador {
-    private String nombre;
+  private String nombre;
 }
