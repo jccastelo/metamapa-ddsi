@@ -3,12 +3,13 @@ package domain;
 import domain.contenidoMultimedia.ContenidoMultimedia;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
-import lombok.Getter;
-import lombok.Setter;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Getter;
+import lombok.Setter;
+
+
 
 @Getter
 @Setter
@@ -24,37 +25,22 @@ public class Hecho {
   private Boolean estaEliminado;
   private Contribuyente contribuyenteQueLoCargo;
 
-  public Hecho(String titulo, Ubicacion ubicacion, LocalDate fechaAcontecimiento, Origen origen) {
+  public Hecho(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
-    this.categorias = new ArrayList<Categoria>();
+    this.categorias = new ArrayList<>();
     this.contenidoMultimedia = null;
-    this.ubicacion = ubicacion;
-    this.fechaAcontecimiento = fechaAcontecimiento;
+    this.ubicacion = null;
+    this.fechaAcontecimiento = null;
     this.fechaDeCarga = LocalDate.now();
-    this.origen = origen;
+    this.origen = null;
     this.estaEliminado = false;
     this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
   }
-
-  // SEGUNDO CONSTRUCTOR para la carga manual. NECESITO LA DESCRIPCION y CATEGORIA, LATITUD y LONGITUD
-  public Hecho(String titulo, String descripcion, String categoria, Double latitud, Double longitud, LocalDate fechaAcontecimiento, Origen origen) {
-    this.titulo = titulo;
-    this.descripcion = descripcion;
-    this.categorias = List.of(new Categoria(categoria));
-    this.contenidoMultimedia = null;
-    this.ubicacion = new Ubicacion(latitud, longitud);
-    this.fechaAcontecimiento = fechaAcontecimiento;
-    this.fechaDeCarga = LocalDate.now();
-    this.origen = origen;
-    this.estaEliminado = false;
-    this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
-  }
-
 
   public boolean contieneTexto(String texto) {
-    return titulo.toLowerCase().contains(texto.toLowerCase()) ||
-          descripcion.toLowerCase().contains(texto.toLowerCase());
+    return titulo.toLowerCase().contains(texto.toLowerCase())
+        || descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
   public void agregarCategoria(Categoria categoria) {

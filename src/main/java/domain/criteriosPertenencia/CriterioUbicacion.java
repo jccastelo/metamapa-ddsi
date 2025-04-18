@@ -6,6 +6,10 @@ import domain.ubicacion.Ubicacion;
 public class CriterioUbicacion implements CriterioDePertenencia {
   private Ubicacion ubicacion;
 
+  public CriterioUbicacion(Ubicacion ubicacion) {
+    this.ubicacion = ubicacion;
+  }
+
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
     return hecho.getUbicacion().equals(this.ubicacion);

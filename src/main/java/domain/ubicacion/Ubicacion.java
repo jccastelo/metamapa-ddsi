@@ -15,10 +15,6 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    if (otraUbicacion == null) {
-      return false;
-    }
-
     return (Math.abs(this.latitud - otraUbicacion.getLatitud()) < epsilon)
         && (Math.abs(this.longitud - otraUbicacion.getLongitud()) < epsilon);
   }

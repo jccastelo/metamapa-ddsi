@@ -3,23 +3,48 @@ package domain;
 import domain.criteriosPertenencia.CriterioDePertenencia;
 import domain.filtrosDeBusqueda.Filtro;
 import domain.fuentes.Fuente;
+
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.util.List;
 
 @Getter
 @Setter
 public class Coleccion {
-
   private String titulo;
   private String descripcion;
-  private List<CriterioDePertenencia> criteriosDePertenencia;
-  private List<Fuente> listaDeFuentes;
-  private List<Hecho> listaDeHechos;
-  private List<Hecho> filtrarPor(List<Filtro> listaDeFiltros){
+  private CriterioDePertenencia criterioDePertenencia;
+  private List<Fuente> fuentes;
+  private List<Hecho> hechos;
+
+  public Coleccion(String titulo) {
+    this.titulo = titulo;
+    this.descripcion = "";
+    this.criterioDePertenencia = null;
+    this.fuentes = new ArrayList<>();
+    this.hechos = new ArrayList<>();
+  }
+
+  public List<Hecho> filtrarPor(List<Filtro> listaDeFiltros) {
     //TODO
     return null;
+  }
+
+  public void agregarHechosDeFuente() {
+    this.fuentes.forEach(fuente -> fuente.importarHechos()
+        .forEach(hecho -> this.agregarHecho(hecho)));
+  }
+
+  //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO
+  public void agregarHecho(Hecho hecho) {
+    if (this.criterioDePertenencia.cumpleCriterio(hecho)) {
+      this.hechos.add(hecho);
+    }
+  }
+
+  public void agregarFuente(Fuente fuente) {
+    this.fuentes.add(fuente);
   }
 
 
@@ -31,8 +56,8 @@ public class Coleccion {
     StringBuilder sb = new StringBuilder();
     sb.append("Colección: ").append(titulo).append("\n");
     sb.append("Descripción: ").append(descripcion).append("\n");
-    sb.append("Fuentes: ").append(listaDeFuentes).append("\n");
-    sb.append("Cantidad de hechos: ").append(listaDeHechos.size()).append("\n");
+    sb.append("Fuentes: ").append(fuentes).append("\n");
+    sb.append("Cantidad de hechos: ").append(hechos.size()).append("\n");
 
 //    junto a la info de la coleccion imprime la lista completa de hechos
 //    sb.append("Hechos:\n");
