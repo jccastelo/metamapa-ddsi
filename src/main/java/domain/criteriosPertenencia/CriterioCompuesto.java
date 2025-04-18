@@ -6,6 +6,13 @@ import java.util.List;
 public class CriterioCompuesto implements CriterioDePertenencia {
   private List<CriterioDePertenencia> criterios;
 
+  public CriterioCompuesto() {
+  }
+
+  public void agregarCriterio(CriterioDePertenencia criterio) {
+    this.criterios.add(criterio);
+  }
+
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
     return criterios
