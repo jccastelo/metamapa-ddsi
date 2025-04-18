@@ -1,8 +1,8 @@
 package domain.contenidoMultimedia;
 
 public enum TipoContenido {
-    TEXTO,
-    VIDEO,
-    AUDIO,
-    FOTO
+  TEXTO,
+  VIDEO,
+  AUDIO,
+  FOTO
 }
