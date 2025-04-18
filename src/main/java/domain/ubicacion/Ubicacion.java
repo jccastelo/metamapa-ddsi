@@ -4,13 +4,23 @@ import lombok.Getter;
 
 @Getter
 public class Ubicacion {
-    private Float latitud;
-    private Float longitud;
+  private double latitud;
+  private double longitud;
+  private double epsilon; //sirve para la exactitud
 
-    public boolean esIgualA(Ubicacion otraUbicacion) {
-        if(otraUbicacion == null) return false;
-        return this.latitud.equals(otraUbicacion.getLatitud()) &&
-               this.longitud.equals(otraUbicacion.getLongitud());
+  public Ubicacion(double latitud, double longitud) {
+    this.latitud = latitud;
+    this.longitud = longitud;
+    this.epsilon = 0.0001;
+  }
+
+  public boolean esIgualA(Ubicacion otraUbicacion) {
+    if (otraUbicacion == null) {
+      return false;
     }
+
+    return (Math.abs(this.latitud - otraUbicacion.getLatitud()) < epsilon)
+        && (Math.abs(this.longitud - otraUbicacion.getLongitud()) < epsilon);
+  }
 
 }
