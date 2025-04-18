@@ -1,15 +1,15 @@
 package domain.criteriosPertenencia;
 
 import domain.Hecho;
+import java.time.LocalDate;
 
-import java.time.LocalDateTime;
+public class CriterioFecha implements CriterioDePertenencia {
+  private LocalDate fechaInicial;
+  private LocalDate fechaFinal;
 
-public class CriterioFecha implements CriterioDePertenencia{
-
-    private LocalDateTime fechaInicial;
-    private LocalDateTime fechaFinal;
-    @Override
-    public Boolean cumpleCriterio(Hecho unHecho) {
-        return null;
-    }
+  @Override
+  public Boolean cumpleCriterio(Hecho hecho) {
+    return hecho.getFechaAcontecimiento().isAfter(this.fechaInicial)
+        && hecho.getFechaAcontecimiento().isBefore(this.fechaFinal);
+  }
 }

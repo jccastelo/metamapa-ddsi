@@ -4,10 +4,14 @@ import domain.Categoria;
 import domain.Hecho;
 
 public class CriterioCategoria implements CriterioDePertenencia {
+  private Categoria categoria;
 
-    private Categoria categoria;
-    @Override
-    public Boolean cumpleCriterio(Hecho unHecho) {
-        return null;
-    }
+  public CriterioCategoria(Categoria categoria) {
+    this.categoria = categoria;
+  }
+
+  @Override
+  public Boolean cumpleCriterio(Hecho hecho) {
+    return hecho.getCategorias().contains(categoria);
+  }
 }
