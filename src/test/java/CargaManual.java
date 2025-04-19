@@ -24,6 +24,7 @@ public class CargaManual {
     hecho1.setUbicacion(new Ubicacion(-36.868375, -60.343297));
     hecho1.setFechaAcontecimiento(LocalDate.of(2001, 11, 29));
     hecho1.setOrigen(Origen.MANUAL);
+
     Hecho hecho2 = new Hecho("Serio incidente: Accidente con maquinaria industrial en Chos Malal, Neuquén");
     hecho2.setDescripcion("Un grave accidente con maquinaria industrial se registró en Chos Malal, Neuquén. El incidente dejó a varios sectores sin comunicación. Voluntarios de diversas organizaciones se han sumado a las tareas de auxilio");
     hecho2.setCategorias(List.of(new Categoria("Accidente con maquinaria industrial")));

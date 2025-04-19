@@ -2,6 +2,7 @@ package domain.fuentes.estrategiasFuenteEstatica;
 
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
+import domain.Categoria;
 import domain.Hecho;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
@@ -39,6 +40,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         Ubicacion nuevaUbi = new Ubicacion(Double.parseDouble(hechoLeido.getLatitud()),Double.parseDouble(hechoLeido.getLongitud()));
         Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
         hechoNuevo.setUbicacion(nuevaUbi);
+        hechoNuevo.setCategorias(List.of( new Categoria(hechoLeido.getCategoria()) ));
         hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(),formatter));
         hechoNuevo.setOrigen(Origen.DATASET);
 
