@@ -1,17 +1,16 @@
 package domain.criteriosPertenencia;
 
-import domain.Categoria;
 import domain.Hecho;
 
 public class CriterioCategoria implements CriterioDePertenencia {
-  private Categoria categoria;
+  private String categoria;
 
-  public CriterioCategoria(Categoria categoria) {
+  public CriterioCategoria(String categoria) {
     this.categoria = categoria;
   }
 
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
-    return hecho.getCategorias().contains(categoria);
+    return hecho.getCategorias().stream().anyMatch(categoria -> categoria.equals(this.categoria));
   }
 }

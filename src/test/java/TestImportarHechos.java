@@ -12,7 +12,6 @@ public class TestImportarHechos {
     FuenteEstatica miFuente = new FuenteEstatica(miEstrategia);
     for (Hecho hechoImportado : miFuente.importarHechos()) {
       System.out.println(hechoImportado);
-      //System.out.printf("Titulo: %s, Descripcion: %s, Latitud: %f, Longitud: %f \n", hechoImportado.getTitulo(),hechoImportado.getDescripcion(), hechoImportado.getUbicacion().getLatitud(), hechoImportado.getUbicacion().getLongitud());
     }
   }
 }

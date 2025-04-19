@@ -1,12 +1,14 @@
 package domain.criteriosPertenencia;
 
 import domain.Hecho;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CriterioCompuesto implements CriterioDePertenencia {
   private List<CriterioDePertenencia> criterios;
 
   public CriterioCompuesto() {
+    this.criterios = new ArrayList<>();
   }
 
   public void agregarCriterio(CriterioDePertenencia criterio) {

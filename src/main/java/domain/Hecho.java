@@ -16,7 +16,7 @@ import lombok.Setter;
 public class Hecho {
   private String titulo;
   private String descripcion;
-  private List<Categoria> categorias;
+  private List<String> categorias;
   private ContenidoMultimedia contenidoMultimedia;
   private Ubicacion ubicacion;
   private LocalDate fechaAcontecimiento;
@@ -38,12 +38,14 @@ public class Hecho {
     this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
   }
 
+
+
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
-  public void agregarCategoria(Categoria categoria) {
+  public void agregarCategoria(String categoria) {
     this.categorias.add(categoria);
   }
 
