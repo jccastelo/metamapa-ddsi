@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class TestEscenario1 {
@@ -161,9 +162,16 @@ public class TestEscenario1 {
     Filtro filtroCategoria = new FiltroCategoria("Caída aeronave");
     Filtro filtroTitulo = new FiltroTitulo("un titulo");
 
-    //TODO: terminar filtros
+    List<Hecho> listaHechosFiltrados = new ArrayList<>();
+    listaHechosFiltrados = this.coleccion.filtrarPor(filtroCategoria, filtroTitulo);
 
+    System.out.println("COLECCION FILTRADA");
+    System.out.println(listaHechosFiltrados);
 
+    assertEquals(5, this.coleccion.getHechos().size());
+    assertEquals(0, listaHechosFiltrados.size());
+    assertTrue(filtroCategoria.cumpleFiltro(this.hecho1));
+    assertFalse(filtroTitulo.cumpleFiltro(this.hecho1));
   }
 
 
