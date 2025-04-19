@@ -8,11 +8,15 @@ class Coleccion {
     - titulo:String
     - descripcion:String
     - criterioDePertenencia:CriterioDePertenencia
-    - fuente:Fuente
+    - fuente:List<Fuente>
     - hechos:List<Hecho>
     --
-    + agregarHecho():void
     + filtrarPor(filtro:Filtro):List<Hecho>
+    + agregarHechosDeFuente():void
+    + agregarHecho(hecho:Hecho)):void
+    + agregarFuente(fuente:Fuente):void
+    + revalidarPorCriterio():void
+
 }
 
 
@@ -22,14 +26,14 @@ interface CriterioDePertenencia {
 }
 
 class CriterioCategoria {
-    - categoria:Categoria
+    - categoria:String
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
 
 class CriterioFecha {
-    - fechaInicial:LocalTime
-    - fechaFinal:LocalTime
+    - fechaInicial:LocalDate
+    - fechaFinal:LocalDate
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -43,6 +47,7 @@ class CriterioUbicacion {
 class CriterioCompuesto {
     - criterios:List<CriterioDePertenencia>
     --
+    + agregarCriterio(criterio:CriterioDePertenencia):void
     + cumpleCriterio(hecho:Hecho):Boolean
 }
 
@@ -50,19 +55,25 @@ class CriterioCompuesto {
 class Hecho {
     - titulo:String
     - descripcion:String
-    - categoria:List<Categoria>
+    - categoria:List<String>
     - contenidoMultimedia:ContenidoMultimedia
     - ubicacion:Ubicacion
-    - fechaAcontecimiento:LocalTime
-    - fechaDeCarga:LocalTime
+    - fechaAcontecimiento:LocalDate
+    - fechaDeCarga:LocalDate
     - origen:Origen
     - estaEliminado:Boolean
     - contribuyente:Contribuyente
+    --
+    + contieneTexto(texto:String):Boolean
+    + agregarCategoria(categoria:String):void
 }
 
 class Ubicacion {
-    - longitud:Float
-    - latitud:Float
+    - longitud:Double
+    - latitud:Double
+    - epsilon:Double
+    --
+    + esIgualA(otraUbicacion:Ubicacion):Boolean
 }
 
 enum Origen {
@@ -81,30 +92,27 @@ enum TipoDeContenido {
     FOTO
     VIDEO
     AUDIO
-}
-
-class Categoria{
-    -nombreCategoria:String
+    TEXTO
 }
 
 interface Fuente {
-    + extraerHechos():List<Hecho>
+    + importarHechos():List<Hecho>
 }
 
 class FuenteEstatica {
     - pathArchivoCsv:String
     --
-    + extraerHechos():void
+    + importarHechos():List<Hecho>
 }
 
 class FuenteDinamica {
     --
-    + extraerHechos():void
+    + importarHechos():List<Hecho>
 }
 
 class FuenteProxy {
     --
-    + extraerHechos():void
+    + importarHechos():List<Hecho>
 }
 
 interface Filtro{
@@ -113,20 +121,33 @@ interface Filtro{
 
 class FiltroTexto{
     - textoAFiltrar:String
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
 }
 
 class FiltroFecha{
-    - fecha:LocalTime
+    - fecha:LocalDateTime
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
 }
 
 class FiltroUbicacion{
     - ubicacion:Ubicacion
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
 }
 
 class FiltroCategoria{
-    - categoria:Categoria
+    - categoria:String
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
 }
 
+class FiltroTitulo{
+    - titulo:String
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
+}
 
 
 class Contribuyente {
@@ -135,22 +156,19 @@ class Contribuyente {
     - edad:Integer
 }
 
-class Administrador {
-    - nombre:String
-}
 
 
 
 class SolicitudDeEliminacion {
     - solicitante:Contribuyente
     - hechoAEliminar:Hecho
-    - motivoDeEliminacion:String
+    - motivoSolicitud:String
     - estadoSolicitud:EstadoSolicitud
-    - administradorQueReviso:Administrador
-    - fechaAlta: LocalTime
-    - fechaRevision: LocalTime
-
-    + actualizarHecho():void
+    - fechaAlta: LocalDateTime
+    - fechaRevision: LocalDateTime
+    --
+    + aceptarSolicitud(fechaDeRevision:LocalDateTime):void
+    + rechazarSolicitud(fechaDeRevision:LocalDateTime):void
 }
 
 
@@ -164,7 +182,7 @@ enum EstadoSolicitud {
 
 ' RELACIONES '
 
-Coleccion --> Fuente
+Coleccion --> "*" Fuente
 Coleccion --> "*" Hecho
 Coleccion --> CriterioDePertenencia
 Coleccion .u.> Filtro
@@ -173,7 +191,6 @@ Fuente ..> Hecho
 
 Hecho --> Origen
 Hecho --> Ubicacion
-Hecho --> "*" Categoria
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
 ContenidoMultimedia --> TipoDeContenido
@@ -190,15 +207,14 @@ FiltroFecha ..|> Filtro
 FiltroTexto ..|> Filtro
 FiltroUbicacion ..|> Filtro
 FiltroCategoria ..|> Filtro
+FiltroTitulo ..|> Filtro
 
 FuenteEstatica ..|> Fuente
 FuenteDinamica ..|> Fuente
 FuenteProxy ..|> Fuente
 
-Administrador ..> SolicitudDeEliminacion
-
 SolicitudDeEliminacion --> EstadoSolicitud
-SolicitudDeEliminacion --> "*" Contribuyente
+SolicitudDeEliminacion --> Contribuyente
 SolicitudDeEliminacion --> Hecho
 
 @enduml
