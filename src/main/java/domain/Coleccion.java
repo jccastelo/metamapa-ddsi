@@ -6,6 +6,7 @@ import domain.fuentes.Fuente;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -38,7 +39,8 @@ public class Coleccion {
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO
   public void agregarHecho(Hecho hecho) {
-    if (this.criterioDePertenencia.cumpleCriterio(hecho)) {
+
+    if ( this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterio(hecho)) {
       this.hechos.add(hecho);
     }
   }
@@ -47,8 +49,9 @@ public class Coleccion {
     this.fuentes.add(fuente);
   }
 
-
-
+  public void revalidarPorCriterio() {
+    this.hechos.removeIf(hecho -> !criterioDePertenencia.cumpleCriterio(hecho));
+  }
 
   //Para un print
   @Override

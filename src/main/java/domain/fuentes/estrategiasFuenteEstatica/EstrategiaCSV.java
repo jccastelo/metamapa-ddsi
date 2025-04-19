@@ -39,6 +39,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         Ubicacion nuevaUbi = new Ubicacion(Double.parseDouble(hechoLeido.getLatitud()),Double.parseDouble(hechoLeido.getLongitud()));
         Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
         hechoNuevo.setUbicacion(nuevaUbi);
+        hechoNuevo.setCategorias(List.of( hechoLeido.getCategoria() )); //TODO: Cambiar set por agregar
         hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(),formatter));
         hechoNuevo.setOrigen(Origen.DATASET);
 

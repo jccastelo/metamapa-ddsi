@@ -1,5 +1,3 @@
-import domain.Administrador;
-import domain.Categoria;
 import domain.Contribuyente;
 import domain.Hecho;
 import domain.solicitudes.EstadoSolicitud;
@@ -24,8 +22,7 @@ public class TestSolicitudes {
   public void init() {
     this.hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe");
     this.hecho.setDescripcion("Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.");
-    Categoria eventoSanitario = new Categoria("Evento sanitario");
-    this.hecho.agregarCategoria(eventoSanitario);
+    this.hecho.agregarCategoria("Evento sanitario");
     Ubicacion ubicacion = new Ubicacion(-32.786098, -60.741543);
     this.hecho.setUbicacion(ubicacion);
     LocalDate fecha = LocalDate.of(2005, 7,5);

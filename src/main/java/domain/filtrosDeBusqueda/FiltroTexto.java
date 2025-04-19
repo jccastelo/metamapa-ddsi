@@ -9,6 +9,7 @@ public class FiltroTexto implements Filtro{
   public FiltroTexto(String texto) {
     this.texto = texto;
   }
+
   @Override
   public Boolean cumpleFiltro(Hecho unHecho) { //titulo o descripcion
     return unHecho.contieneTexto(texto);

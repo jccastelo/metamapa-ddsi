@@ -1,6 +1,5 @@
 import static org.junit.jupiter.api.Assertions.*;
 
-import domain.Categoria;
 import domain.Hecho;
 import domain.criteriosPertenencia.CriterioCategoria;
 import domain.criteriosPertenencia.CriterioCompuesto;
@@ -29,30 +28,26 @@ public class TestCriterios {
   @Test
   @DisplayName("El hecho 'Desastre' cumple con el criterio de categoría")
   public void cumpleCriterioCategoria() {
-    Categoria categoriaDesastre = new Categoria("Desastres naturales");
-    this.hecho.agregarCategoria(categoriaDesastre);
-    CriterioDePertenencia criterio = new CriterioCategoria(categoriaDesastre);
+    this.hecho.agregarCategoria("Categoria desastre");
+    CriterioDePertenencia criterio = new CriterioCategoria("Categoria desastre");
     assertTrue(criterio.cumpleCriterio(this.hecho));
   }
 
   @Test
   @DisplayName("El hecho 'desastre' NO cumple con el criterio categoría")
   public void noCumpleCriterioCategoria() {
-    Categoria categoriaDesastre = new Categoria("Desastres naturales");
-    Categoria categoriaIncendio = new Categoria("Incendio");
-    this.hecho.agregarCategoria(categoriaDesastre);
-    CriterioDePertenencia criterio = new CriterioCategoria(categoriaIncendio);
+
+    this.hecho.agregarCategoria("Categoria desastre");
+    CriterioDePertenencia criterio = new CriterioCategoria("Categoria incendio");
     assertFalse(criterio.cumpleCriterio(this.hecho));
   }
 
   @Test
   @DisplayName("El hecho 'desastre' cumple uno de los criterios")
   public void cumpleAlgunCriterio() {
-    Categoria categoriaDesastre = new Categoria("Desastres naturales");
-    Categoria categoriaIncendio = new Categoria("Incendio");
-    this.hecho.agregarCategoria(categoriaDesastre);
-    this.hecho.agregarCategoria(categoriaIncendio);
-    CriterioDePertenencia criterio = new CriterioCategoria(categoriaIncendio);
+    this.hecho.agregarCategoria("Categoria desastre");
+    this.hecho.agregarCategoria("Categoria incendio");
+    CriterioDePertenencia criterio = new CriterioCategoria("Categoria incendio");
     assertTrue(criterio.cumpleCriterio(this.hecho));
   }
 
