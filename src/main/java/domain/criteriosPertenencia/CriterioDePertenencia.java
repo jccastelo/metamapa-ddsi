@@ -4,5 +4,5 @@ import domain.Hecho;
 
 public interface CriterioDePertenencia {
 
-  public Boolean cumpleCriterio(Hecho unHecho);
+  public Boolean cumpleCriterio(Hecho hecho);
 }

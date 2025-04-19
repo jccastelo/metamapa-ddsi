@@ -23,7 +23,7 @@ public class Hecho {
   private LocalDate fechaDeCarga;
   private Origen origen;
   private Boolean estaEliminado;
-  private Contribuyente contribuyenteQueLoCargo;
+  private Contribuyente contribuyente;
 
   public Hecho(String titulo) {
     this.titulo = titulo;
@@ -35,7 +35,7 @@ public class Hecho {
     this.fechaDeCarga = LocalDate.now();
     this.origen = null;
     this.estaEliminado = false;
-    this.contribuyenteQueLoCargo = null; //TODO: ver como resolver lo del contribuyente
+    this.contribuyente = null; //TODO: ver como resolver lo del contribuyente
   }
 
 
