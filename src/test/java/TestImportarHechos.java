@@ -8,10 +8,11 @@ public class TestImportarHechos {
   @Test
   @DisplayName("La fuente estatica puede importar hechos con la estrategia de archivo csv")
   public void importarHechos(){
-    EstrategiaCSV miEstrategia = new EstrategiaCSV("C:\\Users\\usuario\\Desktop\\TP Diseño\\2025-tpa-ma-ma-grupo-09\\src\\desastres_sanitarios_contaminacion_argentina - desastres_sanitarios_contaminacion_argentina.csv", 10);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV("src/recursos/desastres_sanitarios_contaminacion_argentina.csv", 10);
     FuenteEstatica miFuente = new FuenteEstatica(miEstrategia);
     for (Hecho hechoImportado : miFuente.importarHechos()) {
-      System.out.printf("Titulo: %s, Descripcion: %s, Latitud: %f, Longitud: %f \n", hechoImportado.getTitulo(),hechoImportado.getDescripcion(), hechoImportado.getUbicacion().getLatitud(), hechoImportado.getUbicacion().getLongitud());
+      System.out.println(hechoImportado);
+      //System.out.printf("Titulo: %s, Descripcion: %s, Latitud: %f, Longitud: %f \n", hechoImportado.getTitulo(),hechoImportado.getDescripcion(), hechoImportado.getUbicacion().getLatitud(), hechoImportado.getUbicacion().getLongitud());
     }
   }
 }
