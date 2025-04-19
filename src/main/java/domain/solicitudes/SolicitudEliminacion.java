@@ -15,7 +15,6 @@ public class SolicitudEliminacion {
   private Hecho hechoAEliminar;
   private String motivoSolicitud;
   private EstadoSolicitud estadoSolicitud;
-  private Administrador revisor; //TODO: discutir en grupo si eliminamos o no esta variable
   private LocalDateTime fechaSolicitud;
   private LocalDateTime fechaRevision;
 
@@ -24,7 +23,6 @@ public class SolicitudEliminacion {
     this.hechoAEliminar = hechoAEliminar;
     this.motivoSolicitud = motivoSolicitud;
     this.estadoSolicitud = EstadoSolicitud.PENDIENTE;
-    this.revisor = null;
     this.fechaSolicitud = LocalDateTime.now();
     this.fechaRevision = null;
   }
