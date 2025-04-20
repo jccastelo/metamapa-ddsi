@@ -41,18 +41,26 @@ public class Hecho {
   }
 
 
-
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
+
   public void agregarCategoria(String categoria) {
-    this.categorias.add(categoria);
+    agregarSiNoExiste(this.categorias, categoria);
   }
 
+  public void agregarEtiqueta(String etiqueta) {
+    agregarSiNoExiste(this.etiquetas, etiqueta);
+  }
 
-  public void agregarEtiqueta(String etiqueta) {this.etiquetas.add(etiqueta); }
+  private void agregarSiNoExiste(List<String> lista, String valor) {
+    if (!lista.contains(valor)) {
+      lista.add(valor);
+    }
+  }
+
 
   //Para un print
   @Override
