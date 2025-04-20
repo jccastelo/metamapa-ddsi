@@ -26,8 +26,8 @@ public class Ubicacion {
   @Override
   public String toString() {
     return "{ " +
-        "lat: " + latitud +
-        ", long: " + longitud +
+        "lat:" + latitud +
+        ", long:" + longitud +
         " }";
   }
 }

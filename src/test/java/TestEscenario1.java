@@ -174,5 +174,17 @@ public class TestEscenario1 {
     assertFalse(filtroTitulo.cumpleFiltro(this.hecho1));
   }
 
+  @Test
+  @DisplayName("Etiqueto un hecho")
+  public void test5() {
+    System.out.println("HECHO ORIGINAL");
+    System.out.println(this.hecho1);
+
+    hecho1.agregarEtiqueta("Olavarría");
+    hecho1.agregarEtiqueta("Grave");
+
+    System.out.println("HEHCO CON ETIQUETAS");
+    System.out.println(this.hecho1);
+  }
 
   }

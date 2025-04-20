@@ -24,6 +24,7 @@ public class Hecho {
   private Origen origen;
   private Boolean estaEliminado;
   private Contribuyente contribuyente;
+  private List<String> etiquetas;
 
   public Hecho(String titulo) {
     this.titulo = titulo;
@@ -36,6 +37,7 @@ public class Hecho {
     this.origen = null;
     this.estaEliminado = false;
     this.contribuyente = null; //TODO: ver como resolver lo del contribuyente
+    this.etiquetas = new ArrayList<>();
   }
 
 
@@ -50,15 +52,18 @@ public class Hecho {
   }
 
 
+  public void agregarEtiqueta(String etiqueta) {this.etiquetas.add(etiqueta); }
+
   //Para un print
   @Override
   public String toString() {
-    return "Hecho { \n\t" +
-        "titulo = '" + titulo + "\n\t" +
-        "categorias = " + categorias + "\n\t" +
-        "ubicacion = " + ubicacion + "\n\t" +
-        "fecha = " + fechaAcontecimiento + "\n\t" +
-        "origen = " + origen + "\n" +
-        "}\n";
+    return "Hecho { \n\t"
+        + "titulo = '" + titulo + "\n\t"
+        + "categorias = " + categorias + "\n\t"
+        + "ubicacion = " + ubicacion + "\n\t"
+        + "fecha = " + fechaAcontecimiento + "\n\t"
+        + "origen = " + origen + "\n\t"
+        + "etiquetas = " + etiquetas + "\n}"
+        + "}\n";
   }
 }
