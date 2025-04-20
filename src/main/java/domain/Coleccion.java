@@ -41,11 +41,15 @@ public class Coleccion {
         .forEach(hecho -> this.agregarHecho(hecho)));
   }
 
-  //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO
+  //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
-
-    if ( this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterio(hecho)) {
-      this.hechos.add(hecho);
+    if (!hecho.getEstaEliminado()) {
+      if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterio(hecho)) {
+        this.hechos.add(hecho);
+      }
+    }
+    else{
+      System.out.println("No se puede agregar el hecho, está eliminado");
     }
   }
 

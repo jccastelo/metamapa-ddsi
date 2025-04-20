@@ -1,5 +1,6 @@
 import domain.Contribuyente;
 import domain.Hecho;
+import domain.Coleccion;
 import domain.solicitudes.EstadoSolicitud;
 import domain.solicitudes.SolicitudEliminacion;
 import domain.ubicacion.Ubicacion;
@@ -17,6 +18,7 @@ public class TestSolicitudes {
   private Contribuyente contribuyente2;
   private SolicitudEliminacion solicitudEliminacion1;
   private SolicitudEliminacion solicitudEliminacion2;
+  private Coleccion coleccion;
 
   @BeforeEach
   public void init() {
@@ -58,7 +60,13 @@ public class TestSolicitudes {
     assertEquals(EstadoSolicitud.RECHAZADA, this.solicitudEliminacion1.getEstadoSolicitud());
     Duration duracion = Duration.between(this.solicitudEliminacion1.getFechaSolicitud(), this.solicitudEliminacion1.getFechaRevision());
     assertTrue(duracion.toHours() >= 24);
-    //TODO: TESTEAR QUE SE PUEDE AGREGAR EL HECHO A UNA COLECCION
+
+    this.coleccion = new Coleccion("Colección prueba");
+    this.coleccion.setDescripcion("Esto es una prueba");
+    System.out.println(coleccion);
+
+    coleccion.agregarHecho(hecho);
+    System.out.println(coleccion);
   }
 
   @Test
@@ -79,6 +87,12 @@ public class TestSolicitudes {
     assertEquals(EstadoSolicitud.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitud());
     Duration duracion = Duration.between(this.solicitudEliminacion2.getFechaSolicitud(), this.solicitudEliminacion2.getFechaRevision());
     assertEquals(2, duracion.toHours());
-    //TODO: TESTEAR QUE NO SE PUEDE AGREGAR EL HECHO A UNA COLECCION
+
+    this.coleccion = new Coleccion("Colección prueba");
+    this.coleccion.setDescripcion("Esto es una prueba");
+    System.out.println(coleccion);
+
+    coleccion.agregarHecho(hecho);
+    System.out.println(coleccion);
   }
 }
