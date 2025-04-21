@@ -1,6 +1,8 @@
 package domain.criteriosPertenencia;
 
 import domain.Hecho;
+import lombok.Getter;
+
 import java.util.ArrayList;
 import java.util.List;
 

@@ -16,7 +16,6 @@ class Coleccion {
     + agregarHecho(hecho:Hecho)):void
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
-
 }
 
 
@@ -62,10 +61,12 @@ class Hecho {
     - fechaDeCarga:LocalDate
     - origen:Origen
     - estaEliminado:Boolean
+    - etiquetas:List<String>
     - contribuyente:Contribuyente
     --
     + contieneTexto(texto:String):Boolean
     + agregarCategoria(categoria:String):void
+    + agregarEtiqueta(etiqueta:String):void
 }
 
 class Ubicacion {

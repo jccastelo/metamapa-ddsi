@@ -1,6 +1,5 @@
 package domain.solicitudes;
 
-import domain.Administrador;
 import domain.Contribuyente;
 import domain.Hecho;
 import lombok.Getter;
