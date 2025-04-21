@@ -36,7 +36,7 @@ public class Hecho {
     this.fechaDeCarga = LocalDate.now();
     this.origen = null;
     this.estaEliminado = false;
-    this.contribuyente = null; //TODO: ver como resolver lo del contribuyente
+    this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
     this.etiquetas = new ArrayList<>();
   }
 
