@@ -4,6 +4,8 @@ import domain.Hecho;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 public class TestImportarHechos {
   @Test
   @DisplayName("La fuente estatica puede importar hechos con la estrategia de archivo csv")
@@ -13,5 +15,14 @@ public class TestImportarHechos {
     for (Hecho hechoImportado : miFuente.importarHechos()) {
       System.out.println(hechoImportado);
     }
+  }
+  @Test
+  @DisplayName("La fuente estatica NO puede importar hechos con la estrategia de archivo csv porque el path esta mal")
+  public void importarHechosFalla(){
+    EstrategiaCSV miEstrategia = new EstrategiaCSV("rutaInvalida\\archivo.csv", 10);
+    FuenteEstatica miFuente = new FuenteEstatica(miEstrategia);
+    assertThrows(Exception.class, () -> {
+      miFuente.importarHechos();
+    });
   }
 }

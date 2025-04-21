@@ -46,10 +46,10 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         //TODO Revisar si esto se ve bien, lo dudo pero es lo que hay hasta ahora.
         hechosImportados.add(hechoNuevo);
         contador++;
-        if (contador >= limiteDeRegistrosImportables) break;
+        if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;
       }
     } catch (Exception e) {
-      e.printStackTrace();
+      throw new RuntimeException(e);
     }
     return hechosImportados;
   }
