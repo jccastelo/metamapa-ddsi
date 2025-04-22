@@ -13,7 +13,7 @@ class Coleccion {
     --
     + filtrarPor(filtro:Filtro):List<Hecho>
     + agregarHechosDeFuente():void
-    + agregarHecho(hecho:Hecho)):void
+    + agregarHecho(hecho:Hecho):void
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
 }

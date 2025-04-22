@@ -39,11 +39,10 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         Ubicacion nuevaUbi = new Ubicacion(Double.parseDouble(hechoLeido.getLatitud()),Double.parseDouble(hechoLeido.getLongitud()));
         Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
         hechoNuevo.setUbicacion(nuevaUbi);
-        hechoNuevo.setCategorias(List.of( hechoLeido.getCategoria() )); //TODO: Cambiar set por agregar
+        hechoNuevo.setCategorias(List.of(hechoLeido.getCategoria()));
         hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(),formatter));
         hechoNuevo.setOrigen(Origen.DATASET);
 
-        //TODO Revisar si esto se ve bien, lo dudo pero es lo que hay hasta ahora.
         hechosImportados.add(hechoNuevo);
         contador++;
         if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;

@@ -184,8 +184,11 @@ public class TestEscenario1 {
     hecho1.agregarEtiqueta("Grave");
     hecho1.agregarEtiqueta("Grave"); //no la agrega dos veces
 
-    System.out.println("HEHCO CON ETIQUETAS");
+    System.out.println("HECHO CON ETIQUETAS");
     System.out.println(this.hecho1);
+
+    assertEquals(2, this.hecho1.getEtiquetas().size());
+    assertTrue(this.hecho1.getEtiquetas().contains("Olavarría"));
   }
 
   }
