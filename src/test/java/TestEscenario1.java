@@ -4,14 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import domain.Coleccion;
-import domain.filtrosDeBusqueda.Filtro;
+import domain.filtrosDeBusqueda.Filtrador;
 import domain.Hecho;
 import domain.criteriosPertenencia.CriterioCategoria;
 import domain.criteriosPertenencia.CriterioCompuesto;
 import domain.criteriosPertenencia.CriterioDePertenencia;
 import domain.criteriosPertenencia.CriterioFecha;
-import domain.filtrosDeBusqueda.FiltroCategoria;
-import domain.filtrosDeBusqueda.FiltroTitulo;
+import domain.filtrosDeBusqueda.Filtro;
 import domain.fuentes.FuenteEstatica;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
@@ -159,19 +158,20 @@ public class TestEscenario1 {
     System.out.println("COLECCION ORIGINAL");
     System.out.println(this.coleccion);
 
-    Filtro filtroCategoria = new FiltroCategoria("Caída aeronave");
-    Filtro filtroTitulo = new FiltroTitulo("un titulo");
+    Filtro filtro = new Filtro();
+    filtro.setTitulo("titulo");
+    filtro.agregarCategoria("Caída aeronave");
 
-    List<Hecho> listaHechosFiltrados = new ArrayList<>();
-    listaHechosFiltrados = this.coleccion.filtrarPor(filtroCategoria, filtroTitulo);
+    Filtrador filtrador = new Filtrador();
+    List<Hecho> lista = new ArrayList<>();
+    lista = filtrador.filtrar(this.coleccion, filtro);
 
     System.out.println("COLECCION FILTRADA");
-    System.out.println(listaHechosFiltrados);
+    System.out.println(lista);
 
     assertEquals(5, this.coleccion.getHechos().size());
-    assertEquals(0, listaHechosFiltrados.size());
-    assertTrue(filtroCategoria.cumpleFiltro(this.hecho1));
-    assertFalse(filtroTitulo.cumpleFiltro(this.hecho1));
+    assertEquals(0, lista.size());
+    assertFalse(filtro.cumpleFiltro(this.hecho1));
   }
 
   @Test

@@ -1,13 +1,11 @@
 package domain;
 
 import domain.criteriosPertenencia.CriterioDePertenencia;
-import domain.filtrosDeBusqueda.Filtro;
 import domain.fuentes.Fuente;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,14 +24,6 @@ public class Coleccion {
     this.criterioDePertenencia = null;
     this.fuentes = new ArrayList<>();
     this.hechos = new ArrayList<>();
-  }
-
-  public List<Hecho> filtrarPor(Filtro ... filtros) {
-    return this.hechos.stream()
-        .filter(hecho -> Arrays.stream(filtros)
-            .allMatch(filtro -> filtro.cumpleFiltro(hecho)))
-        .distinct()
-        .collect(Collectors.toList());
   }
 
   public void agregarHechosDeFuente() {

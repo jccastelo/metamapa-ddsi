@@ -7,7 +7,7 @@
 class Coleccion {
     - titulo:String
     - descripcion:String
-    - criterioDePertenencia:CriterioDePertenencia
+    - criterios:CriterioCompuesto
     - fuente:List<Fuente>
     - hechos:List<Hecho>
     --
@@ -63,7 +63,7 @@ class Hecho {
     - estaEliminado:Boolean
     - etiquetas:List<String>
     - contribuyente:Contribuyente
-    - archivoDeOrigen : Archivo
+    - archivoDeOrigen:Archivo
     --
     + contieneTexto(texto:String):Boolean
     + agregarCategoria(categoria:String):void
@@ -97,27 +97,41 @@ enum TipoDeContenido {
     TEXTO
 }
 
+
+class Filtro {
+    - titlo:String
+    - descripcion:String
+    - categorias:List<Categoria>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDate
+    - fechaDeCarga:LocalDate
+    - origen:Origen
+    - etiquetas:List<Etiqueta>
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
+    + agregarCategoria(categoria:Categoria):void
+    + agregarEtiqueta(etiqueta:Etiqueta):void
+}
+
+class Filtrador {
+    --
+    + filtrar(coleccion:Coleccion, filtro:Filtro):List<Hecho>
+}
+
+
+
 interface Fuente {
     + importarHechos():List<Hecho>
 }
 
 class FuenteEstatica {
-    -
-    - estrategiaImportacion : EstrategiaImportacionEstatica
-    - rutaFuente : String;
+    - pathArchivoCsv:String
+    - estrategiaImportacion:EstrategiaImportacionEstatica
+    - rutaFuente:String
     --
-    + importarHechos(rutaFuente : String):List<Hecho>
+    + importarHechos(rutaFuente:String):List<Hecho>
 }
 
-class FuenteDinamica {
-    --
-    + importarHechos():List<Hecho>
-}
-
-class FuenteProxy {
-    --
-    + importarHechos():List<Hecho>
-}
 
 interface EstrategiaImportacionEstatica{
     + leerArchivo(rutaFuente : String) : List<Hecho>
@@ -133,45 +147,17 @@ class Archivo{
 
 }
 
-interface Filtro{
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-class FiltroTexto{
-    - textoAFiltrar:String
-    --
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-class FiltroFecha{
-    - fecha:LocalDateTime
-    --
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-class FiltroUbicacion{
-    - ubicacion:Ubicacion
-    --
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-class FiltroCategoria{
-    - categoria:String
-    --
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-class FiltroTitulo{
-    - titulo:String
-    --
-    + cumpleFiltro(hecho:Hecho):Boolean
-}
-
-
 class Contribuyente {
     - nombre:String
     - apellido:String
-    - edad:Integer
+    - fechaDeNacimiento:LocalDate
+    --
+    + edad:Integer
+}
+
+class Administrador {
+    - nombre:String
+    - apellido:String
 }
 
 
@@ -184,6 +170,7 @@ class SolicitudDeEliminacion {
     - estadoSolicitud:EstadoSolicitud
     - fechaAlta: LocalDateTime
     - fechaRevision: LocalDateTime
+    - administrador:Administrador
     --
     + aceptarSolicitud(fechaDeRevision:LocalDateTime):void
     + rechazarSolicitud(fechaDeRevision:LocalDateTime):void
@@ -202,8 +189,12 @@ enum EstadoSolicitud {
 
 Coleccion --> "*" Fuente
 Coleccion --> "*" Hecho
-Coleccion --> CriterioDePertenencia
-Coleccion .u.> Filtro
+Coleccion --> CriterioCompuesto
+
+Filtrador ..> Filtro
+Filtrador ..> Coleccion
+
+Filtro ..> Hecho
 
 Fuente ..> Hecho
 
@@ -220,26 +211,21 @@ CriterioDePertenencia ..> Hecho
 CriterioCategoria ..|> CriterioDePertenencia
 CriterioFecha ..|> CriterioDePertenencia
 CriterioUbicacion ..|> CriterioDePertenencia
-CriterioCompuesto ..|> CriterioDePertenencia
+CriterioCompuesto --> CriterioDePertenencia
 
-FiltroFecha ..|> Filtro
-FiltroTexto ..|> Filtro
-FiltroUbicacion ..|> Filtro
-FiltroCategoria ..|> Filtro
-FiltroTitulo ..|> Filtro
+
 
 FuenteEstatica ..|> Fuente
 FuenteEstatica --> EstrategiaImportacionEstatica
-FuenteDinamica ..|> Fuente
-FuenteProxy ..|> Fuente
 
-EstrategiaCSV..|>EstrategiaImportacionEstatica
+EstrategiaCSV ..|> EstrategiaImportacionEstatica
 EstrategiaCSV ..> Archivo
 
 
 
 SolicitudDeEliminacion --> EstadoSolicitud
 SolicitudDeEliminacion --> Contribuyente
+SolicitudDeEliminacion --> Administrador
 SolicitudDeEliminacion --> Hecho
 
 @enduml

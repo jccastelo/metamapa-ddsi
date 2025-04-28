@@ -48,7 +48,7 @@ public class TestSolicitudes {
   public void test2() {
     String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
-    assertTrue(this.solicitudEliminacion1.getMotivoSolicitud().length() >= 500);
+    assertThrows(IllegalArgumentException.class, () -> {new SolicitudEliminacion(this.contribuyente, this.hecho, "jorge");});
   }
 
   @Test
