@@ -1,6 +1,7 @@
 package domain.solicitudes;
 
 import domain.Contribuyente;
+import domain.Administrador;
 import domain.Hecho;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,8 +17,12 @@ public class SolicitudEliminacion {
   private EstadoSolicitud estadoSolicitud;
   private LocalDateTime fechaSolicitud;
   private LocalDateTime fechaRevision;
+  private Administrador administrador;
 
   public SolicitudEliminacion(Contribuyente solicitante, Hecho hechoAEliminar, String motivoSolicitud) {
+    if (motivoSolicitud.length() < 500) {
+      throw new IllegalArgumentException("Motivo de solicitud debe tener 500 characters");
+    }
     this.solicitante = solicitante;
     this.hechoAEliminar = hechoAEliminar;
     this.motivoSolicitud = motivoSolicitud;
