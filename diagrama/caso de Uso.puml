@@ -4,35 +4,33 @@ actor Contribuyente
 actor Visualizador
 actor Administrador
 
+package "Sistema MetaMapa" {
+
 usecase "Subir informacion a Hechos" as SubirHechos
 usecase "Solicitar eliminacion" as SolicitarEliminacion
-usecase "Navegar por los Hechos de una Colección" as NavegarColeccion
+usecase "Visualizar Hechos" as VisualizarHechos
 usecase "Filtrar los Hechos de una Colección" as FiltrarColeccion
-usecase "Visualizar informacion disponible" as VisualizarInformacion
-usecase "Crear Coleccion" as CrearColeccion
 usecase "Configurar Criterios de pertenencia a colecciones" as ConfigurarCriterios
-usecase "Importar hechos desde un archivo CSV" as ImportarCSV
+usecase "Importar hechos " as ImportarCSV
 usecase "Aceptar o rechazar  solicitud de eliminacion" as GestionarEliminacion
 usecase "Gestionar Coleccion" as GestionarColeccion
-usecase "Gestionar el sistema" as GestionarSistema
 usecase "Revisar y etiquetar hechos" as RevisarEtiquetar
-usecase "Fuente dinamica" as FuenteDinamica
 
 Contribuyente -- SubirHechos
 Contribuyente -- SolicitarEliminacion
+Contribuyente -- VisualizarHechos
 
-Visualizador -- NavegarColeccion
-Visualizador -- VisualizarInformacion
+Visualizador -- VisualizarHechos
 
 
-Administrador -- CrearColeccion
 Administrador -- ConfigurarCriterios
 Administrador -- ImportarCSV
 Administrador -- GestionarEliminacion
 Administrador -- GestionarColeccion
-Administrador -- GestionarSistema
 Administrador -- RevisarEtiquetar
 
-NavegarColeccion <--. FiltrarColeccion : <extend>
+VisualizarHechos <--. FiltrarColeccion : <extend>
+
+}
 
 @enduml
