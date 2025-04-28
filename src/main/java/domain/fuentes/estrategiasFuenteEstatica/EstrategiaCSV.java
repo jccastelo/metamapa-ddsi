@@ -3,6 +3,7 @@ package domain.fuentes.estrategiasFuenteEstatica;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import domain.Hecho;
+import domain.fuentes.FuenteEstatica;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
 import java.io.FileReader;
@@ -19,12 +20,13 @@ import lombok.Setter;
 @AllArgsConstructor
 public class EstrategiaCSV implements EstrategiaImportacionEstatica{
 
-  private String pathArchivos;
+  private Archivo archivo;
   private Integer limiteDeRegistrosImportables;
   @Override
-  public List<Hecho> leerArchivo() {
+  public List<Hecho> leerArchivo(String rutaFuente) {
     List<Hecho> hechosImportados = new ArrayList<>();
-    try (FileReader reader = new FileReader(pathArchivos)) {
+    String rutaCompleta = rutaFuente + "/" + archivo.getNombre();
+    try (FileReader reader = new FileReader(rutaCompleta)) {
       CsvToBean<HechoFormatoOriginal> csvToBean = new CsvToBeanBuilder<HechoFormatoOriginal>(reader)
           .withType(HechoFormatoOriginal.class)
           .withIgnoreLeadingWhiteSpace(true)
@@ -42,6 +44,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         hechoNuevo.setCategorias(List.of(hechoLeido.getCategoria()));
         hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(),formatter));
         hechoNuevo.setOrigen(Origen.DATASET);
+        hechoNuevo.setArchivoOrigen(this.getArchivo());
 
         hechosImportados.add(hechoNuevo);
         contador++;
@@ -49,6 +52,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
       }
     } catch (Exception e) {
       throw new RuntimeException(e);
+      //todo Hacer manejo de excepciones personalizado, no hacer el trow si no catchearla
     }
     return hechosImportados;
   }

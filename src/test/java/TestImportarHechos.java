@@ -1,3 +1,4 @@
+import domain.fuentes.estrategiasFuenteEstatica.Archivo;
 import domain.fuentes.FuenteEstatica;
 import domain.fuentes.estrategiasFuenteEstatica.EstrategiaCSV;
 import domain.Hecho;
@@ -10,8 +11,9 @@ public class TestImportarHechos {
   @Test
   @DisplayName("La fuente estatica puede importar hechos con la estrategia de archivo csv")
   public void importarHechos(){
-    EstrategiaCSV miEstrategia = new EstrategiaCSV("src/recursos/desastres_sanitarios_contaminacion_argentina.csv", 20);
-    FuenteEstatica miFuente = new FuenteEstatica(miEstrategia);
+    Archivo archivoNuevo = new Archivo("desastres_sanitarios_contaminacion_argentina.csv", 1024);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
+    FuenteEstatica miFuente = new FuenteEstatica("src/recursos/",miEstrategia);
     for (Hecho hechoImportado : miFuente.importarHechos()) {
       System.out.println(hechoImportado);
     }
@@ -19,8 +21,9 @@ public class TestImportarHechos {
   @Test
   @DisplayName("La fuente estatica NO puede importar hechos con la estrategia de archivo csv porque el path esta mal")
   public void importarHechosFalla(){
-    EstrategiaCSV miEstrategia = new EstrategiaCSV("rutaInvalida\\archivo.csv", 10);
-    FuenteEstatica miFuente = new FuenteEstatica(miEstrategia);
+    Archivo archivoNuevo = new Archivo("archivo.csv", 1024);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo, 10);
+    FuenteEstatica miFuente = new FuenteEstatica("rutaInvalida",miEstrategia);
     assertThrows(Exception.class, () -> {
       miFuente.importarHechos();
     });

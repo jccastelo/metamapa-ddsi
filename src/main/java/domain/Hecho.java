@@ -1,6 +1,7 @@
 package domain;
 
 import domain.contenidoMultimedia.ContenidoMultimedia;
+import domain.fuentes.estrategiasFuenteEstatica.Archivo;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
 import java.time.LocalDate;
@@ -25,6 +26,7 @@ public class Hecho {
   private Boolean estaEliminado;
   private Contribuyente contribuyente;
   private List<String> etiquetas;
+  private Archivo archivoOrigen;
 
   public Hecho(String titulo) {
     this.titulo = titulo;
@@ -38,6 +40,7 @@ public class Hecho {
     this.estaEliminado = false;
     this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
     this.etiquetas = new ArrayList<>();
+    this.archivoOrigen = null;
   }
 
 
