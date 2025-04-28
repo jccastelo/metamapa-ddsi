@@ -5,5 +5,5 @@ import java.util.List;
 
 public interface EstrategiaImportacionEstatica {
 
-  List<Hecho> leerArchivo();
+  List<Hecho> leerArchivo(String rutaFuente);
 }
