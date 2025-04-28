@@ -3,7 +3,6 @@ package domain.fuentes.estrategiasFuenteEstatica;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import domain.Hecho;
-import domain.fuentes.FuenteEstatica;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
 import java.io.FileReader;
