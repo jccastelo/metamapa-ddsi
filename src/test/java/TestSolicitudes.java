@@ -3,6 +3,7 @@ import domain.Contribuyente;
 import domain.Hecho;
 import domain.Coleccion;
 import domain.solicitudes.EstadoSolicitud;
+import domain.solicitudes.MotivoSolicitud;
 import domain.solicitudes.SolicitudEliminacion;
 import domain.ubicacion.Ubicacion;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +39,8 @@ public class TestSolicitudes {
   @Test
   @DisplayName("Crear una solicitud de eliminación asociada a este hecho. Quedará en estado pendiente.")
   public void test1() {
-    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
+    String motivoTexto = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias.";
+    MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
     assertEquals(this.hecho, this.solicitudEliminacion1.getHechoAEliminar());
     assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion1.getEstadoSolicitud());
@@ -47,15 +49,17 @@ public class TestSolicitudes {
   @Test
   @DisplayName("El motivo de esta solicitud deberá tener al menos 500 caracteres.")
   public void test2() {
-    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias. Ese es mi motivo";
+    String motivoTexto = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias. Ese es mi motivo";
+    MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
-    assertThrows(IllegalArgumentException.class, () -> {new SolicitudEliminacion(this.contribuyente, this.hecho, "jorge");});
+    assertThrows(IllegalArgumentException.class, () -> {new SolicitudEliminacion(this.contribuyente, this.hecho, new MotivoSolicitud("Jorge"));});
   }
 
   @Test
   @DisplayName("Rechazar esta solicitud un día después de su creación. Dado que fue rechazada, el hecho puede ser agregado a cualquier colección.")
   public void test3() {
-    String motivo = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias. Ese es mi motivo";
+    String motivoTexto = "La presente solicitud ha sido revisada conforme a los criterios establecidos por la normativa vigente y, tras un análisis detallado de su contenido, se ha determinado que no cumple con los requisitos formales y sustantivos necesarios para su aceptación. Se han identificado inconsistencias en los datos aportados, omisiones en la documentación obligatoria, y falta de justificación suficiente respecto al objetivo declarado en la misma. Asimismo, se advierte que el procedimiento requerido para este tipo de solicitudes no ha sido seguido en su totalidad, lo cual impide continuar con su tramitación en el estado actual. Por tales razones, y con el fin de mantener la transparencia y el cumplimiento de los procesos internos, se procede a la eliminación de la solicitud en cuestión, dejando constancia para futuras referencias. Ese es mi motivo";
+    MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
     solicitudEliminacion1.rechazarSolicitud(this.solicitudEliminacion1.getFechaSolicitud().plusDays(1));
     assertEquals(EstadoSolicitud.RECHAZADA, this.solicitudEliminacion1.getEstadoSolicitud());
@@ -67,13 +71,14 @@ public class TestSolicitudes {
     System.out.println(coleccion);
 
     coleccion.agregarHecho(hecho);
-    System.out.println(coleccion);
+    System.out.println(coleccion); //TODO: manejar esto con errores
   }
 
   @Test
   @DisplayName("Generar otra solicitud para el mismo hecho.")
   public void test4() {
-    String motivo = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema. Esta decisión se toma en cumplimiento con las políticas internas de control, asegurando la transparencia en el proceso y garantizando que únicamente las solicitudes que cumplan con todos los requisitos puedan ser procesadas. Se deja constancia para futuras referencias y auditorías.";
+    String motivoTexto = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema. Esta decisión se toma en cumplimiento con las políticas internas de control, asegurando la transparencia en el proceso y garantizando que únicamente las solicitudes que cumplan con todos los requisitos puedan ser procesadas. Se deja constancia para futuras referencias y auditorías.";
+    MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
     assertEquals(this.hecho, this.solicitudEliminacion2.getHechoAEliminar());
     assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion2.getEstadoSolicitud());
@@ -82,7 +87,8 @@ public class TestSolicitudes {
   @Test
   @DisplayName("Ahora esta solicitud es aceptada a las 2 horas. Esta vez el hecho no debería poder agregarse a una colección, puesto que este fue eliminado.")
   public void test5() {
-    String motivo = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema. Esta decisión se toma en cumplimiento con las políticas internas de control, asegurando la transparencia en el proceso y garantizando que únicamente las solicitudes que cumplan con todos los requisitos puedan ser procesadas. Se deja constancia para futuras referencias y auditorías.";
+    String motivoTexto = "La solicitud fue eliminada debido a que no cumple con los requisitos establecidos en el reglamento vigente. Se detectaron inconsistencias en los datos provistos, falta de documentación obligatoria y ausencia de justificación clara sobre el objetivo planteado. Además, fue presentada fuera del plazo correspondiente. Por estos motivos, no es posible continuar con el trámite y se procede a su eliminación del sistema. Esta decisión se toma en cumplimiento con las políticas internas de control, asegurando la transparencia en el proceso y garantizando que únicamente las solicitudes que cumplan con todos los requisitos puedan ser procesadas. Se deja constancia para futuras referencias y auditorías.";
+    MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
     this.solicitudEliminacion2.aceptarSolicitud(this.solicitudEliminacion2.getFechaSolicitud().plusHours(2));
     assertEquals(EstadoSolicitud.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitud());

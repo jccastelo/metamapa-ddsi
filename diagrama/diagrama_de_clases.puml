@@ -178,7 +178,7 @@ class Administrador {
 class SolicitudDeEliminacion {
     - solicitante:Contribuyente
     - hechoAEliminar:Hecho
-    - motivoSolicitud:String
+    - motivoSolicitud:MotivoSolicitud
     - estadoSolicitud:EstadoSolicitud
     - fechaAlta: LocalDateTime
     - fechaRevision: LocalDateTime
@@ -193,6 +193,12 @@ enum EstadoSolicitud {
     PENDIENTE
     CONFIRMADA
     RECHAZADA
+}
+
+class MotivoSolicitud {
+    - descripcion:String
+    --
+    - checkearLargoMotivo(motivo):void
 }
 
 
@@ -241,5 +247,6 @@ SolicitudDeEliminacion --> EstadoSolicitud
 SolicitudDeEliminacion --> Contribuyente
 SolicitudDeEliminacion --> Administrador
 SolicitudDeEliminacion --> Hecho
+SolicitudDeEliminacion --> MotivoSolicitud
 
 @enduml

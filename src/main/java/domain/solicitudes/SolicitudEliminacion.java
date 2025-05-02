@@ -13,16 +13,13 @@ import java.time.LocalDateTime;
 public class SolicitudEliminacion {
   private Contribuyente solicitante;
   private Hecho hechoAEliminar;
-  private String motivoSolicitud;
+  private MotivoSolicitud motivoSolicitud;
   private EstadoSolicitud estadoSolicitud;
   private LocalDateTime fechaSolicitud;
   private LocalDateTime fechaRevision;
   private Administrador administrador;
 
-  public SolicitudEliminacion(Contribuyente solicitante, Hecho hechoAEliminar, String motivoSolicitud) {
-    if (motivoSolicitud.length() < 500) {
-      throw new IllegalArgumentException("Motivo de solicitud debe tener 500 characters");
-    }
+  public SolicitudEliminacion(Contribuyente solicitante, Hecho hechoAEliminar, MotivoSolicitud motivoSolicitud) {
     this.solicitante = solicitante;
     this.hechoAEliminar = hechoAEliminar;
     this.motivoSolicitud = motivoSolicitud;
