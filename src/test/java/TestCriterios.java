@@ -1,5 +1,7 @@
 import static org.junit.jupiter.api.Assertions.*;
 
+import domain.Categoria;
+import domain.Etiqueta;
 import domain.Hecho;
 import domain.criteriosPertenencia.CriterioCategoria;
 import domain.criteriosPertenencia.CriterioCompuesto;
@@ -15,6 +17,8 @@ import java.time.LocalDate;
 
 public class TestCriterios {
   private Hecho hecho;
+  private Categoria categoriaDesastre;
+  private Categoria categoriaIncendio;
 
   @BeforeEach
   public void init() {
@@ -24,13 +28,16 @@ public class TestCriterios {
     this.hecho.setUbicacion(ubicacion);
     this.hecho.setFechaAcontecimiento(fecha);
     this.hecho.setOrigen(Origen.DATASET);
+
+    this.categoriaDesastre = new Categoria("Desastre");
+    this.categoriaIncendio = new Categoria("Incendio");
   }
 
   @Test
   @DisplayName("El hecho 'Desastre' cumple con el criterio de categoría")
   public void cumpleCriterioCategoria() {
-    this.hecho.agregarCategoria("Categoria desastre");
-    CriterioDePertenencia criterio = new CriterioCategoria("Categoria desastre");
+    this.hecho.agregarCategoria(this.categoriaDesastre);
+    CriterioDePertenencia criterio = new CriterioCategoria(this.categoriaDesastre);
     assertTrue(criterio.cumpleCriterio(this.hecho));
   }
 
@@ -38,17 +45,17 @@ public class TestCriterios {
   @DisplayName("El hecho 'desastre' NO cumple con el criterio categoría")
   public void noCumpleCriterioCategoria() {
 
-    this.hecho.agregarCategoria("Categoria desastre");
-    CriterioDePertenencia criterio = new CriterioCategoria("Categoria incendio");
+    this.hecho.agregarCategoria(this.categoriaDesastre);
+    CriterioDePertenencia criterio = new CriterioCategoria(this.categoriaIncendio);
     assertFalse(criterio.cumpleCriterio(this.hecho));
   }
 
   @Test
   @DisplayName("El hecho 'desastre' cumple uno de los criterios")
   public void cumpleAlgunCriterio() {
-    this.hecho.agregarCategoria("Categoria desastre");
-    this.hecho.agregarCategoria("Categoria incendio");
-    CriterioDePertenencia criterio = new CriterioCategoria("Categoria incendio");
+    this.hecho.agregarCategoria(this.categoriaDesastre);
+    this.hecho.agregarCategoria(this.categoriaIncendio);
+    CriterioDePertenencia criterio = new CriterioCategoria(this.categoriaIncendio);
     assertTrue(criterio.cumpleCriterio(this.hecho));
   }
 
@@ -87,9 +94,9 @@ public class TestCriterios {
   @Test
   @DisplayName("El hecho 'desastre' cumple criterio compuesto")
   public void cumpleCriterioCompuesto() {
-    this.hecho.agregarCategoria("Categoria desastre");
+    this.hecho.agregarCategoria(this.categoriaDesastre);
     Ubicacion ubicacion = new Ubicacion(-10.3214, 54.1233);
-    CriterioDePertenencia criterioCategoria = new CriterioCategoria("Categoria desastre");
+    CriterioDePertenencia criterioCategoria = new CriterioCategoria(this.categoriaDesastre);
     CriterioDePertenencia criterioFecha = new CriterioFecha(LocalDate.of(2016, 1, 1), LocalDate.of(2026, 1, 1));
     CriterioDePertenencia criterioUbicacion = new CriterioUbicacion(ubicacion);
     CriterioCompuesto criterioCompuesto = new CriterioCompuesto();
@@ -102,9 +109,9 @@ public class TestCriterios {
   @Test
   @DisplayName("El hecho 'desastre' no cumple criterio compuesto")
   public void noCumpleCriterioCompuesto() {
-    this.hecho.agregarCategoria("Categoria desastre");
+    this.hecho.agregarCategoria(this.categoriaDesastre);
     Ubicacion ubicacion = new Ubicacion(10.3214, -54.1233);
-    CriterioDePertenencia criterioCategoria = new CriterioCategoria("Categoria incendios");
+    CriterioDePertenencia criterioCategoria = new CriterioCategoria(this.categoriaIncendio);
     CriterioDePertenencia criterioFecha = new CriterioFecha(LocalDate.of(2006, 1, 1), LocalDate.of(2016, 1, 1));
     CriterioDePertenencia criterioUbicacion = new CriterioUbicacion(ubicacion);
     CriterioCompuesto criterioCompuesto = new CriterioCompuesto();

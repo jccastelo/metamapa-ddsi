@@ -25,7 +25,7 @@ interface CriterioDePertenencia {
 }
 
 class CriterioCategoria {
-    - categoria:String
+    - categoria:Categoria
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -54,14 +54,14 @@ class CriterioCompuesto {
 class Hecho {
     - titulo:String
     - descripcion:String
-    - categoria:List<String>
+    - categoria:List<Categoria>
     - contenidoMultimedia:ContenidoMultimedia
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalDate
     - fechaDeCarga:LocalDate
     - origen:Origen
     - estaEliminado:Boolean
-    - etiquetas:List<String>
+    - etiquetas:List<Etiqueta>
     - contribuyente:Contribuyente
     - archivoDeOrigen:Archivo
     --
@@ -76,6 +76,14 @@ class Ubicacion {
     - epsilon:Double
     --
     + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Categoria {
+    - nombre:String
+}
+
+class Etiqueta {
+    - titulo:String
 }
 
 enum Origen {
@@ -203,6 +211,8 @@ Hecho --> Ubicacion
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
 Hecho --> Archivo
+Hecho --> Categoria
+Hecho --> Etiqueta
 ContenidoMultimedia --> TipoDeContenido
 
 

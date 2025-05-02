@@ -1,5 +1,7 @@
 package domain.filtrosDeBusqueda;
 
+import domain.Categoria;
+import domain.Etiqueta;
 import domain.Hecho;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
@@ -13,12 +15,12 @@ import java.util.List;
 public class Filtro {
   private String titulo;
   private String descripcion;
-  private List<String> categorias;
+  private List<Categoria> categorias;
   private Ubicacion ubicacion;
   private LocalDate fechaAcontecimiento;
   private LocalDate fechaDeCarga;
   private Origen origen;
-  private List<String> etiquetas;
+  private List<Etiqueta> etiquetas;
 
   public Filtro() {
     this.titulo = null;
@@ -59,11 +61,11 @@ public class Filtro {
     return true;
   }
 
-  public void agregarCategoria(String categoria) {
+  public void agregarCategoria(Categoria categoria) {
     this.categorias.add(categoria);
   }
 
-  public void agregarEtiqueta(String etiqueta) {
+  public void agregarEtiqueta(Etiqueta etiqueta) {
     this.etiquetas.add(etiqueta);
   }
 
