@@ -3,7 +3,7 @@ package domain.criteriosPertenencia;
 import domain.Hecho;
 import java.time.LocalDate;
 
-public class CriterioFecha implements CriterioDePertenencia {
+public class CriterioFecha implements ICriterioDePertenencia {
   private LocalDate fechaInicial;
   private LocalDate fechaFinal;
 

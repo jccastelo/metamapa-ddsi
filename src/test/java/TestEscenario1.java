@@ -7,11 +7,11 @@ import static org.mockito.Mockito.when;
 import domain.Categoria;
 import domain.Coleccion;
 import domain.Etiqueta;
+import domain.criteriosPertenencia.CriterioDePertenencia;
 import domain.filtrosDeBusqueda.Filtrador;
 import domain.Hecho;
 import domain.criteriosPertenencia.CriterioCategoria;
-import domain.criteriosPertenencia.CriterioCompuesto;
-import domain.criteriosPertenencia.CriterioDePertenencia;
+import domain.criteriosPertenencia.ICriterioDePertenencia;
 import domain.criteriosPertenencia.CriterioFecha;
 import domain.filtrosDeBusqueda.Filtro;
 import domain.fuentes.FuenteEstatica;
@@ -107,11 +107,13 @@ public class TestEscenario1 {
     System.out.println(this.coleccion);
 
     //agrego criterio de pertenencia
-    CriterioDePertenencia criterioFechas = new CriterioFecha(
+    ICriterioDePertenencia criterioFechas = new CriterioFecha(
         LocalDate.of(2000, 1, 1),
         LocalDate.of(2010, 1, 1)
     );
-    this.coleccion.setCriterioDePertenencia(criterioFechas);
+    CriterioDePertenencia criterioDelHecho = new CriterioDePertenencia();
+    criterioDelHecho.agregarCriterio(criterioFechas);
+    this.coleccion.setCriterioDePertenencia(criterioDelHecho);
 
     this.coleccion.revalidarPorCriterio();
 
@@ -134,18 +136,18 @@ public class TestEscenario1 {
     System.out.println(this.coleccion);
 
     //agrego criterio de pertenencia
-    CriterioDePertenencia criterioFechas = new CriterioFecha(
+    ICriterioDePertenencia criterioFechas = new CriterioFecha(
         LocalDate.of(2000, 1, 1),
         LocalDate.of(2010, 1, 1)
     );
 
-    CriterioDePertenencia criterioCategoria = new CriterioCategoria(this.caidaAeronave);
+    ICriterioDePertenencia criterioCategoria = new CriterioCategoria(this.caidaAeronave);
 
-    CriterioCompuesto criterioCompuesto = new CriterioCompuesto();
-    criterioCompuesto.agregarCriterio(criterioCategoria);
-    criterioCompuesto.agregarCriterio(criterioFechas);
+    CriterioDePertenencia criterioTotal = new CriterioDePertenencia();
+    criterioTotal.agregarCriterio(criterioCategoria);
+    criterioTotal.agregarCriterio(criterioFechas);
 
-    this.coleccion.setCriterioDePertenencia(criterioCompuesto);
+    this.coleccion.setCriterioDePertenencia(criterioTotal);
     this.coleccion.revalidarPorCriterio();
 
     System.out.println("Hechos entre 1/1/2000 y 1/1/210 + categoria 'caida  aeronave'");

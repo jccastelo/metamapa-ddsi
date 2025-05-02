@@ -7,7 +7,7 @@
 class Coleccion {
     - titulo:String
     - descripcion:String
-    - criterios:CriterioCompuesto
+    - criterios:CriterioDePertenencia
     - fuente:List<Fuente>
     - hechos:List<Hecho>
     --
@@ -19,7 +19,7 @@ class Coleccion {
 }
 
 
-interface CriterioDePertenencia {
+interface ICriterioDePertenencia {
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -43,11 +43,11 @@ class CriterioUbicacion {
     + cumpleCriterio(hecho:Hecho):Boolean
 }
 
-class CriterioCompuesto {
-    - criterios:List<CriterioDePertenencia>
+class CriterioDePertenencia {
+    - criterios:List<ICriterioDePertenencia>
     --
-    + agregarCriterio(criterio:CriterioDePertenencia):void
-    + cumpleCriterio(hecho:Hecho):Boolean
+    + agregarCriterio(criterio:ICriterioDePertenencia):void
+    + cumpleCriterios(hecho:Hecho):Boolean
 }
 
 
@@ -201,7 +201,7 @@ enum EstadoSolicitud {
 
 Coleccion --> "*" Fuente
 Coleccion --> "*" Hecho
-Coleccion --> CriterioCompuesto
+Coleccion --> CriterioDePertenencia
 
 Filtrador ..> Filtro
 Filtrador ..> Coleccion
@@ -222,10 +222,10 @@ ContenidoMultimedia --> TipoDeContenido
 
 
 CriterioDePertenencia ..> Hecho
-CriterioCategoria ..|> CriterioDePertenencia
-CriterioFecha ..|> CriterioDePertenencia
-CriterioUbicacion ..|> CriterioDePertenencia
-CriterioCompuesto --> CriterioDePertenencia
+CriterioDePertenencia --> "*" ICriterioDePertenencia
+CriterioCategoria ..|> ICriterioDePertenencia
+CriterioFecha ..|> ICriterioDePertenencia
+CriterioUbicacion ..|> ICriterioDePertenencia
 
 
 
