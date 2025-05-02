@@ -74,6 +74,10 @@ class Ubicacion {
     - longitud:Double
     - latitud:Double
     - epsilon:Double
+    - provincia:String
+    - localidad:String
+    - calle:String
+    - altura:Integer
     --
     + esIgualA(otraUbicacion:Ubicacion):Boolean
 }
