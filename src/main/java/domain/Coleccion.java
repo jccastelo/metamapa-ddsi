@@ -1,6 +1,7 @@
 package domain;
 
 import domain.criteriosPertenencia.CriterioDePertenencia;
+import domain.exceptions.HechoEliminadoException;
 import domain.fuentes.Fuente;
 
 import java.util.ArrayList;
@@ -33,13 +34,11 @@ public class Coleccion {
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
-    if (!hecho.getEstaEliminado()) {
-      if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
-        this.hechos.add(hecho);
-      }
+    if (hecho.getEstaEliminado()) {
+      throw new HechoEliminadoException();
     }
-    else{
-      System.out.println("No se puede agregar el hecho, está eliminado");
+    if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
+        this.hechos.add(hecho);
     }
   }
 

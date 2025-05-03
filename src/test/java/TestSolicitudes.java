@@ -2,6 +2,7 @@ import domain.Categoria;
 import domain.Contribuyente;
 import domain.Hecho;
 import domain.Coleccion;
+import domain.exceptions.HechoEliminadoException;
 import domain.solicitudes.EstadoSolicitud;
 import domain.solicitudes.MotivoSolicitud;
 import domain.solicitudes.SolicitudEliminacion;
@@ -67,11 +68,7 @@ public class TestSolicitudes {
     assertTrue(duracion.toHours() >= 24);
 
     this.coleccion = new Coleccion("Colección prueba");
-    this.coleccion.setDescripcion("Esto es una prueba");
-    System.out.println(coleccion);
-
-    coleccion.agregarHecho(hecho);
-    System.out.println(coleccion); //TODO: manejar esto con errores
+    assertDoesNotThrow(() -> coleccion.agregarHecho(hecho));
   }
 
   @Test
@@ -96,10 +93,6 @@ public class TestSolicitudes {
     assertEquals(2, duracion.toHours());
 
     this.coleccion = new Coleccion("Colección prueba");
-    this.coleccion.setDescripcion("Esto es una prueba");
-    System.out.println(coleccion);
-
-    coleccion.agregarHecho(hecho);
-    System.out.println(coleccion);
+    assertThrows(HechoEliminadoException.class, () -> coleccion.agregarHecho(hecho));
   }
 }
