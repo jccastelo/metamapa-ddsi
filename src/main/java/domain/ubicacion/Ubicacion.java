@@ -8,7 +8,7 @@ import lombok.Setter;
 public class Ubicacion {
   private double latitud;
   private double longitud;
-  private double epsilon; //sirve para la exactitud
+  private static double epsilon; //sirve para la exactitud
   private String provincia;
   private String localidad;
   private String calle;
@@ -17,7 +17,7 @@ public class Ubicacion {
   public Ubicacion(double latitud, double longitud) {
     this.latitud = latitud;
     this.longitud = longitud;
-    this.epsilon = 0.0001;
+    epsilon = 0.0001;
   }
 
   //para carga manual
