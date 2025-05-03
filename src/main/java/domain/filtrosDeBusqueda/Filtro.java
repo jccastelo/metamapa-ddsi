@@ -10,6 +10,8 @@ import lombok.Setter;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 @Setter
 public class Filtro {
@@ -34,31 +36,20 @@ public class Filtro {
   }
 
   public boolean cumpleFiltro(Hecho hecho) {
-    if (this.titulo != null && !this.titulo.equals(hecho.getTitulo())) {
-      return false;
-    }
-    if (this.descripcion != null && !this.descripcion.equals(hecho.getDescripcion())) {
-      return false;
-    }
-    if (!this.categorias.isEmpty() && !hecho.getCategorias().containsAll(this.categorias)) {
-      return false;
-    }
-    if (this.ubicacion != null && !this.ubicacion.equals(hecho.getUbicacion())) {
-      return false;
-    }
-    if (this.fechaAcontecimiento != null && !this.fechaAcontecimiento.equals(hecho.getFechaAcontecimiento())) {
-      return false;
-    }
-    if (this.fechaDeCarga != null && !this.fechaDeCarga.equals(hecho.getFechaDeCarga())) {
-      return false;
-    }
-    if (this.origen != null && !this.origen.equals(hecho.getOrigen())) {
-      return false;
-    }
-    if (!this.etiquetas.isEmpty() && !hecho.getEtiquetas().containsAll(this.etiquetas)) {
-      return false;
-    }
-    return true;
+    return filtros().allMatch(p -> p.test(hecho));
+  }
+
+  private Stream<Predicate<Hecho>> filtros() {
+    return Stream.of(
+        h -> titulo == null || titulo.equals(h.getTitulo()),
+        h -> descripcion == null || descripcion.equals(h.getDescripcion()),
+        h -> categorias.isEmpty() || h.getCategorias().containsAll(categorias),
+        h -> ubicacion == null || ubicacion.esIgualA(h.getUbicacion()),
+        h -> fechaAcontecimiento == null || fechaAcontecimiento.equals(h.getFechaAcontecimiento()),
+        h -> fechaDeCarga == null || fechaDeCarga.equals(h.getFechaDeCarga()),
+        h -> origen == null || origen.equals(h.getOrigen()),
+        h -> etiquetas.isEmpty() || h.getEtiquetas().containsAll(etiquetas)
+    );
   }
 
   public void agregarCategoria(Categoria categoria) {
