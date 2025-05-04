@@ -1,3 +1,4 @@
+import domain.exceptions.ErrorImportacionCSVException;
 import domain.fuentes.estrategiasFuenteEstatica.Archivo;
 import domain.fuentes.FuenteEstatica;
 import domain.fuentes.estrategiasFuenteEstatica.EstrategiaCSV;
@@ -24,7 +25,7 @@ public class TestImportarHechos {
     Archivo archivoNuevo = new Archivo("archivo.csv", 1024);
     EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo, 10);
     FuenteEstatica miFuente = new FuenteEstatica("rutaInvalida",miEstrategia);
-    assertThrows(Exception.class, () -> {
+    assertThrows(ErrorImportacionCSVException.class, () -> {
       miFuente.importarHechos();
     });
   }

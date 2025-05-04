@@ -4,6 +4,7 @@ import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import domain.Categoria;
 import domain.Hecho;
+import domain.exceptions.ErrorImportacionCSVException;
 import domain.origen.Origen;
 import domain.ubicacion.Ubicacion;
 import java.io.FileReader;
@@ -52,8 +53,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;
       }
     } catch (Exception e) {
-      throw new RuntimeException(e);
-      //todo Hacer manejo de excepciones personalizado, no hacer el trow si no catchearla
+      throw new ErrorImportacionCSVException(e);
     }
     return hechosImportados;
   }
