@@ -146,7 +146,7 @@ class FuenteEstatica {
 
 
 interface EstrategiaImportacionEstatica{
-    + leerArchivo(rutaFuente : String) : List<Hecho>
+    + leerArchivo(rutaFuente:String):List<Hecho>
 }
 
 class EstrategiaCSV{
@@ -154,8 +154,8 @@ class EstrategiaCSV{
 }
 
 class Archivo{
-    - nombre : String
-    - tamanioEnBytes : Integer
+    - nombre:String
+    - tamanioEnBytes:Integer
 
 }
 
@@ -180,8 +180,8 @@ class SolicitudDeEliminacion {
     - hechoAEliminar:Hecho
     - motivoSolicitud:MotivoSolicitud
     - estadoSolicitud:EstadoSolicitud
-    - fechaAlta: LocalDateTime
-    - fechaRevision: LocalDateTime
+    - fechaAlta:LocalDateTime
+    - fechaRevision:LocalDateTime
     - administrador:Administrador
     --
     + aceptarSolicitud(fechaDeRevision:LocalDateTime):void
