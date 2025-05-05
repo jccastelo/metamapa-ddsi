@@ -84,8 +84,8 @@ class Coordenadas {
     - latitud:Double
     - longitud:Double
     --
-    + estaCercaDe((otraUbicacion:Ubicacion, kmALaRedonda:Double)
-    - formulaHavershine(otrasCoordenadas:Coordenadas)
+    + estaCercaDe((otrasCoordenadas:Coordenadas, kmALaRedonda:Double):Boolean
+    - formulaHavershine(otrasCoordenadas:Coordenadas):Double
 }
 
 class Categoria {
@@ -186,22 +186,22 @@ class SolicitudDeEliminacion {
     - hechoAEliminar:Hecho
     - motivoSolicitud:MotivoSolicitud
     - fechaAlta:LocalDateTime
-    - revisiones:List<Revision>
+    - estadosDeSolicitud:List<EstadoSolicitud>
     --
     + aceptarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
     + rechazarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
-    + getEstadoSolicitudActual():EstadoSolicitud
+    + getEstadoSolicitudActual():PosibleEstado
     + getFechaUltimaRevision():LocalDateTime
-    + getUltimaRevision():Revision
+    + getUltimoEstadoSolicitud():EstadoSolicitud
 }
 
-class Revision {
-    - estadoSolicitud:EstadoSolicitud
+class EstadoSolicitud {
+    - posibleEstado:PosibleEstado
     - administrador:Administrador
     - fechaDeRevision:LocalDateTime
 }
 
-enum EstadoSolicitud {
+enum PosibleEstado {
     PENDIENTE
     CONFIRMADA
     RECHAZADA
@@ -256,9 +256,9 @@ EstrategiaCSV ..> Archivo
 
 
 
-SolicitudDeEliminacion --> "*" Revision
-Revision --> EstadoSolicitud
-Revision --> Administrador
+SolicitudDeEliminacion --> "*" EstadoSolicitud
+EstadoSolicitud --> PosibleEstado
+EstadoSolicitud --> Administrador
 SolicitudDeEliminacion --> Contribuyente
 SolicitudDeEliminacion --> Hecho
 SolicitudDeEliminacion --> MotivoSolicitud

@@ -25,7 +25,7 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    return this.coordenadas.estaCercaDe(otraUbicacion, 0.05);
+    return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
   }
 
 
