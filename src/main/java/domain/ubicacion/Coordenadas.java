@@ -12,8 +12,8 @@ public class Coordenadas {
     this.longitud = longitud;
   }
 
-  public boolean estaCercaDe(Ubicacion otraUbicacion, double kmALaRedonda) {
-    double distancia = this.formulaHavershine(otraUbicacion.getCoordenadas());
+  public boolean estaCercaDe(Coordenadas otrasCoordenadas, double kmALaRedonda) {
+    double distancia = this.formulaHavershine(otrasCoordenadas);
     return distancia <= kmALaRedonda;
   }
 

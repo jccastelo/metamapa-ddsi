@@ -4,7 +4,7 @@ import domain.Contribuyente;
 import domain.Hecho;
 import domain.Coleccion;
 import domain.exceptions.HechoEliminadoException;
-import domain.solicitudes.EstadoSolicitud;
+import domain.solicitudes.PosibleEstado;
 import domain.solicitudes.MotivoSolicitud;
 import domain.solicitudes.SolicitudEliminacion;
 import domain.ubicacion.Coordenadas;
@@ -48,7 +48,7 @@ public class TestSolicitudes {
     MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
     assertEquals(this.hecho, this.solicitudEliminacion1.getHechoAEliminar());
-    assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion1.getEstadoSolicitudActual());
+    assertEquals(PosibleEstado.PENDIENTE, this.solicitudEliminacion1.getEstadoSolicitudActual());
   }
 
   @Test
@@ -67,7 +67,7 @@ public class TestSolicitudes {
     MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion1 = new SolicitudEliminacion(this.contribuyente, this.hecho, motivo);
     solicitudEliminacion1.rechazarSolicitud(this.solicitudEliminacion1.getFechaSolicitud().plusDays(1), this.administrador);
-    assertEquals(EstadoSolicitud.RECHAZADA, this.solicitudEliminacion1.getEstadoSolicitudActual());
+    assertEquals(PosibleEstado.RECHAZADA, this.solicitudEliminacion1.getEstadoSolicitudActual());
     Duration duracion = Duration.between(this.solicitudEliminacion1.getFechaSolicitud(), this.solicitudEliminacion1.getFechaUltimaRevision());
     assertTrue(duracion.toHours() >= 24);
 
@@ -82,7 +82,7 @@ public class TestSolicitudes {
     MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
     assertEquals(this.hecho, this.solicitudEliminacion2.getHechoAEliminar());
-    assertEquals(EstadoSolicitud.PENDIENTE, this.solicitudEliminacion2.getEstadoSolicitudActual());
+    assertEquals(PosibleEstado.PENDIENTE, this.solicitudEliminacion2.getEstadoSolicitudActual());
   }
 
   @Test
@@ -92,7 +92,7 @@ public class TestSolicitudes {
     MotivoSolicitud motivo = new MotivoSolicitud(motivoTexto);
     this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
     this.solicitudEliminacion2.aceptarSolicitud(this.solicitudEliminacion2.getFechaSolicitud().plusHours(2), this.administrador);
-    assertEquals(EstadoSolicitud.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
+    assertEquals(PosibleEstado.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
     Duration duracion = Duration.between(this.solicitudEliminacion2.getFechaSolicitud(), this.solicitudEliminacion2.getFechaUltimaRevision());
     assertEquals(2, duracion.toHours());
 
@@ -108,12 +108,12 @@ public class TestSolicitudes {
     this.solicitudEliminacion2 = new SolicitudEliminacion(this.contribuyente2, this.hecho, motivo);
 
     this.solicitudEliminacion2.aceptarSolicitud(this.solicitudEliminacion2.getFechaSolicitud().plusHours(2), this.administrador);
-    assertEquals(EstadoSolicitud.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
-    assertEquals(this.administrador, this.solicitudEliminacion2.getUltimaRevision().getAdministrador());
+    assertEquals(PosibleEstado.CONFIRMADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
+    assertEquals(this.administrador, this.solicitudEliminacion2.getUltimoEstadoSolicitud().getAdministrador());
     assertTrue(this.hecho.getEstaEliminado());
 
     this.solicitudEliminacion2.rechazarSolicitud(this.solicitudEliminacion2.getFechaUltimaRevision().plusHours(2), this.administrador);
-    assertEquals(EstadoSolicitud.RECHAZADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
+    assertEquals(PosibleEstado.RECHAZADA, this.solicitudEliminacion2.getEstadoSolicitudActual());
     assertFalse(this.hecho.getEstaEliminado());
   }
 }

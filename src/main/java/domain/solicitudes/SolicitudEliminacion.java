@@ -17,42 +17,40 @@ public class SolicitudEliminacion {
   private Hecho hechoAEliminar;
   private MotivoSolicitud motivoSolicitud;
   private LocalDateTime fechaSolicitud;
-  private List<Revision> revisiones;
+  private List<EstadoSolicitud> estadosDeSolicitud;
 
 
   public SolicitudEliminacion(Contribuyente solicitante, Hecho hechoAEliminar, MotivoSolicitud motivoSolicitud) {
     this.solicitante = solicitante;
     this.hechoAEliminar = hechoAEliminar;
     this.motivoSolicitud = motivoSolicitud;
-    this.revisiones = new ArrayList<>();
+    this.estadosDeSolicitud = new ArrayList<>();
+    this.estadosDeSolicitud.add(new EstadoSolicitud());
     this.fechaSolicitud = LocalDateTime.now();
   }
 
   public void aceptarSolicitud(LocalDateTime fechaDeRevision, Administrador administrador) {
     this.hechoAEliminar.setEstaEliminado(true);
-    this.revisiones.add(new Revision(EstadoSolicitud.CONFIRMADA, administrador, fechaDeRevision));
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.CONFIRMADA, administrador, fechaDeRevision));
   }
 
   public void rechazarSolicitud(LocalDateTime fechaDeRevision, Administrador administrador) {
     this.hechoAEliminar.setEstaEliminado(false);
-    this.revisiones.add(new Revision(EstadoSolicitud.RECHAZADA, administrador, fechaDeRevision));
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, administrador, fechaDeRevision));
   }
 
-  public EstadoSolicitud getEstadoSolicitudActual() {
-    if (this.revisiones.isEmpty()) {
-      return EstadoSolicitud.PENDIENTE;
-      }
-    return this.revisiones.get(this.revisiones.size() - 1).getEstadoSolicitud();
+  public PosibleEstado getEstadoSolicitudActual() {
+    return this.estadosDeSolicitud.get(this.estadosDeSolicitud.size() - 1).getPosibleEstado();
   }
 
   public LocalDateTime getFechaUltimaRevision() {
-    return this.getUltimaRevision().getFechaDeRevision();
+    if (this.estadosDeSolicitud.size() == 1) {
+      throw new RuntimeException("Esta solicitud no tiene fechas de revisión aún.");
+    }
+    return this.getUltimoEstadoSolicitud().getFechaDeRevision();
   }
 
-  public Revision getUltimaRevision() {
-    if (this.revisiones.isEmpty()) {
-      throw new RuntimeException("Esta solicitud no tiene revisiones aún.");
-    }
-    return this.revisiones.get(this.revisiones.size() - 1);
+  public EstadoSolicitud getUltimoEstadoSolicitud() {
+    return this.estadosDeSolicitud.get(this.estadosDeSolicitud.size() - 1);
   }
 }
