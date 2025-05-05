@@ -6,18 +6,14 @@ import lombok.Setter;
 @Setter
 @Getter
 public class Ubicacion {
-  private double latitud;
-  private double longitud;
-  private static double epsilon; //sirve para la exactitud
+  private Coordenadas coordenadas;
   private String provincia;
   private String localidad;
   private String calle;
   private Integer altura;
 
-  public Ubicacion(double latitud, double longitud) {
-    this.latitud = latitud;
-    this.longitud = longitud;
-    epsilon = 0.0001;
+  public Ubicacion(Coordenadas coordenadas) {
+    this.coordenadas = coordenadas;
   }
 
   //para carga manual
@@ -29,8 +25,7 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    return (Math.abs(this.latitud - otraUbicacion.getLatitud()) < epsilon)
-        && (Math.abs(this.longitud - otraUbicacion.getLongitud()) < epsilon);
+    return this.coordenadas.estaCercaDe(otraUbicacion, 0.05);
   }
 
 
@@ -40,8 +35,8 @@ public class Ubicacion {
   @Override
   public String toString() {
     return "{ " +
-        "lat:" + latitud +
-        ", long:" + longitud +
+        "lat:" + this.coordenadas.getLatitud() +
+        ", long:" + this.coordenadas.getLongitud() +
         " }";
   }
 }

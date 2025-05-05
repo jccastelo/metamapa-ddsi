@@ -71,15 +71,21 @@ class Hecho {
 }
 
 class Ubicacion {
-    - longitud:Double
-    - latitud:Double
-    - epsilon:Double
+    - coordenadas:Coordenadas
     - provincia:String
     - localidad:String
     - calle:String
     - altura:Integer
     --
     + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Coordenadas {
+    - latitud:Double
+    - longitud:Double
+    --
+    + estaCercaDe((otraUbicacion:Ubicacion, kmALaRedonda:Double)
+    - formulaHavershine(otrasCoordenadas:Coordenadas)
 }
 
 class Categoria {
@@ -179,15 +185,21 @@ class SolicitudDeEliminacion {
     - solicitante:Contribuyente
     - hechoAEliminar:Hecho
     - motivoSolicitud:MotivoSolicitud
-    - estadoSolicitud:EstadoSolicitud
     - fechaAlta:LocalDateTime
-    - fechaRevision:LocalDateTime
-    - administrador:Administrador
+    - revisiones:List<Revision>
     --
-    + aceptarSolicitud(fechaDeRevision:LocalDateTime):void
-    + rechazarSolicitud(fechaDeRevision:LocalDateTime):void
+    + aceptarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + rechazarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + getEstadoSolicitudActual():EstadoSolicitud
+    + getFechaUltimaRevision():LocalDateTime
+    + getUltimaRevision():Revision
 }
 
+class Revision {
+    - estadoSolicitud:EstadoSolicitud
+    - administrador:Administrador
+    - fechaDeRevision:LocalDateTime
+}
 
 enum EstadoSolicitud {
     PENDIENTE
@@ -218,6 +230,7 @@ Fuente ..> Hecho
 
 Hecho --> Origen
 Hecho --> Ubicacion
+Ubicacion --> Coordenadas
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
 Hecho --> Archivo
@@ -243,9 +256,10 @@ EstrategiaCSV ..> Archivo
 
 
 
-SolicitudDeEliminacion --> EstadoSolicitud
+SolicitudDeEliminacion --> "*" Revision
+Revision --> EstadoSolicitud
+Revision --> Administrador
 SolicitudDeEliminacion --> Contribuyente
-SolicitudDeEliminacion --> Administrador
 SolicitudDeEliminacion --> Hecho
 SolicitudDeEliminacion --> MotivoSolicitud
 
