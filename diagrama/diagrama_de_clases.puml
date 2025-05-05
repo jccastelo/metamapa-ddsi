@@ -7,7 +7,7 @@
 class Coleccion {
     - titulo:String
     - descripcion:String
-    - criterios:CriterioCompuesto
+    - criterios:CriterioDePertenencia
     - fuente:List<Fuente>
     - hechos:List<Hecho>
     --
@@ -19,13 +19,13 @@ class Coleccion {
 }
 
 
-interface CriterioDePertenencia {
+interface ICriterioDePertenencia {
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
 
 class CriterioCategoria {
-    - categoria:String
+    - categoria:Categoria
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -43,25 +43,25 @@ class CriterioUbicacion {
     + cumpleCriterio(hecho:Hecho):Boolean
 }
 
-class CriterioCompuesto {
-    - criterios:List<CriterioDePertenencia>
+class CriterioDePertenencia {
+    - criterios:List<ICriterioDePertenencia>
     --
-    + agregarCriterio(criterio:CriterioDePertenencia):void
-    + cumpleCriterio(hecho:Hecho):Boolean
+    + agregarCriterio(criterio:ICriterioDePertenencia):void
+    + cumpleCriterios(hecho:Hecho):Boolean
 }
 
 
 class Hecho {
     - titulo:String
     - descripcion:String
-    - categoria:List<String>
+    - categoria:List<Categoria>
     - contenidoMultimedia:ContenidoMultimedia
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalDate
     - fechaDeCarga:LocalDate
     - origen:Origen
     - estaEliminado:Boolean
-    - etiquetas:List<String>
+    - etiquetas:List<Etiqueta>
     - contribuyente:Contribuyente
     - archivoDeOrigen:Archivo
     --
@@ -74,8 +74,20 @@ class Ubicacion {
     - longitud:Double
     - latitud:Double
     - epsilon:Double
+    - provincia:String
+    - localidad:String
+    - calle:String
+    - altura:Integer
     --
     + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Categoria {
+    - nombre:String
+}
+
+class Etiqueta {
+    - titulo:String
 }
 
 enum Origen {
@@ -134,7 +146,7 @@ class FuenteEstatica {
 
 
 interface EstrategiaImportacionEstatica{
-    + leerArchivo(rutaFuente : String) : List<Hecho>
+    + leerArchivo(rutaFuente:String):List<Hecho>
 }
 
 class EstrategiaCSV{
@@ -142,8 +154,8 @@ class EstrategiaCSV{
 }
 
 class Archivo{
-    - nombre : String
-    - tamanioEnBytes : Integer
+    - nombre:String
+    - tamanioEnBytes:Integer
 
 }
 
@@ -166,10 +178,10 @@ class Administrador {
 class SolicitudDeEliminacion {
     - solicitante:Contribuyente
     - hechoAEliminar:Hecho
-    - motivoSolicitud:String
+    - motivoSolicitud:MotivoSolicitud
     - estadoSolicitud:EstadoSolicitud
-    - fechaAlta: LocalDateTime
-    - fechaRevision: LocalDateTime
+    - fechaAlta:LocalDateTime
+    - fechaRevision:LocalDateTime
     - administrador:Administrador
     --
     + aceptarSolicitud(fechaDeRevision:LocalDateTime):void
@@ -183,13 +195,19 @@ enum EstadoSolicitud {
     RECHAZADA
 }
 
+class MotivoSolicitud {
+    - descripcion:String
+    --
+    - checkearLargoMotivo(motivo):void
+}
+
 
 
 ' RELACIONES '
 
 Coleccion --> "*" Fuente
 Coleccion --> "*" Hecho
-Coleccion --> CriterioCompuesto
+Coleccion --> CriterioDePertenencia
 
 Filtrador ..> Filtro
 Filtrador ..> Coleccion
@@ -203,15 +221,17 @@ Hecho --> Ubicacion
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
 Hecho --> Archivo
+Hecho --> Categoria
+Hecho --> Etiqueta
 ContenidoMultimedia --> TipoDeContenido
 
 
 
 CriterioDePertenencia ..> Hecho
-CriterioCategoria ..|> CriterioDePertenencia
-CriterioFecha ..|> CriterioDePertenencia
-CriterioUbicacion ..|> CriterioDePertenencia
-CriterioCompuesto --> CriterioDePertenencia
+CriterioDePertenencia --> "*" ICriterioDePertenencia
+CriterioCategoria ..|> ICriterioDePertenencia
+CriterioFecha ..|> ICriterioDePertenencia
+CriterioUbicacion ..|> ICriterioDePertenencia
 
 
 
@@ -227,5 +247,6 @@ SolicitudDeEliminacion --> EstadoSolicitud
 SolicitudDeEliminacion --> Contribuyente
 SolicitudDeEliminacion --> Administrador
 SolicitudDeEliminacion --> Hecho
+SolicitudDeEliminacion --> MotivoSolicitud
 
 @enduml

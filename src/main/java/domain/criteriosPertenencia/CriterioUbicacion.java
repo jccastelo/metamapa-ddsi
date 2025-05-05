@@ -3,7 +3,7 @@ package domain.criteriosPertenencia;
 import domain.Hecho;
 import domain.ubicacion.Ubicacion;
 
-public class CriterioUbicacion implements CriterioDePertenencia {
+public class CriterioUbicacion implements ICriterioDePertenencia {
   private Ubicacion ubicacion;
 
   public CriterioUbicacion(Ubicacion ubicacion) {

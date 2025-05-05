@@ -1,11 +1,12 @@
 package domain.criteriosPertenencia;
 
+import domain.Categoria;
 import domain.Hecho;
 
-public class CriterioCategoria implements CriterioDePertenencia {
-  private String categoria;
+public class CriterioCategoria implements ICriterioDePertenencia {
+  private Categoria categoria;
 
-  public CriterioCategoria(String categoria) {
+  public CriterioCategoria(Categoria categoria) {
     this.categoria = categoria;
   }
 

@@ -7,6 +7,8 @@ import domain.ubicacion.Ubicacion;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,7 +19,7 @@ import lombok.Setter;
 public class Hecho {
   private String titulo;
   private String descripcion;
-  private List<String> categorias;
+  private List<Categoria> categorias;
   private ContenidoMultimedia contenidoMultimedia;
   private Ubicacion ubicacion;
   private LocalDate fechaAcontecimiento;
@@ -25,7 +27,7 @@ public class Hecho {
   private Origen origen;
   private Boolean estaEliminado;
   private Contribuyente contribuyente;
-  private List<String> etiquetas;
+  private List<Etiqueta> etiquetas;
   private Archivo archivoOrigen;
 
   public Hecho(String titulo) {
@@ -50,17 +52,15 @@ public class Hecho {
   }
 
 
-  public void agregarCategoria(String categoria) {
-    agregarSiNoExiste(this.categorias, categoria);
+  public void agregarCategoria(Categoria categoria) {
+    if (!this.categorias.contains(categoria)) {
+      this.categorias.add(categoria);
+    }
   }
 
-  public void agregarEtiqueta(String etiqueta) {
-    agregarSiNoExiste(this.etiquetas, etiqueta);
-  }
-
-  private void agregarSiNoExiste(List<String> lista, String valor) {
-    if (!lista.contains(valor)) {
-      lista.add(valor);
+  public void agregarEtiqueta(Etiqueta etiqueta) {
+    if (!this.etiquetas.contains(etiqueta)) {
+      this.etiquetas.add(etiqueta);
     }
   }
 
@@ -70,7 +70,7 @@ public class Hecho {
   public String toString() {
     return "Hecho { \n\t"
         + "titulo = '" + titulo + "\n\t"
-        + "categorias = " + categorias + "\n\t"
+        + "categorias = " + categorias.stream().map(Categoria::getNombre).toList() + "\n\t"
         + "ubicacion = " + ubicacion + "\n\t"
         + "fecha = " + fechaAcontecimiento + "\n\t"
         + "origen = " + origen + "\n\t"
