@@ -6,6 +6,7 @@ import domain.Categoria;
 import domain.Hecho;
 import domain.exceptions.ErrorImportacionCSVException;
 import domain.origen.Origen;
+import domain.ubicacion.Coordenadas;
 import domain.ubicacion.Ubicacion;
 import java.io.FileReader;
 import java.time.LocalDate;
@@ -38,16 +39,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
       DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
       for (HechoFormatoOriginal hechoLeido : csvToBean) {
-
-        Ubicacion nuevaUbi = new Ubicacion(Double.parseDouble(hechoLeido.getLatitud()),Double.parseDouble(hechoLeido.getLongitud()));
-        Categoria nuevaCategoria = new Categoria(hechoLeido.getCategoria());
-        Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
-        hechoNuevo.setUbicacion(nuevaUbi);
-        hechoNuevo.setCategorias(List.of(nuevaCategoria));
-        hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(),formatter));
-        hechoNuevo.setOrigen(Origen.DATASET);
-        hechoNuevo.setArchivoOrigen(this.getArchivo());
-
+        Hecho hechoNuevo = ArmarHecho(hechoLeido, formatter);
         hechosImportados.add(hechoNuevo);
         contador++;
         if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;
@@ -56,6 +48,19 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
       throw new ErrorImportacionCSVException(e);
     }
     return hechosImportados;
+  }
+
+  private Hecho ArmarHecho(HechoFormatoOriginal hechoLeido, DateTimeFormatter formatter) {
+    Coordenadas coord = new Coordenadas(Double.parseDouble(hechoLeido.getLatitud()), Double.parseDouble(hechoLeido.getLongitud()));
+    Ubicacion nuevaUbi = new Ubicacion(coord);
+    Categoria nuevaCategoria = new Categoria(hechoLeido.getCategoria());
+    Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
+    hechoNuevo.setUbicacion(nuevaUbi);
+    hechoNuevo.setCategorias(List.of(nuevaCategoria));
+    hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(), formatter));
+    hechoNuevo.setOrigen(Origen.DATASET);
+    hechoNuevo.setArchivoOrigen(this.getArchivo());
+    return hechoNuevo;
   }
 }
 

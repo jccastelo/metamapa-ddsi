@@ -16,6 +16,7 @@ import domain.criteriosPertenencia.CriterioFecha;
 import domain.filtrosDeBusqueda.Filtro;
 import domain.fuentes.FuenteEstatica;
 import domain.origen.Origen;
+import domain.ubicacion.Coordenadas;
 import domain.ubicacion.Ubicacion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -42,35 +43,35 @@ public class TestEscenario1 {
     this.hecho1 = new Hecho("Caída de aeronave impacta en Olavarría");
     this.hecho1.agregarCategoria(this.caidaAeronave);
     this.hecho1.setDescripcion("Grave caída de aeronave ocurrió en las inmediaciones de Olavarría, Buenos Aires. El incidente provocó pánico entre los residentes locales. Voluntarios de diversas organizaciones se han sumado a las tareas de auxilio.");
-    this.hecho1.setUbicacion(new Ubicacion(-36.868375, -60.343297));
+    this.hecho1.setUbicacion(new Ubicacion(new Coordenadas(-36.868375, -60.343297)));
     this.hecho1.setFechaAcontecimiento(LocalDate.of(2001, 11, 29));
     this.hecho1.setOrigen(Origen.MANUAL);
 
     this.hecho2 = new Hecho("Serio incidente: Accidente con maquinaria industrial en Chos Malal, Neuquén");
     this.hecho2.setDescripcion("Un grave accidente con maquinaria industrial se registró en Chos Malal, Neuquén. El incidente dejó a varios sectores sin comunicación. Voluntarios de diversas organizaciones se han sumado a las tareas de auxilio");
     this.hecho2.agregarCategoria(this.accidenteMaquinaria);
-    this.hecho2.setUbicacion(new Ubicacion(-37.345571, -70.241485));
+    this.hecho2.setUbicacion(new Ubicacion(new Coordenadas(-37.345571, -70.241485)));
     this.hecho2.setFechaAcontecimiento(LocalDate.of(2001, 8, 16));
     this.hecho2.setOrigen(Origen.MANUAL);
 
     this.hecho3 = new Hecho("Caída de aeronave impacta en Venado Tuerto, Santa Fe");
     this.hecho3.setDescripcion("Grave caída de aeronave ocurrió en las inmediaciones de Venado Tuerto, Santa Fe. El incidente destruyó viviendas y dejó a familias evacuadas. Autoridades nacionales se han puesto a disposición para brindar asistencia");
     this.hecho3.agregarCategoria(this.caidaAeronave);
-    this.hecho3.setUbicacion(new Ubicacion(-33.768051, -61.921032));
+    this.hecho3.setUbicacion(new Ubicacion(new Coordenadas(-33.768051, -61.921032)));
     this.hecho3.setFechaAcontecimiento(LocalDate.of(2008, 8, 8));
     this.hecho3.setOrigen(Origen.MANUAL);
 
     this.hecho4 = new Hecho("Accidente en paso a nivel deja múltiples daños en Pehuajó, Buenos Aires");
     this.hecho4.setDescripcion("Grave accidente en paso a nivel ocurrió en las inmediaciones de Pehuajó, Buenos Aires. El incidente generó preocupación entre las autoridades provinciales. El Ministerio de Desarrollo Social está brindando apoyo a los damnificados.");
     this.hecho4.agregarCategoria(this.accidentePasoNivel);
-    this.hecho4.setUbicacion(new Ubicacion(-35.855811, -61.940589));
+    this.hecho4.setUbicacion(new Ubicacion(new Coordenadas(-35.855811, -61.940589)));
     this.hecho4.setFechaAcontecimiento(LocalDate.of(2020, 1, 27));
     this.hecho4.setOrigen(Origen.MANUAL);
 
     this.hecho5 = new Hecho("Devastador Derrumbe en obra en construcción afecta a Presidencia Roque Sáenz Peña");
     this.hecho5.setDescripcion("Un grave derrumbe en obra en construcción se registró en Presidencia Roque Sáenz Peña, Chaco. El incidente generó preocupación entre las autoridades provinciales. El intendente local se ha trasladado al lugar para supervisar las operaciones.");
     this.hecho5.agregarCategoria(this.derrumbreEnObra);
-    this.hecho5.setUbicacion(new Ubicacion(-26.78008, -60.45872));
+    this.hecho5.setUbicacion(new Ubicacion(new Coordenadas(-26.78008, -60.45872)));
     this.hecho5.setFechaAcontecimiento(LocalDate.of(2016, 6, 4));
     this.hecho5.setOrigen(Origen.MANUAL);
 

@@ -6,6 +6,7 @@ import domain.exceptions.HechoEliminadoException;
 import domain.solicitudes.EstadoSolicitud;
 import domain.solicitudes.MotivoSolicitud;
 import domain.solicitudes.SolicitudEliminacion;
+import domain.ubicacion.Coordenadas;
 import domain.ubicacion.Ubicacion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -28,7 +29,7 @@ public class TestSolicitudes {
     this.hecho = new Hecho("Brote de enfermedad contagiosa causa estragos en San Lorenzo, Santa Fe");
     this.hecho.setDescripcion("Grave brote de enfermedad contagiosa ocurrió en las inmediaciones de San Lorenzo, Santa Fe. El incidente dejó varios heridos y daños materiales. Se ha declarado estado de emergencia en la región para facilitar la asistencia.");
     this.hecho.agregarCategoria(new Categoria("Evento sanitario"));
-    Ubicacion ubicacion = new Ubicacion(-32.786098, -60.741543);
+    Ubicacion ubicacion = new Ubicacion(new Coordenadas(-32.786098, -60.741543));
     this.hecho.setUbicacion(ubicacion);
     LocalDate fecha = LocalDate.of(2005, 7,5);
     this.hecho.setFechaAcontecimiento(fecha);

@@ -71,15 +71,21 @@ class Hecho {
 }
 
 class Ubicacion {
-    - longitud:Double
-    - latitud:Double
-    - epsilon:Double
+    - coordenadas:Coordenadas
     - provincia:String
     - localidad:String
     - calle:String
     - altura:Integer
     --
     + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Coordenadas {
+    - latitud:Double
+    - longitud:Double
+    --
+    + estaCercaDe((otraUbicacion:Ubicacion, kmALaRedonda:Double)
+    - formulaHavershine(otrasCoordenadas:Coordenadas)
 }
 
 class Categoria {
@@ -218,6 +224,7 @@ Fuente ..> Hecho
 
 Hecho --> Origen
 Hecho --> Ubicacion
+Ubicacion --> Coordenadas
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
 Hecho --> Archivo
