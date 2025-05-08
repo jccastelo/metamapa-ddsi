@@ -143,11 +143,23 @@ interface Fuente {
 }
 
 class FuenteEstatica {
-    - pathArchivoCsv:String
     - estrategiaImportacion:EstrategiaImportacionEstatica
     - rutaFuente:String
     --
-    + importarHechos(rutaFuente:String):List<Hecho>
+    + importarHechos():List<Hecho>
+}
+
+class FuenteDinamica {
+    - hechos:List<Hecho>
+    --
+    + importarHechos():List<Hecho>
+    + agregarHecho(hecho:Hecho):void
+    + modificarHecho(hecho:Hecho):void
+}
+
+class FuenteProxy {
+    --
+    + importarHechos():List<Hecho>
 }
 
 
@@ -250,6 +262,8 @@ CriterioUbicacion ..|> ICriterioDePertenencia
 
 FuenteEstatica ..|> Fuente
 FuenteEstatica --> EstrategiaImportacionEstatica
+FuenteDinamica ..|> Fuente
+FuenteProxy ..|> Fuente
 
 EstrategiaCSV ..|> EstrategiaImportacionEstatica
 EstrategiaCSV ..> Archivo
