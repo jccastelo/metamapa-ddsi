@@ -104,37 +104,31 @@ class Administrador {
     - apellido:String
 }
 
-class SolicitudDeEliminacion {
-    - solicitante:Contribuyente
-    - hechoAEliminar:Hecho
-    - motivoSolicitud:MotivoSolicitud
-    - fechaAlta:LocalDateTime
-    - estadosDeSolicitud:List<EstadoSolicitud>
-    --
-    + aceptarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
-    + rechazarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
-    + getEstadoSolicitudActual():PosibleEstado
-    + getFechaUltimaRevision():LocalDateTime
-    + getUltimoEstadoSolicitud():EstadoSolicitud
-}
-
-class EstadoSolicitud {
-    - posibleEstado:PosibleEstado
-    - administrador:Administrador
-    - fechaDeRevision:LocalDateTime
-}
-
 enum PosibleEstado {
     PENDIENTE
     CONFIRMADA
+    CONFIRMADA_SUGERENCIA
     RECHAZADA
 }
 
-class MotivoSolicitud {
-    - descripcion:String
-    --
-    - checkearLargoMotivo(motivo):void
+class Revision{
+    - solicitante:Contribuyente
+    - hechoARevisar:Hecho
+    - hechoModificado:Hecho
+    - estadoRevision : List<EstadoRevision>
+    - fechaDeAlta : LocalDateTime
+    + aceptarRevision(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + rechazarRevision(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + aceptarConSugerencia(fechaDeRevision:LocalDateTime, administrador:Administrador,comentario:String):void
 }
+
+class EstadoRevision{
+    - quienRevisio : Administrador
+    - fechaDeRevision : LocalDateTime
+    - estadoRevision: PosibleEstado
+    - comentarioSugerencia : String
+}
+
 
 ' RELACIONES '
 FuenteDinamica ..> Hecho
@@ -151,13 +145,11 @@ ContenidoMultimedia --> TipoDeContenido
 
 FuenteDinamica ..|> Fuente
 
-SolicitudDeEliminacion --> "*" EstadoSolicitud
-EstadoSolicitud --> PosibleEstado
-EstadoSolicitud --> Administrador
-SolicitudDeEliminacion --> Contribuyente
-SolicitudDeEliminacion --> Hecho
-SolicitudDeEliminacion --> MotivoSolicitud
-
+Revision --> EstadoRevision
+Revision --> Contribuyente
+Revision --> Hecho
+EstadoRevision-->Administrador
+EstadoRevision--> PosibleEstado
 
 
 
