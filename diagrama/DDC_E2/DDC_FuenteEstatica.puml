@@ -1,0 +1,53 @@
+@startuml
+
+interface Fuente {
+    + importarHechos():List<Hecho>
+}
+
+interface EstrategiaImportacionEstatica{
+    + leerArchivo(rutaFuente:String):List<Hecho>
+}
+
+class FuenteEstatica {
+    - estrategiaImportacion:EstrategiaImportacionEstatica
+    - rutaFuente:String
+    --
+    + importarHechos():List<Hecho>
+}
+
+class EstrategiaCSV{
+    - archivoCSV:Archivo
+    + leerArchivo(rutaFuente:String):List<Hecho>
+}
+
+class Archivo{
+    - nombre:String
+    - tamanioEnBytes:Integer
+}
+
+class Hecho {
+    - titulo:String
+    - descripcion:String
+    - categoria:List<Categoria>
+    - contenidoMultimedia:List<ContenidoMultimedia>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDate
+    - fechaDeCarga:LocalDate
+    - origen:Origen
+    - estaEliminado:Boolean
+    - etiquetas:List<Etiqueta>
+    - contribuyente:Contribuyente
+    - archivoDeOrigen:Archivo
+    --
+    + contieneTexto(texto:String):Boolean
+    + agregarCategoria(categoria:String):void
+    + agregarEtiqueta(etiqueta:String):void
+}
+
+FuenteEstatica ..|> Fuente
+FuenteEstatica --> EstrategiaImportacionEstatica
+EstrategiaCSV --> Hecho
+EstrategiaCSV ..|> EstrategiaImportacionEstatica
+EstrategiaCSV ..> Archivo
+
+@enduml
