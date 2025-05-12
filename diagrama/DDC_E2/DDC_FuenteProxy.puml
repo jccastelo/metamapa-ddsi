@@ -69,8 +69,17 @@ interface Fuente {
 }
 
 class FuenteProxy {
+    - servicioDeImportacion : ServicioDeImportacion
     --
     + importarHechos():List<Hecho>
+}
+
+interface ServicioDeImportacion{
+    + adquirirHechos():List<Hecho>
+}
+
+class FuenteMetamapa implements ServicioDeImportacion{
+
 }
 
 class Archivo{
@@ -100,6 +109,7 @@ Hecho --> Etiqueta
 ContenidoMultimedia --> TipoDeContenido
 
 FuenteProxy ..|> Fuente
+FuenteProxy --> ServicioDeImportacion
 
 
 @enduml
