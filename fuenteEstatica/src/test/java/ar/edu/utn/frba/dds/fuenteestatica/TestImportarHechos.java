@@ -16,7 +16,7 @@ public class TestImportarHechos {
   public void importarHechos(){
     Archivo archivoNuevo = new Archivo("desastres_sanitarios_contaminacion_argentina.csv", 1024);
     EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
-    FuenteEstatica miFuente = new FuenteEstatica("src/recursos/",miEstrategia);
+    FuenteEstatica miFuente = new FuenteEstatica("src/main/resources/static",miEstrategia);
     for (Hecho hechoImportado : miFuente.importarHechos()) {
       System.out.println(hechoImportado);
     }
