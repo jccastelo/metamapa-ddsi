@@ -18,7 +18,6 @@ class Coleccion {
     + revalidarPorCriterio():void
 }
 
-
 interface ICriterioDePertenencia {
     --
     + cumpleCriterio(hecho:Hecho):Boolean
@@ -50,12 +49,11 @@ class CriterioDePertenencia {
     + cumpleCriterios(hecho:Hecho):Boolean
 }
 
-
 class Hecho {
     - titulo:String
     - descripcion:String
     - categoria:List<Categoria>
-    - contenidoMultimedia:ContenidoMultimedia
+    - contenidoMultimedia:List<ContenidoMultimedia>
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalDate
     - fechaDeCarga:LocalDate
@@ -136,20 +134,16 @@ class Filtrador {
     + filtrar(coleccion:Coleccion, filtro:Filtro):List<Hecho>
 }
 
-
-
 interface Fuente {
     + importarHechos():List<Hecho>
 }
 
 class FuenteEstatica {
-    - pathArchivoCsv:String
     - estrategiaImportacion:EstrategiaImportacionEstatica
     - rutaFuente:String
     --
-    + importarHechos(rutaFuente:String):List<Hecho>
+    + importarHechos():List<Hecho>
 }
-
 
 interface EstrategiaImportacionEstatica{
     + leerArchivo(rutaFuente:String):List<Hecho>
@@ -162,7 +156,6 @@ class EstrategiaCSV{
 class Archivo{
     - nombre:String
     - tamanioEnBytes:Integer
-
 }
 
 class Contribuyente {
@@ -177,9 +170,6 @@ class Administrador {
     - nombre:String
     - apellido:String
 }
-
-
-
 
 class SolicitudDeEliminacion {
     - solicitante:Contribuyente
@@ -250,6 +240,8 @@ CriterioUbicacion ..|> ICriterioDePertenencia
 
 FuenteEstatica ..|> Fuente
 FuenteEstatica --> EstrategiaImportacionEstatica
+FuenteDinamica ..|> Fuente
+FuenteProxy ..|> Fuente
 
 EstrategiaCSV ..|> EstrategiaImportacionEstatica
 EstrategiaCSV ..> Archivo
