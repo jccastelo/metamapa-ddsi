@@ -26,17 +26,16 @@ class Archivo{
 }
 
 class Hecho {
+    - id:String
     - titulo:String
     - descripcion:String
     - categoria:List<Categoria>
-    - contenidoMultimedia:List<ContenidoMultimedia>
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalDate
     - fechaDeCarga:LocalDate
     - origen:Origen
     - estaEliminado:Boolean
     - etiquetas:List<Etiqueta>
-    - contribuyente:Contribuyente
     - archivoDeOrigen:Archivo
     --
     + contieneTexto(texto:String):Boolean
@@ -44,10 +43,51 @@ class Hecho {
     + agregarEtiqueta(etiqueta:String):void
 }
 
+class Ubicacion {
+    - coordenadas:Coordenadas
+    - provincia:String
+    - localidad:String
+    - calle:String
+    - altura:Integer
+    --
+    + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Coordenadas {
+    - latitud:Double
+    - longitud:Double
+    --
+    + estaCercaDe((otrasCoordenadas:Coordenadas, kmALaRedonda:Double):Boolean
+    - formulaHavershine(otrasCoordenadas:Coordenadas):Double
+}
+
+class Categoria {
+    - nombre:String
+}
+
+class Etiqueta {
+    - titulo:String
+}
+
+enum Origen {
+    MANUAL
+    DATASET
+    CONTRIBUYENTE
+}
+
+Fuente ..> Hecho
+
 FuenteEstatica ..|> Fuente
 FuenteEstatica --> EstrategiaImportacionEstatica
-EstrategiaCSV --> Hecho
+EstrategiaCSV ..> Hecho
 EstrategiaCSV ..|> EstrategiaImportacionEstatica
-EstrategiaCSV ..> Archivo
+EstrategiaCSV --> Archivo
+
+Hecho --> Origen
+Hecho --> Ubicacion
+Ubicacion --> Coordenadas
+Hecho --> Archivo
+Hecho --> Categoria
+Hecho --> Etiqueta
 
 @enduml

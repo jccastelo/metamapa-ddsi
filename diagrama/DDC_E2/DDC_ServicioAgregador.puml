@@ -3,6 +3,7 @@
 
 
 class Coleccion {
+    - id:String
     - titulo:String
     - descripcion:String
     - criterios:CriterioDePertenencia
@@ -14,6 +15,7 @@ class Coleccion {
     + agregarHecho(hecho:Hecho):void
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
+    + refescarHechos():void
 }
 
 interface ICriterioDePertenencia {
@@ -48,6 +50,7 @@ class CriterioDePertenencia {
 }
 
 class Hecho {
+    - id:String
     - titulo:String
     - descripcion:String
     - categoria:List<Categoria>

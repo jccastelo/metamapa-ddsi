@@ -145,20 +145,6 @@ class FuenteEstatica {
     + importarHechos():List<Hecho>
 }
 
-class FuenteDinamica {
-    - hechos:List<Hecho>
-    --
-    + importarHechos():List<Hecho>
-    + agregarHecho(hecho:Hecho):void
-    + modificarHecho(hecho:Hecho):void
-}
-
-class FuenteProxy {
-    --
-    + importarHechos():List<Hecho>
-}
-
-
 interface EstrategiaImportacionEstatica{
     + leerArchivo(rutaFuente:String):List<Hecho>
 }

@@ -5,7 +5,6 @@ interface Fuente {
 }
 
 class FuenteDinamica {
-    - hechos:List<Hecho>
     --
     + importarHechos():List<Hecho>
     + agregarHecho(hecho:Hecho):void
@@ -15,6 +14,7 @@ class FuenteDinamica {
 ' CLASES, INTERFACES Y ENUMS '
 
 class Hecho {
+    - id:String
     - titulo:String
     - descripcion:String
     - categoria:List<Categoria>
@@ -26,7 +26,6 @@ class Hecho {
     - estaEliminado:Boolean
     - etiquetas:List<Etiqueta>
     - contribuyente:Contribuyente
-    - archivoDeOrigen:Archivo
     --
     + contieneTexto(texto:String):Boolean
     + agregarCategoria(categoria:String):void
@@ -78,19 +77,6 @@ enum TipoDeContenido {
     TEXTO
 }
 
-class FuenteDinamica {
-    - hechos:List<Hecho>
-    --
-    + importarHechos():List<Hecho>
-    + agregarHecho(hecho:Hecho):void
-    + modificarHecho(hecho:Hecho):void
-}
-
-class Archivo{
-    - nombre:String
-    - tamanioEnBytes:Integer
-}
-
 class Contribuyente {
     - nombre:String
     - apellido:String
@@ -104,14 +90,7 @@ class Administrador {
     - apellido:String
 }
 
-enum PosibleEstado {
-    PENDIENTE
-    CONFIRMADA
-    CONFIRMADA_SUGERENCIA
-    RECHAZADA
-}
-
-class Revision{
+class SolicitudDeModificacion {
     - solicitante:Contribuyente
     - hechoARevisar:Hecho
     - hechoModificado:Hecho
@@ -122,15 +101,25 @@ class Revision{
     + aceptarConSugerencia(fechaDeRevision:LocalDateTime, administrador:Administrador,comentario:String):void
 }
 
-class EstadoRevision{
+class EstadoRevision {
     - quienRevisio : Administrador
     - fechaDeRevision : LocalDateTime
     - estadoRevision: PosibleEstado
     - comentarioSugerencia : String
 }
 
+enum PosibleEstado {
+    PENDIENTE
+    CONFIRMADA
+    CONFIRMADA_SUGERENCIA
+    RECHAZADA
+}
+
 
 ' RELACIONES '
+
+Fuente ..> Hecho
+
 FuenteDinamica ..> Hecho
 
 Hecho --> Origen
@@ -138,16 +127,15 @@ Hecho --> Ubicacion
 Ubicacion --> Coordenadas
 Hecho --> Contribuyente
 Hecho --> ContenidoMultimedia
-Hecho --> Archivo
 Hecho --> Categoria
 Hecho --> Etiqueta
 ContenidoMultimedia --> TipoDeContenido
 
 FuenteDinamica ..|> Fuente
 
-Revision --> EstadoRevision
-Revision --> Contribuyente
-Revision --> Hecho
+SolicitudDeModificacion --> EstadoRevision
+SolicitudDeModificacion --> Contribuyente
+SolicitudDeModificacion --> Hecho
 EstadoRevision-->Administrador
 EstadoRevision--> PosibleEstado
 
