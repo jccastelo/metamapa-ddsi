@@ -5,7 +5,6 @@ import lombok.Data;
 
 @Data
 public class DesastresNaturalesResponseDTO {
-  private List<DesastresNaturalesOutputDTO> hechos;
-  private Integer page;
-  private Integer per_page;
+  private List<DesastresNaturalesOutputDTO> data;
+
 }

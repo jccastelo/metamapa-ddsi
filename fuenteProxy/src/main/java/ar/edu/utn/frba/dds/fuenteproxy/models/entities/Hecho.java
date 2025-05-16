@@ -5,6 +5,7 @@ package ar.edu.utn.frba.dds.fuenteproxy.models.entities;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Categoria;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,12 +47,10 @@ public class Hecho {
     this.archivoOrigen = null;
   }
 
-
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
   }
-
 
   public void agregarCategoria(Categoria categoria) {
     if (!this.categorias.contains(categoria)) {
