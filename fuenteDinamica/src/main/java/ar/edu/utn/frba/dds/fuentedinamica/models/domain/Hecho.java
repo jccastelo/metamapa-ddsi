@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.dds.fuentedinamica.models.domain;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.ContenidoMultimedia;
-import ar.edu.utn.frba.dds.fuentedinamica.models.domain.fuentes.estrategiasFuenteEstatica.Archivo;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
 import lombok.Getter;

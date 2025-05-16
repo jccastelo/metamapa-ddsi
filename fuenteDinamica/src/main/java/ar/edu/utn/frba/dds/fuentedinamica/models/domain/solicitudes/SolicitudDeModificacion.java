@@ -17,24 +17,24 @@ public class SolicitudDeModificacion {
   private Hecho hechoARevisar;
   private Hecho hechoModificado;
   private LocalDateTime fechaDeAlta;
-  private List<EstadoRevision> estadoRevision;
+  private List<EstadoRevision> estadosRevision;
 
 
   public SolicitudDeModificacion(Contribuyente solicitante, Hecho hechoARevisar) {
     this.solicitante = solicitante;
     this.hechoARevisar = hechoARevisar;
     this.estadosRevision = new ArrayList<>();
-    this.estadosDeSolicitud.add(new EstadoSolicitud());
+    this.estadosRevision.add(new EstadoRevision());
     this.fechaDeAlta = LocalDateTime.now();
   }
 
   public void aceptarRevision(LocalDateTime fechaDeRevision, Administrador administrador) {
-    this.hechoARevisar = this.hechoModificado
+    this.hechoARevisar = this.hechoModificado;
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA, administrador, fechaDeRevision));
   }
 
   public void aceptarConSugerencia(LocalDateTime fechaDeRevision, Administrador administrador, String comentario) {
-    this.hechoARevisar = this.hechoModificado
+    this.hechoARevisar = this.hechoModificado;
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA_SUGERENCIA, administrador, fechaDeRevision));
   }
 
@@ -43,7 +43,7 @@ public class SolicitudDeModificacion {
   }
 
   public PosibleEstado getEstadoRevisionActual() {
-    return this.estadosRevision.get(this.estadosRevision.size() - 1).getPosibleEstado();
+    return this.estadosRevision.get(this.estadosRevision.size() - 1).getEstadoRevision();
   }
 
   public LocalDateTime getFechaUltimaRevision() {

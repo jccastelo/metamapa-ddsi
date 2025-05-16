@@ -11,6 +11,7 @@ import java.util.List;
 @AllArgsConstructor
 public class FuenteDinamica implements Fuente {
   private List<Hecho> hechos;
+  private Long id;
 
   public FuenteDinamica() {}
   @Override
@@ -23,7 +24,7 @@ public class FuenteDinamica implements Fuente {
   }
 
   public void modificarHecho(Hecho hecho) {
-    return null //TODO
+    //TODO
   }
 
   @Override

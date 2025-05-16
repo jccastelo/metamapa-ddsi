@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.fuentedinamica.models.domain.fuentes;
 
-import ar.edu.utn.frba.dds.fuenteestatica.domain.Hecho;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 
 import java.util.List;
 

@@ -16,9 +16,9 @@ public class EstadoRevision {
     this.estadoRevision = PosibleEstado.PENDIENTE;
   }
 
-  public EstadoRevision(PosibleEstado estadoRevision, Administrador administrador, LocalDateTime fechaDeRevision) {
+  public EstadoRevision(PosibleEstado estadoRevision, Administrador quienReviso, LocalDateTime fechaDeRevision) {
     this.estadoRevision = estadoRevision;
-    this.administrador = administrador;
+    this.quienReviso = quienReviso;
     this.fechaDeRevision = fechaDeRevision;
   }
 }
