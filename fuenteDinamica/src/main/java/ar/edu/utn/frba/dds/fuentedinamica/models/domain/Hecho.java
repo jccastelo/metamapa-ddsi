@@ -34,8 +34,24 @@ public class Hecho {
     this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDate.now();
     this.estaEliminado = false;
-    this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
     this.etiquetas = new ArrayList<>();
+
+     if (contribuyente != null && contribuyente.getEstaRegistrado()) {
+            this.fechaLimiteEdicion = fechaCreacion.plus(7, ChronoUnit.DAYS);
+        } else {
+            // Contribuyente anónimo, no puede editar
+            this.fechaLimiteEdicion = fechaCreacion;
+        }
+
+        //this.estadoRevision = PosibleEstadoRevision.PENDIENTE; ?
+  }
+
+ /**
+  * Verifica si el hecho todavía puede ser editado según la fecha límite.
+  * @return true si se puede editar, false en caso contrario
+ */
+  public boolean puedeSerEditado() {
+    return this.fechaDeCarga.isBefore(fechaLimiteEdicion);
   }
 
 
