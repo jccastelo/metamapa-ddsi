@@ -10,7 +10,7 @@ import java.util.List;
 public class ColeccionInputDTO {
   private Long id;
   private String nombre;
-  private String descripción;
+  private String descripcion;
   private List<CriterioPertenenciaDTO> criterios;
   private List<FuenteDTO> fuentes;
 }

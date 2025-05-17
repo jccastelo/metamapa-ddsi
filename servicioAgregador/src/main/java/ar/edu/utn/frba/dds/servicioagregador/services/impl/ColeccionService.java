@@ -43,7 +43,7 @@ public class ColeccionService implements IColeccionService {
   public ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO) {
     // Crea colección
     var coleccionCreada = new Coleccion(coleccionDTO.getNombre());
-    coleccionCreada.setDescripcion(coleccionDTO.getDescripción());
+    coleccionCreada.setDescripcion(coleccionDTO.getDescripcion());
 
     // Crea criterio
     var criterioDePertenencia = new CriterioDePertenencia();

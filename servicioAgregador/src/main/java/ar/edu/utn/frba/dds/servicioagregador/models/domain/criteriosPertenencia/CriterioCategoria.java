@@ -13,7 +13,7 @@ public class CriterioCategoria implements ICriterioDePertenencia {
   }
 
   public Long getCategoriaId() {
-    return categoria.getId()
+    return categoria.getId();
   }
 
   @Override
