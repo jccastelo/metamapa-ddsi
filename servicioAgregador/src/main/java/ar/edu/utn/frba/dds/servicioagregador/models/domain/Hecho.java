@@ -16,7 +16,7 @@ import java.util.List;
 @Getter
 @Setter
 public class Hecho {
-  private String id;
+  private Long id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
