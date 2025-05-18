@@ -47,15 +47,14 @@ public class ColeccionService implements IColeccionService {
 
     // Crea criterio
     var criterioDePertenencia = new CriterioDePertenencia();
-    List<ICriterioDePertenencia> criterios = new ArrayList<>();
     for (CriterioPertenenciaDTO criterioDTO : coleccionDTO.getCriterios()) {
       if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
-        criterios.add(new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId())));
+        criterioDePertenencia.agregarCriterio(new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId())));
       } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-        criterios.add(new CriterioFecha(LocalDate.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+        criterioDePertenencia.agregarCriterio(new CriterioFecha(LocalDate.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
             LocalDate.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy"))));
       } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
-        criterios.add(new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud()))));
+        criterioDePertenencia.agregarCriterio(new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud()))));
       } else {
         throw new IllegalArgumentException("Formato de criterio incorrecto.");
       }

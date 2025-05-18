@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import lombok.Data;
 
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
@@ -13,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
     @JsonSubTypes.Type(value = CriterioFechaDTO.class, name = "fecha"),
     @JsonSubTypes.Type(value = CriterioUbicacionDTO.class, name = "ubicacion")
 })
+@Data
 public abstract class CriterioPertenenciaDTO {
   private String tipo;
 }

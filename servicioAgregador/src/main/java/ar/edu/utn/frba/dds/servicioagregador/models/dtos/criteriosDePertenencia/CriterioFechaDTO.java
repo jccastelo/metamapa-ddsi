@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CriterioFechaDTO extends CriterioPertenenciaDTO {
-  private String tipo;
   private String fechaInicial;
   private String fechaFinal;
 }

@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CriterioUbicacionDTO extends CriterioPertenenciaDTO {
-  private String tipo;
   private Double latitud;
   private Double longitud;
 }
