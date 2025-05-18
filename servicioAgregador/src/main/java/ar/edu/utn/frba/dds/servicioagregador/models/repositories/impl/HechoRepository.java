@@ -32,7 +32,6 @@ public class HechoRepository implements IHechoRepository {
     return hecho;
   }
 
-
   @Override
   public List<Hecho> findAll() {
     return this.hechos;
