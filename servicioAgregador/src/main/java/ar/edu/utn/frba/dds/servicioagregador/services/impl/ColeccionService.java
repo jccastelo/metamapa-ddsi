@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.services.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
@@ -15,6 +16,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioUbicacionDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputListDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
@@ -22,21 +25,30 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.CategoriaR
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.ColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
+
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ColeccionService implements IColeccionService {
   private final IColeccionRepository coleccionRepository;
   private final ICategoriaRepository categoriaRepository;
+  private final WebClient webClientEstatica;
+  private final WebClient webClientDinamica;
+  private final WebClient webClientProxy;
   //private final IFuenteRepository fuenteRepository;
 
-  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository) {
+  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository, WebClient webClient) {
     this.coleccionRepository = coleccionRepository;
     this.categoriaRepository = categoriaRepository;
+    this.webClientEstatica = WebClient.builder().baseUrl("//localhost:8080/fuenteEstatica").build();
+    this.webClientDinamica = WebClient.builder().baseUrl("//localhost:8081/fuenteDinamica").build();
+    this.webClientProxy = WebClient.builder().baseUrl("//localhost:8082/fuenteProxy").build();
   }
 
   @Override
@@ -71,6 +83,18 @@ public class ColeccionService implements IColeccionService {
       coleccionCreada.agregarFuente(fuenteCreada);
     }
 
+    for (var fuente: coleccionCreada.getFuentes()) {
+      if(Objects.equals(fuente.getTipo(), "estatica")) {
+        HechoInputListDTO hechos;
+        hechos =  webClientEstatica
+            .get()
+            .uri("/fuenteEstatica/{id}/hechos", fuente.getId())
+            .retrieve()
+            .bodyToMono(HechoInputListDTO.class)
+            .block();
+      }
+
+    }
     // Le agrega los hechos
     // TODO usar algun service para consultar los servicios de las fuentes y cargar los hechos a las colecciones
 
