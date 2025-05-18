@@ -8,5 +8,4 @@ public interface IHechoRepository {
   Hecho save (Hecho hecho);
   List<Hecho> findAll();
   Optional<Hecho> findById(Long id);
-  void delete(Long id);
 }

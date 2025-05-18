@@ -3,7 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-@JsonTypeInfo( //Comentario cambio JsonSubTypes por JsonTypeInfo porque daba error
+@JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.PROPERTY,
     property = "tipo"

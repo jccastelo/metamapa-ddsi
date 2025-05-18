@@ -42,13 +42,4 @@ public class HechoRepository implements IHechoRepository {
     return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst();
   }
 
-  @Override
-  public void delete(Long id) {
-    this.hechos.remove(this.findById(id));
-  }
-
-  //TODO: ver cual nos conviene mas, le paso un hecho completo o solo el ID
-  public void delete(Hecho hecho) {
-    this.hechos.remove(hecho);
-  }
 }
