@@ -1,11 +1,10 @@
-package ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output;
+package ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import lombok.Data;
 
 @Data
-public class DesastresNaturalesOutputDTO {
+public class DesastresNaturalesInputDTO {
   private Long id;
   private String titulo;
   private String descripcion;
