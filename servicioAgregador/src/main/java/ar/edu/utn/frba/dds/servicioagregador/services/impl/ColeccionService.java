@@ -137,7 +137,6 @@ public class ColeccionService implements IColeccionService {
     return coleccionOutputDTO;
   }
 
-
   private Origen matchearOrigen(String origen){
     return switch (origen) {
       case "MANUAL" -> Origen.MANUAL;
@@ -146,7 +145,6 @@ public class ColeccionService implements IColeccionService {
       default -> null;
     };
   }
-
 
   private List<CriterioPertenenciaDTO> criteriosToDto(CriterioDePertenencia criterioDePertenencia) {
     List<CriterioPertenenciaDTO> criteriosDto = new ArrayList<>();
@@ -175,7 +173,6 @@ public class ColeccionService implements IColeccionService {
     return criteriosDto;
   }
 
-
   private List<FuenteDTO> fuentesToDto(List<FuenteDescriptor> fuentes) {
     List<FuenteDTO> fuentesDto = new ArrayList<>();
     for (FuenteDescriptor fuente : fuentes) {
@@ -192,4 +189,10 @@ public class ColeccionService implements IColeccionService {
     }
     return fuenteDto;
   }
+
+
+  public refrescarColecciones(){
+
+  }
 }
+

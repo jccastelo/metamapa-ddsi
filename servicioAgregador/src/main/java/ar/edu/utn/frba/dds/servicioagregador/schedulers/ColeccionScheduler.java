@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.scheduler;
+package ar.edu.utn.frba.dds.servicioagregador.schedulers;
 
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -6,12 +6,12 @@ import org.springframework.stereotype.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 @Component
-public class RefrescoHechoScheduler {
+public class ColeccionScheduler {
 
-  private static final Logger logger = LoggerFactory.getLogger(RefrescoHechoScheduler.class);
+  private static final Logger logger = LoggerFactory.getLogger(ColeccionScheduler.class);
   private final IColeccionService coleccionService;
 
-  public RefrescoHechoScheduler(IColeccionService coleccionService) {
+  public ColeccionScheduler(IColeccionService coleccionService) {
     this.coleccionService = coleccionService;
   }
 
@@ -22,7 +22,6 @@ public class RefrescoHechoScheduler {
         .doOnError((Throwable e) -> logger.error("Error en el refresco de colecciones: {}", e.getMessage()))
         .subscribe();
   }
-
 }
 
 
