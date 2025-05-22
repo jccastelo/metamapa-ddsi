@@ -1,9 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 
-import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
-import ar.edu.utn.frba.dds.fuenteproxy.services.IapiAConsumirService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.SeederService;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,31 +19,13 @@ public class HechosController {
     this.seederService = seederService;
     this.fuenteService = fuenteService;
   }
-  /*@GetMapping("/api/desastres")
-  public List<DesastresNaturalesInputDTO> getAllHechos(
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer per_page)
-  {
-    if (page != null && per_page != null) {
-      return api.getHechosPorPagina(page, per_page);
-    } else {
-      return api.getAllHechos();
-    }
-  }
-  @GetMapping("/api/Metamapa/{idFuente}")
-  public List<DesastresNaturalesInputDTO> getAllHechosMetamapa(
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer per_page)
-  {
-      return api.getAllHechos();
-  }*/
   @GetMapping("/iniciarRepoFuentes")
   public String iniciarRepoFuentes(){
     seederService.init();
     return "Inicio de repositorio de pruebas exitoso";
   }
-  @GetMapping("/{idFuente}")
-  public List<HechoOutputDTO> getAllHechosFinal(
+  @GetMapping("/{idFuente}/hechos")
+  public List<HechoOutputDTO> getAllHechos(
       @PathVariable String idFuente,
       @RequestParam(required = false) Integer page,
       @RequestParam(required = false) Integer per_page){

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.fuenteproxy.services;
+package ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;

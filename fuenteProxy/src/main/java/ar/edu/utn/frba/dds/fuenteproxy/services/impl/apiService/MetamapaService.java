@@ -1,8 +1,6 @@
-package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
+package ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService;
 
-import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.services.IapiAConsumirService;
 import java.util.List;
 import org.springframework.stereotype.Service;
 

@@ -1,15 +1,15 @@
-package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
+package ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuentesRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechosRepository;
-import ar.edu.utn.frba.dds.fuenteproxy.services.IapiAConsumirService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -19,11 +19,13 @@ public class DesastresNaturalesService implements IapiAConsumirService {
   private IFuentesRepository repositorioDeFuentes;
   @Autowired
   private IHechosRepository repositorioDeHechos;
+  @Value("${desastres_url}")
+  private String urlBase;
+  @Value("${desastres_auto}")
   private String accessToken;
   private WebClient webClient;
   public DesastresNaturalesService(WebClient.Builder webClientBuilder) {
-    this.webClient = webClientBuilder.baseUrl("https://api-ddsi.disilab.ar/public").build();
-    this.accessToken = "Bearer rY3j0CD1b4hpJBNWwZvJkva2NhsGEukeS2pFQkjE2yMBmk6sdlGQ5ATQkpYo";
+    this.webClient = webClientBuilder.baseUrl(urlBase).build();
   }
   @Override
   public List<HechoOutputDTO> getAllHechos() {
