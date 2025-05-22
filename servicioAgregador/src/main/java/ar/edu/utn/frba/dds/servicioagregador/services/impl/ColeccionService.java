@@ -49,7 +49,7 @@ public class ColeccionService implements IColeccionService {
 
   //private final IFuenteRepository fuenteRepository;
 
-  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository, WebClient webClient) {
+  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository) {
     this.coleccionRepository = coleccionRepository;
     this.categoriaRepository = categoriaRepository;
     this.webClientEstatica = WebClient.builder().baseUrl("//localhost:8080/fuenteEstatica").build();
