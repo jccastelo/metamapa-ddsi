@@ -4,7 +4,10 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.C
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -15,6 +18,9 @@ import java.util.List;
 
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Hecho {
   private Long id;
   private String titulo;
@@ -32,17 +38,10 @@ public class Hecho {
 
   public Hecho(String titulo) {
     this.titulo = titulo;
-    this.descripcion = "";
     this.categorias = new ArrayList<>();
-    this.contenidoMultimedia = null;
-    this.ubicacion = null;
-    this.fechaAcontecimiento = null;
     this.fechaDeCarga = LocalDate.now();
-    this.origen = null;
     this.estaEliminado = false;
-    this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
     this.etiquetas = new ArrayList<>();
-    this.archivoOrigen = null;
   }
 
 
@@ -77,4 +76,6 @@ public class Hecho {
         + "etiquetas = " + etiquetas + "\n}"
         + "}\n";
   }
+
+
 }
