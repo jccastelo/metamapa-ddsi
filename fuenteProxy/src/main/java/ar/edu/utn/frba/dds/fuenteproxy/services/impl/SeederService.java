@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
@@ -18,8 +19,16 @@ public class SeederService {
 
   public void init(){
     EstrategiaImportacionProxy estrategiaDesastres = new EstrategiaDesastresNaturales();
-    Fuente fuenteDePuruebasDesastres = new FuenteProxy(estrategiaDesastres);
-
-    this.repositorioDeFuentes.save(fuenteDePuruebasDesastres);
+    Fuente fuenteDePruebasDesastres = new FuenteProxy(estrategiaDesastres);
+    Hecho nuevoHecho1 = new Hecho("El alumno logro hacer un controller fachero");
+    Hecho nuevoHecho2 = new Hecho("El alumno logro hacer un service algo prolijo");
+    Hecho nuevoHecho3 = new Hecho("Hoy voy a cenar unas ricas milas de carne, emoji hot");
+    this.repositorioDeFuentes.save(fuenteDePruebasDesastres);
+    this.repositorioDeHechos.save(nuevoHecho1);
+    this.repositorioDeHechos.save(nuevoHecho2);
+    this.repositorioDeHechos.save(nuevoHecho3);
+    EstrategiaImportacionProxy estrategiaMetamapa= new EstrategiaMetamapa("http://localhost:8082/servicioFuenteProxy");
+    Fuente fuenteDePruebasMetamapa = new FuenteProxy(estrategiaMetamapa);
+    this.repositorioDeFuentes.save(fuenteDePruebasMetamapa);
   }
 }

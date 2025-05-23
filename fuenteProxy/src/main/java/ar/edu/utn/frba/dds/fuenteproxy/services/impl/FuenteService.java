@@ -23,17 +23,18 @@ public class FuenteService implements IFuenteService {
     return repositorioDeFuentes.findById(id);
   }
   public List<HechoOutputDTO> obtenerHechosDeOrigen(Integer page, Integer per_page, Long id){
-    EstrategiaImportacionProxy estrategiaUsada = repositorioDeFuentes.findById(id).getEstrategia();
+    Fuente fuenteEncontrada = repositorioDeFuentes.findById(id);
+    EstrategiaImportacionProxy estrategiaUsada = fuenteEncontrada.getEstrategia();
 
     List<HechoOutputDTO> hechos;
 
     switch(estrategiaUsada.getNombre()){
       case "desastres_naturales":
         //todo cambiar el getHechos por pagina por un get all hechos
-        hechos = desastresService.getHechosPorPagina(page, per_page);
+        hechos = desastresService.getHechosPorPagina(page, per_page,fuenteEncontrada);
         break;
       case "metamapa" :
-        hechos = metamapaService.getAllHechos();
+        hechos = metamapaService.getAllHechos(fuenteEncontrada);
         break;
       default:
         hechos = null;

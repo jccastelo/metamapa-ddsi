@@ -2,11 +2,16 @@ package ar.edu.utn.frba.dds.fuenteproxy.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechosRepository;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class HechosRepositorioMemo implements IHechosRepository {
+  private List<Hecho> listaDeHechos;
+  public HechosRepositorioMemo(){
+    this.listaDeHechos= new ArrayList<>();
+  }
   @Override
   public Hecho findById(Long id) {
     return null;
@@ -14,7 +19,8 @@ public class HechosRepositorioMemo implements IHechosRepository {
 
   @Override
   public void save(Hecho unhecho) {
-
+    unhecho.setId((long) listaDeHechos.size());
+    listaDeHechos.add(unhecho);
   }
 
   @Override
@@ -24,6 +30,6 @@ public class HechosRepositorioMemo implements IHechosRepository {
 
   @Override
   public List<Hecho> findAll() {
-    return null;
+    return listaDeHechos;
   }
 }
