@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import lombok.Data;
 
-import java.util.List;
-
-public interface Fuente {
-  public List<Hecho> importarHechos(); //TODO: IMPLEMENTAR COMUNICACION LAS FUENTES
-
+@Data
+public abstract class Fuente {
+  protected String tipo;
 }

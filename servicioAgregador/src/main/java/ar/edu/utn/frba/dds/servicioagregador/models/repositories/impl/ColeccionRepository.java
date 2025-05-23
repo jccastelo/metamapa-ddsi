@@ -1,12 +1,14 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 public class ColeccionRepository implements IColeccionRepository {
@@ -37,6 +39,13 @@ public class ColeccionRepository implements IColeccionRepository {
   public Optional<Coleccion> findById(Long id) {
     return this.colecciones.stream().filter(coleccion -> coleccion.getId().equals(id)).findFirst();
     //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
+  }
+
+  @Override
+  public List<Coleccion> findByFuente(Fuente fuente) {
+    return colecciones.stream()
+        .filter(coleccion -> coleccion.getFuentes().contains(fuente))
+        .collect(Collectors.toList());
   }
 
   @Override
