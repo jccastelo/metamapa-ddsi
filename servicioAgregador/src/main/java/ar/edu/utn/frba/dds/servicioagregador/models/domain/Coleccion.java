@@ -17,7 +17,7 @@ public class Coleccion {
   private String titulo;
   private String descripcion;
   private CriterioDePertenencia criterioDePertenencia;
-  private List<FuenteDescriptor> fuentes;
+  private List<Fuente> fuentes;
   private List<Hecho> hechos;
 
   public Coleccion(String titulo) {
@@ -43,7 +43,7 @@ public class Coleccion {
     }
   }
 
-  public void agregarFuente(FuenteDescriptor fuente) {
+  public void agregarFuente(Fuente fuente) {
     this.fuentes.add(fuente);
   }
 
