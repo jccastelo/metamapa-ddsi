@@ -18,6 +18,7 @@ public class SolicitudDeModificacion {
   private Hecho hechoModificado;
   private LocalDateTime fechaDeAlta;
   private List<EstadoRevision> estadosRevision;
+  private List<Hecho> historialModificados; //guarda los hechos originales
 
 
   public SolicitudDeModificacion(Contribuyente solicitante, Hecho hechoARevisar) {
@@ -29,11 +30,13 @@ public class SolicitudDeModificacion {
   }
 
   public void aceptarRevision(LocalDateTime fechaDeRevision, Administrador administrador) {
+    this.historialModificados.add(this.hechoARevisar);
     this.hechoARevisar = this.hechoModificado;
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA, administrador, fechaDeRevision));
   }
 
   public void aceptarConSugerencia(LocalDateTime fechaDeRevision, Administrador administrador, String comentario) {
+    this.historialModificados.add(this.hechoARevisar);
     this.hechoARevisar = this.hechoModificado;
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA_SUGERENCIA, administrador, fechaDeRevision));
   }
