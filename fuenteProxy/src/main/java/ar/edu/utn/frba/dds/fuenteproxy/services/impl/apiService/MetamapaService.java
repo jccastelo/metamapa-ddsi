@@ -36,7 +36,7 @@ public class MetamapaService implements IapiAConsumirService {
   @Override
   public List<HechoOutputDTO> getHechosPorPagina(Integer page, Integer per_page, Fuente unaFuente) {
     //Todo, como pagino?
-    return null;
+    return getAllHechos(unaFuente);
   }
   @Override
   public HechoOutputDTO getHechoById(Fuente unaFuente, Long id) {
