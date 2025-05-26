@@ -29,7 +29,7 @@ public class HechoEstaticoBuilder implements HechoBuilderStrategy {
 
 
   @Override
-  public List<Hecho> construirHechos(Fuente fuente, List<HechoInputDTO> hechosInputDto) {
+  public List<Hecho> construirHechos(List<HechoInputDTO> hechosInputDto) {
     return hechosInputDto
         .stream()
         .map(hechoDto -> Hecho.builder()
