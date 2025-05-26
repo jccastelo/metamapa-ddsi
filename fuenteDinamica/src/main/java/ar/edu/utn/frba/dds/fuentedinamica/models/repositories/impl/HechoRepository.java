@@ -29,9 +29,8 @@ public class HechoRepository implements IHechoRepository {
   }
 
   @Override
-  public Optional<Hecho> findById(Long id) {
-    return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst();
-    //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
+  public Hecho findById(Long id) {
+    return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
   }
 
   @Override

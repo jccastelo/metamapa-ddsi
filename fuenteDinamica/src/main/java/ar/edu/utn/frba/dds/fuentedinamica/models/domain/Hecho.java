@@ -33,7 +33,7 @@ public class Hecho {
   private List<Etiqueta> etiquetas;
   private LocalDate fechaCreacion;
 
-  public Hecho(String titulo, Long id) {
+  public Hecho() {
     this.id = id;
     this.titulo = titulo;
     this.categorias = new ArrayList<>();

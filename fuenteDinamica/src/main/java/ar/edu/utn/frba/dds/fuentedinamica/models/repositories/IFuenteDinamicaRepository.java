@@ -8,6 +8,6 @@ public interface IFuenteDinamicaRepository {
 
   FuenteDinamica save(FuenteDinamica fuenteDinamica);
   List<FuenteDinamica> findAll();
-  Optional<FuenteDinamica> findById(Long id); //Optional puede devolver una fuente o null (si no la encuentra)
+  FuenteDinamica findById(Long id);
   void delete(FuenteDinamica fuenteDinamica);
 }

@@ -30,9 +30,8 @@ public class FuenteDinamicaRepository implements IFuenteDinamicaRepository {
   }
 
   @Override
-  public Optional<FuenteDinamica> findById(Long id) {
-    return this.fuentesDinamicas.stream().filter(fuenteDinamica-> fuenteDinamica.getId().equals(id)).findFirst();
-    //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
+  public FuenteDinamica findById(Long id) {
+    return this.fuentesDinamicas.stream().filter(fuenteDinamica-> fuenteDinamica.getId().equals(id)).findFirst().orElse(null);
   }
 
   @Override
