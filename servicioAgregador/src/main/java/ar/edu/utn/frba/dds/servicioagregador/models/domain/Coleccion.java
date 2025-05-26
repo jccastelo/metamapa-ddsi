@@ -3,7 +3,6 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.exceptions.HechoEliminadoException;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDescriptor;
 import lombok.Getter;
 import lombok.Setter;
 
