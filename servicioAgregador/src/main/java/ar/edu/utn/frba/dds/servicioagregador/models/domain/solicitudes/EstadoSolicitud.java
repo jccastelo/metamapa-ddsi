@@ -20,4 +20,9 @@ public class EstadoSolicitud {
     this.administrador = administrador;
     this.fechaDeRevision = fechaDeRevision;
   }
+
+  public EstadoSolicitud(PosibleEstado posibleEstado, LocalDateTime fechaDeRevision) {
+    this.posibleEstado = posibleEstado;
+    this.fechaDeRevision = fechaDeRevision;
+  }
 }

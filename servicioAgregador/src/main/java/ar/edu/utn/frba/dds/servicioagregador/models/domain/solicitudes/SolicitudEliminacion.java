@@ -40,6 +40,11 @@ public class SolicitudEliminacion {
     this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, administrador, fechaDeRevision));
   }
 
+  public void rechazarPorSpam(LocalDateTime fechaDeRevision) {
+    this.hechoAEliminar.setEstaEliminado(false);
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, fechaDeRevision));
+  }
+
   public PosibleEstado getEstadoSolicitudActual() {
     return this.estadosDeSolicitud.get(this.estadosDeSolicitud.size() - 1).getPosibleEstado();
   }

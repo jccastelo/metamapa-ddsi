@@ -13,8 +13,10 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.SolicitudElimina
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ISolicitudRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.ISolicitudService;
+import ar.edu.utn.frba.dds.servicioagregador.services.spam.DetectorDeSpam;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,10 +24,12 @@ import java.util.stream.Collectors;
 public class SolicitudService implements ISolicitudService {
   private final ISolicitudRepository solicitudRepository;
   private final IHechoRepository hechoRepository;
+  private final DetectorDeSpam detectorDeSpam;
 
-  public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository) {
+  public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
     this.hechoRepository = hechoRepository;
+    this.detectorDeSpam = detectorDeSpam;
   }
 
   @Override
@@ -37,6 +41,11 @@ public class SolicitudService implements ISolicitudService {
             .build(),
         this.hechoRepository.findById(solicitud.getHechoId()),
         new MotivoSolicitud(solicitud.getMotivo()));
+
+    if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
+      solicitudEliminacion.rechazarPorSpam(LocalDateTime.now());
+    }
+
     this.solicitudRepository.save(solicitudEliminacion);
     return this.solicitudToDto(solicitudEliminacion);
   }
