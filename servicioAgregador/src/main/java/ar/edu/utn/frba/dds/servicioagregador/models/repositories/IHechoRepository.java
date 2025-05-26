@@ -7,5 +7,5 @@ import java.util.Optional;
 public interface IHechoRepository {
   Hecho save (Hecho hecho);
   List<Hecho> findAll();
-  Optional<Hecho> findById(Long id);
+  Hecho findById(Long id);
 }

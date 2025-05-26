@@ -38,8 +38,8 @@ public class HechoRepository implements IHechoRepository {
   }
 
   @Override
-  public Optional<Hecho> findById(Long id) {
-    return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst();
+  public Hecho findById(Long id) {
+    return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
   }
 
 }
