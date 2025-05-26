@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.dtos.input;
 
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import lombok.Data;
 import java.util.List;
 
@@ -9,15 +11,13 @@ public class HechoInputDTO {
   private String titulo;
   private String descripcion;
   private List<Long> categoriasId;
-  //private ContenidoMultimedia contenidoMultimedia;
-  //private Ubicacion ubicacion;
+  private ContenidoMultimediaDto contenidoMultimedia;
   private Double latitud;
   private Double longitud;
   private String fechaAcontecimiento;
   private String fechaDeCarga;
   private String origen;
-  //private Contribuyente contribuyente;
+  private ContribuyenteDto contribuyente;
   private List<Long> etiquetasId;
   private String archivoOrigen;
-
 }
