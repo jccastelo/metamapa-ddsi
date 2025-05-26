@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteestatica.models.repositories.impl;
 
+import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.fuenteestatica.models.repositories.IFuenteEstaticaRepository;
 import org.springframework.stereotype.Repository;
@@ -27,9 +28,8 @@ public class FuenteEstaticaRepository implements IFuenteEstaticaRepository {
   }
 
   @Override
-  public Optional<FuenteEstatica> findById(Long id) {
-    return this.fuenteEstaticas.stream().filter(fuenteEstatica -> fuenteEstatica.getId().equals(id)).findFirst();
-    //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
+  public Fuente findById(Long id) {
+    return this.fuenteEstaticas.stream().filter(unaFuente -> unaFuente.getId() == id).findFirst().orElse(null);
   }
 
   @Override
