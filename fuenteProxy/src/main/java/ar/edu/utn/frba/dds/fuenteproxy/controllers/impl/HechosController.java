@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.fuenteproxy.services.impl.ApiServiceLocator;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.HechoService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.SeederService;
@@ -20,8 +22,10 @@ public class HechosController {
   private final SeederService seederService;
   private final IFuenteService fuenteService;
   private final HechoService hechoService;
-  public HechosController(SeederService seederService, IFuenteService fuenteService, HechoService hechoService) {
+  private final ApiServiceLocator serviceLocator;
+  public HechosController(SeederService seederService, HechoService hechoService, IFuenteService fuenteService,ApiServiceLocator serviceLocator) {
     this.seederService = seederService;
+    this.serviceLocator = serviceLocator;
     this.fuenteService = fuenteService;
     this.hechoService = hechoService;
   }
@@ -35,9 +39,9 @@ public class HechosController {
       @PathVariable String idFuente,
       @RequestParam(required = false) Integer page,
       @RequestParam(required = false) Integer per_page){
-    //todo ver si se puede hacer que el ruteo no sea por id de fuente si no por ip o nombre,
-    // algo mas descriptivo, obviamente hay que agregar encontrar por ese campo en el repo y en el service
-    return fuenteService.obtenerHechosDeOrigen(page, per_page, Long.valueOf(idFuente));
+    Fuente fuente = fuenteService.buscarPorID(Long.valueOf(idFuente));
+    //return fuenteService.obtenerHechosDeOrigen(page, per_page, Long.valueOf(idFuente));
+    return serviceLocator.obtenerServicioDeFuente(fuente).getAllHechos(fuente);
   }
   @GetMapping("/miServicio")
   public MetamapaResponseDTO obtenerHechosLocales(){

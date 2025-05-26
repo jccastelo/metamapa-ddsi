@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
@@ -45,5 +46,10 @@ public class MetamapaService implements IapiAConsumirService {
   }
   public WebClient obtenerWebClient(Fuente unaFuente){
     return webClientBuilder.baseUrl(unaFuente.getEstrategia().getBaseUrl()).build();
+  }
+
+  @Override
+  public HechoOutputDTO hechoOutputDTO(IInputDTO inputOriginal) {
+    return (HechoOutputDTO) inputOriginal;
   }
 }

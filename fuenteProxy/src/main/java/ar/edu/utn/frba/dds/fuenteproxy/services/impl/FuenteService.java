@@ -16,27 +16,7 @@ import org.springframework.stereotype.Service;
 public class FuenteService implements IFuenteService {
   @Autowired
   private IFuentesRepository repositorioDeFuentes;
-  @Autowired
-  private DesastresNaturalesService desastresService;
-  @Autowired
-  private MetamapaService metamapaService;
-
   public Fuente buscarPorID(Long id){
     return repositorioDeFuentes.findById(id);
-  }
-  public IapiAConsumirService obtenerServicioDeFuente(Fuente unaFuente){
-    switch(unaFuente.getEstrategia().getNombre()){
-      case "desastres_naturales":
-        return desastresService;
-      case "metamapa" :
-        return metamapaService;
-      default:
-        return null;
-    }
-  }
-  public List<HechoOutputDTO> obtenerHechosDeOrigen(Integer page, Integer per_page, Long id){
-    Fuente fuenteEncontrada = repositorioDeFuentes.findById(id);
-    List<HechoOutputDTO> hechos = obtenerServicioDeFuente(fuenteEncontrada).getHechosPorPagina(page, per_page,fuenteEncontrada);
-    return hechos;
   }
 }

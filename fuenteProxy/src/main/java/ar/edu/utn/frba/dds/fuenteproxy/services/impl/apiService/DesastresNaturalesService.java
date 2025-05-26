@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
@@ -96,7 +97,8 @@ public class DesastresNaturalesService implements IapiAConsumirService {
     return webClientBuilder.baseUrl(unaFuente.getEstrategia().getBaseUrl()).build();
   }
 
-  public HechoOutputDTO hechoOutputDTO(DesastresNaturalesInputDTO input){
+  public HechoOutputDTO hechoOutputDTO(IInputDTO inputOriginal){
+    DesastresNaturalesInputDTO input = (DesastresNaturalesInputDTO) inputOriginal;
     HechoOutputDTO hechoDTO = new HechoOutputDTO();
     //todo Por ahora hecho output dto es igual al input de la api, falta darle el formato que queramos
     hechoDTO.setId(input.getId());

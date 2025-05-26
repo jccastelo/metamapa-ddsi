@@ -7,5 +7,4 @@ import java.util.List;
 
 public interface IFuenteService {
   public Fuente buscarPorID(Long id);
-  public List<HechoOutputDTO> obtenerHechosDeOrigen(Integer page, Integer per_page, Long id);
 }
