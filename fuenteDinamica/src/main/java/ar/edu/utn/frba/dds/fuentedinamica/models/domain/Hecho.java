@@ -19,7 +19,7 @@ import java.util.List;
 @Getter
 @Setter
 public class Hecho {
-  private String id;
+  private Long id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
@@ -33,7 +33,7 @@ public class Hecho {
   private List<Etiqueta> etiquetas;
   private LocalDate fechaCreacion;
 
-  public Hecho(String titulo, String id) {
+  public Hecho(String titulo, Long id) {
     this.id = id;
     this.titulo = titulo;
     this.categorias = new ArrayList<>();

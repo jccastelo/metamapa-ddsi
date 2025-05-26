@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
 
 import java.util.ArrayList;
 import java.util.List;

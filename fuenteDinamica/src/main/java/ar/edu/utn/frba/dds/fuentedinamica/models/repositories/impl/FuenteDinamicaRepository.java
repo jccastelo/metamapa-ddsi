@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.fuentes.FuenteDinamica;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IFuenteDinamicaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
@@ -10,9 +11,11 @@ import java.util.Optional;
 @Repository
 public class FuenteDinamicaRepository implements IFuenteDinamicaRepository {
 
-  private final List<FuenteDinamica> fuentesDinamicas = new ArrayList<>();
+  private List<FuenteDinamica> fuentesDinamicas;
 
-
+  public FuenteDinamicaRepository(){
+    this.fuentesDinamicas = new ArrayList<>();
+  }
   @Override
   public FuenteDinamica save(FuenteDinamica fuenteDinamica) {
     fuenteDinamica.setId((long) this.fuentesDinamicas.size());

@@ -13,6 +13,7 @@ import java.util.List;
 @Setter
 @Getter
 public class SolicitudDeModificacion {
+  private Long id;
   private Contribuyente solicitante;
   private Hecho hechoARevisar;
   private Hecho hechoModificado;
