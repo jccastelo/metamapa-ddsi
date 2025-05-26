@@ -4,13 +4,14 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 public class CriterioFecha implements ICriterioDePertenencia {
-  private LocalDate fechaInicial;
-  private LocalDate fechaFinal;
+  private LocalDateTime fechaInicial;
+  private LocalDateTime fechaFinal;
 
-  public CriterioFecha(LocalDate fechaInicial, LocalDate fechaFinal) {
+  public CriterioFecha(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
     this.fechaInicial = fechaInicial;
     this.fechaFinal = fechaFinal;
   }

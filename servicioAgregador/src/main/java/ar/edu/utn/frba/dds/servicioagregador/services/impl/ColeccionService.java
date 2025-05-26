@@ -158,8 +158,8 @@ public class ColeccionService implements IColeccionService {
     if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
       return new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId()));
     } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-      return new CriterioFecha(LocalDate.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-          LocalDate.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+      return new CriterioFecha(LocalDateTime.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+          LocalDateTime.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy")));
     } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
       return new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud())));
     } else {

@@ -15,6 +15,7 @@ import ar.edu.utn.frba.dds.servicioagregador.services.hechoBuilder.HechoBuilderS
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,8 +42,8 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
                 .map(this.categoriaRepository::findById)
                 .collect(Collectors.toList()))
             .ubicacion(new Ubicacion(new Coordenadas(hechoDto.getLatitud(), hechoDto.getLongitud())))
-            .fechaAcontecimiento(LocalDate.parse(hechoDto.getFechaAcontecimiento()))
-            .fechaDeCarga(LocalDate.parse(hechoDto.getFechaDeCarga()))
+            .fechaAcontecimiento(LocalDateTime.parse(hechoDto.getFechaAcontecimiento()))
+            .fechaDeCarga(LocalDateTime.parse(hechoDto.getFechaDeCarga()))
             .origen(this.matchearOrigen(hechoDto.getOrigen()))
             .etiquetas(hechoDto.getEtiquetasId()
                 .stream()
