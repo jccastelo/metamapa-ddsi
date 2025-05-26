@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.services.impl.ApiServiceLocator;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.HechoService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.SeederService;
+import ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService.IapiAConsumirService;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,8 +41,14 @@ public class HechosController {
       @RequestParam(required = false) Integer page,
       @RequestParam(required = false) Integer per_page){
     Fuente fuente = fuenteService.buscarPorID(Long.valueOf(idFuente));
-    //return fuenteService.obtenerHechosDeOrigen(page, per_page, Long.valueOf(idFuente));
-    return serviceLocator.obtenerServicioDeFuente(fuente).getAllHechos(fuente);
+    IapiAConsumirService servicio = serviceLocator.obtenerServicioDeFuente(fuente);
+
+    if (page != null && per_page != null) {
+      return servicio.getHechosPorPagina(page, per_page, fuente);
+    } else {
+      return servicio.getAllHechos(fuente);
+    }
+    //return serviceLocator.obtenerServicioDeFuente(fuente).getAllHechos(fuente);
   }
   @GetMapping("/miServicio")
   public MetamapaResponseDTO obtenerHechosLocales(){
