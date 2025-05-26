@@ -2,11 +2,12 @@ package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
+@Repository
 public class HechoRepository implements IHechoRepository {
   private List<Hecho> hechos;
 

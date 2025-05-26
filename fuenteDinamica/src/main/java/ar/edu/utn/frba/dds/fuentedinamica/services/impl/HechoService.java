@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl.HechoRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,7 +14,11 @@ import java.util.List;
 @Service
 public class HechoService implements IHechoService {
 
-  private IHechoRepository hechosRepository;
+  private final IHechoRepository hechosRepository;
+
+  public HechoService(HechoRepository hechosRepository) {
+    this.hechosRepository = hechosRepository;
+  }
 
   @Override
   public List<HechoOutputDTO> buscarTodos(){

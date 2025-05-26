@@ -22,9 +22,10 @@ public class SolicitudDeModificacion {
   private List<Hecho> historialModificados; //guarda los hechos originales
 
 
-  public SolicitudDeModificacion(Contribuyente solicitante, Hecho hechoARevisar) {
+  public SolicitudDeModificacion(Contribuyente solicitante, Hecho hechoARevisar, Hecho hechoModificado) {
     this.solicitante = solicitante;
     this.hechoARevisar = hechoARevisar;
+    this.hechoModificado = hechoModificado;
     this.estadosRevision = new ArrayList<>();
     this.estadosRevision.add(new EstadoRevision());
     this.fechaDeAlta = LocalDateTime.now();
