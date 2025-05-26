@@ -28,6 +28,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputD
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.CategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.ColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
@@ -49,6 +50,7 @@ import java.util.stream.Collectors;
 @Service
 public class ColeccionService implements IColeccionService {
   private final IColeccionRepository coleccionRepository;
+  private final IHechoRepository hechoRepository;
   private final ICategoriaRepository categoriaRepository;
   private  IEtiquetaRepository etiquetaRepository;
   private final WebClient webClientEstatica;
@@ -57,8 +59,9 @@ public class ColeccionService implements IColeccionService {
 
   private HechoBuilderSelector hechoBuilderSelector;
 
-  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository, HechoBuilderSelector hechoBuilderSelector) {
+  public ColeccionService(ColeccionRepository coleccionRepository, IHechoRepository hechoRepository, CategoriaRepository categoriaRepository, HechoBuilderSelector hechoBuilderSelector) {
     this.coleccionRepository = coleccionRepository;
+    this.hechoRepository = hechoRepository;
     this.categoriaRepository = categoriaRepository;
     this.webClientEstatica = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
     this.webClientDinamica = WebClient.builder().baseUrl("localhost:8081/fuenteDinamica").build();
@@ -88,7 +91,10 @@ public class ColeccionService implements IColeccionService {
     coleccionCreada.getFuentes().forEach(fuente -> {
       List<Hecho> hechos = this.hechoBuilderSelector
           .construirHechosDesdeFuente(fuente, this.obtenerHechosDesdeFuente(fuente));
-      hechos.forEach(coleccionCreada::agregarHecho);
+      hechos.forEach(hecho -> {
+        this.hechoRepository.save(hecho);
+        coleccionCreada.agregarHecho(hecho);
+      });
     });
 
     this.coleccionRepository.save(coleccionCreada);
@@ -215,14 +221,14 @@ public class ColeccionService implements IColeccionService {
     FuenteDinamica fuenteDinamica = new FuenteDinamica();
     FuenteEstatica fuenteEstatica = new FuenteEstatica();
 
-    List<Hecho> hechosDinamicosActualizados = obtenerHechosRecientes(webClientDinamica, "localhost:8081/fuenteDinamica").collectList().block();
+    List<Hecho> hechosDinamicosActualizados = obtenerHechosRecientes(webClientDinamica, "localhost:8081/fuenteDinamica", fuenteDinamica);
     this.coleccionRepository.findByFuente(fuenteDinamica)
         .forEach(coleccion -> {
           assert hechosDinamicosActualizados != null;
           hechosDinamicosActualizados.forEach(coleccion::agregarHecho);
         });
 
-    List<Hecho> hechosEstaticosActualizados = obtenerHechosRecientes(webClientEstatica, "localhost:8080/fuenteEstatica").collectList().block();
+    List<Hecho> hechosEstaticosActualizados = obtenerHechosRecientes(webClientEstatica, "localhost:8080/fuenteEstatica", fuenteEstatica);
     this.coleccionRepository.findByFuente(fuenteEstatica)
         .forEach(coleccion -> {
           assert hechosEstaticosActualizados != null;
@@ -232,21 +238,21 @@ public class ColeccionService implements IColeccionService {
     return Mono.empty();
   }
 
-  private Flux<Hecho> obtenerHechosRecientes(WebClient webClient, String baseUrl) {
+  private List<Hecho> obtenerHechosRecientes(WebClient webClient, String baseUrl, Fuente fuente) {
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(1);
     String fechaAltaStr = fechaAlta.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME); //año-mes-diaThora
     String path = baseUrl + "/hechos";
 
-    return webClient.get()
+    List<HechoInputDTO> hechosDto = webClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(path)
             .queryParam("fechaAlta", fechaAltaStr)
             .build())
         .retrieve()
         .bodyToFlux(HechoInputDTO.class)
-        .map(hechoDTO -> Hecho.builder()
-            .titulo(hechoDTO.getTitulo())
-            .build());
+        .collectList()
+        .block();
+    return this.hechoBuilderSelector.construirHechosDesdeFuente(fuente, hechosDto);
   }
 }
 

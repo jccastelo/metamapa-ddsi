@@ -20,7 +20,7 @@ public class HechoBuilderSelector {
         .filter(builder -> builder.soporta(fuente))
         .findFirst()
         .orElseThrow(() -> new IllegalArgumentException("No hay estrategia para la fuente"))
-        .construirHechos(fuente, hechosInputDto);
+        .construirHechos(hechosInputDto);
   }
 }
 

@@ -7,6 +7,6 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import java.util.List;
 
 public interface HechoBuilderStrategy {
-  List<Hecho> construirHechos(Fuente fuente, List<HechoInputDTO> hechosInputDto);
+  List<Hecho> construirHechos(List<HechoInputDTO> hechosInputDto);
   boolean soporta(Fuente fuente);
 }
