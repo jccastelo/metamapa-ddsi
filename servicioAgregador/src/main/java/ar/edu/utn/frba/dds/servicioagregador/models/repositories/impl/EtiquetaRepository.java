@@ -2,8 +2,11 @@ package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.List;
 
+@Repository
 public class EtiquetaRepository implements IEtiquetaRepository {
 
   private List<Etiqueta> etiquetas;

@@ -31,6 +31,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaReposi
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.CategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.ColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
+import ar.edu.utn.frba.dds.servicioagregador.services.hechoBuilder.HechoBuilderSelector;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
@@ -54,14 +55,15 @@ public class ColeccionService implements IColeccionService {
   private final WebClient webClientDinamica;
   private final WebClient webClientProxy;
 
-  //private final IFuenteRepository fuenteRepository;
+  private HechoBuilderSelector hechoBuilderSelector;
 
-  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository) {
+  public ColeccionService(ColeccionRepository coleccionRepository, CategoriaRepository categoriaRepository, HechoBuilderSelector hechoBuilderSelector) {
     this.coleccionRepository = coleccionRepository;
     this.categoriaRepository = categoriaRepository;
-    this.webClientEstatica = WebClient.builder().baseUrl("//localhost:8080/fuenteEstatica").build();
-    this.webClientDinamica = WebClient.builder().baseUrl("//localhost:8081/fuenteDinamica").build();
-    this.webClientProxy = WebClient.builder().baseUrl("//localhost:8082/fuenteProxy").build();
+    this.webClientEstatica = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
+    this.webClientDinamica = WebClient.builder().baseUrl("localhost:8081/fuenteDinamica").build();
+    this.webClientProxy = WebClient.builder().baseUrl("localhost:8082/fuenteProxy").build();
+    this.hechoBuilderSelector = hechoBuilderSelector;
   }
 
   @Override
@@ -72,78 +74,28 @@ public class ColeccionService implements IColeccionService {
 
     // Crea criterio
     var criterioDePertenencia = new CriterioDePertenencia();
-    for (CriterioPertenenciaDTO criterioDTO : coleccionDTO.getCriterios()) {
-      if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
-        criterioDePertenencia.agregarCriterio(new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId())));
-      } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-        criterioDePertenencia.agregarCriterio(new CriterioFecha(LocalDate.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-            LocalDate.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy"))));
-      } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
-        criterioDePertenencia.agregarCriterio(new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud()))));
-      } else {
-        throw new IllegalArgumentException("Formato de criterio incorrecto.");
-      }
-    }
+    coleccionDTO.getCriterios()
+        .forEach(criterio -> criterioDePertenencia.agregarCriterio(this.mapearCriterio(criterio)));
     coleccionCreada.setCriterioDePertenencia(criterioDePertenencia);
 
     // Encuentra y agrega las fuentes
-    for (var fuente : coleccionDTO.getFuentes()) {
-      switch (fuente.getTipo()) {
-        case "estatica":
-          var fuenteEstatica = new FuenteEstatica(Archivo
-              .builder()
-              .nombre(fuente.getArchivo())
-              .build());
-          coleccionCreada.agregarFuente(fuenteEstatica);
-        case "dinamica":
-          var fuenteDinamica = new FuenteDinamica();
-          coleccionCreada.agregarFuente(fuenteDinamica);
-        case "proxy":
-          var fuenteProxy = new FuenteProxy(fuente.getProxy());
-          coleccionCreada.agregarFuente(fuenteProxy);
-        default:
-          throw new IllegalArgumentException("Formato de fuente incorrecto.");
-      }
-    }
+    coleccionDTO.getFuentes()
+        .stream()
+        .map(this::mapearFuente)
+        .forEach(coleccionCreada::agregarFuente);
 
-    for (var fuente : coleccionCreada.getFuentes()) {
-      if (fuente instanceof FuenteEstatica) {
-        List<HechoInputDTO> hechosDTO;
-        hechosDTO = webClientEstatica
-            .get()
-            .uri("/fuenteEstatica/{id}/hechos", ((FuenteEstatica) fuente).getArchivo())
-            .retrieve()
-            .bodyToMono(HechoInputListDTO.class)
-            .map(HechoInputListDTO::getHechos)
-            .block();
+    // Carga los hechos
+    coleccionCreada.getFuentes().forEach(fuente -> {
+      List<Hecho> hechos = this.hechoBuilderSelector
+          .construirHechosDesdeFuente(fuente, this.obtenerHechosDesdeFuente(fuente));
+      hechos.forEach(coleccionCreada::agregarHecho);
+    });
 
-        for (HechoInputDTO hechoDTO : hechosDTO) {
-          Hecho hecho = Hecho.builder()
-                  .titulo(hechoDTO.getTitulo())
-                  .descripcion(hechoDTO.getDescripcion())
-                  .categorias(hechoDTO.getCategoriasId()
-                      .stream()
-                      .map(categoriaRepository::findById)
-                      .collect(Collectors.toList()))
-                  .ubicacion(new Ubicacion(new Coordenadas(hechoDTO.getLatitud(), hechoDTO.getLongitud())))
-                  .fechaAcontecimiento(LocalDate.parse(hechoDTO.getFechaAcontecimiento()))
-                  .fechaDeCarga(LocalDate.parse(hechoDTO.getFechaDeCarga()))
-                  .origen(this.matchearOrigen(hechoDTO.getOrigen()))
-                  .etiquetas(hechoDTO.getEtiquetasId()
-                      .stream()
-                      .map(etiquetaId -> etiquetaRepository.findById(etiquetaId))
-                      .collect(Collectors.toList()))
-                  .archivoOrigen(Archivo.builder().nombre(hechoDTO.getArchivoOrigen()).build())
-                  .build();
-          coleccionCreada.agregarHecho(hecho);
-        }
-      }
-      //TODO: completar para dinamica y proxy
-    }
     this.coleccionRepository.save(coleccionCreada);
     return this.coleccionOutputDto(coleccionCreada);
   }
 
+  // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
     ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
     coleccionOutputDTO.setId(coleccion.getId());
@@ -152,15 +104,6 @@ public class ColeccionService implements IColeccionService {
     coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
     coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
     return coleccionOutputDTO;
-  }
-
-  private Origen matchearOrigen(String origen){
-    return switch (origen) {
-      case "MANUAL" -> Origen.MANUAL;
-      case "DATASET" -> Origen.DATASET;
-      case "CONTRIBUYENTE" -> Origen.CONTRIBUYENTE;
-      default -> null;
-    };
   }
 
   private List<CriterioPertenenciaDTO> criteriosToDto(CriterioDePertenencia criterioDePertenencia) {
@@ -191,11 +134,10 @@ public class ColeccionService implements IColeccionService {
   }
 
   private List<FuenteDTO> fuentesToDto(List<Fuente> fuentes) {
-    List<FuenteDTO> fuentesDto = new ArrayList<>();
-    for (Fuente fuente : fuentes) {
-      fuentesDto.add(fuenteToDto(fuente));
-    }
-    return fuentesDto;
+    return fuentes
+        .stream()
+        .map(this::fuenteToDto)
+        .collect(Collectors.toList());
   }
 
   private FuenteDTO fuenteToDto(Fuente fuente) {
@@ -210,6 +152,64 @@ public class ColeccionService implements IColeccionService {
   }
 
 
+  // INPUT DTO -> COLECCION
+  private ICriterioDePertenencia mapearCriterio(CriterioPertenenciaDTO criterioDTO) {
+    if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
+      return new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId()));
+    } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
+      return new CriterioFecha(LocalDate.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
+          LocalDate.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+    } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
+      return new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud())));
+    } else {
+      throw new IllegalArgumentException("Formato de criterio incorrecto.");
+    }
+  }
+
+  private Fuente mapearFuente(FuenteDTO dto) {
+    return switch (dto.getTipo()) {
+      case "estatica" -> new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build());
+      case "dinamica" -> new FuenteDinamica();
+      case "proxy"    -> new FuenteProxy(dto.getProxy());
+      default         -> throw new IllegalArgumentException("Tipo de fuente inválido");
+    };
+  }
+
+
+  // CONSULTAS A LOS PROYECTOS
+  private List<HechoInputDTO> obtenerHechosDesdeFuente(Fuente fuente) {
+    if (fuente instanceof FuenteEstatica fuenteEstatica) {
+      return webClientEstatica
+          .get()
+          .uri("/{archivo}/hechos", fuenteEstatica.getArchivo().getNombre())
+          .retrieve()
+          .bodyToFlux(HechoInputDTO.class)
+          .collectList()
+          .block();
+    } else if (fuente instanceof FuenteDinamica) {
+      return webClientDinamica
+          .get()
+          .uri("/hechos")
+          .retrieve()
+          .bodyToFlux(HechoInputDTO.class)
+          .collectList()
+          .block();
+    } else if (fuente instanceof FuenteProxy fuenteProxy) {
+      return webClientProxy
+          .get()
+          .uri("/{proxyId}/hechos", fuenteProxy.getProxy())
+          .retrieve()
+          .bodyToFlux(HechoInputDTO.class)
+          .collectList()
+          .block();
+    }
+    throw new IllegalArgumentException("Fuente no soportada");
+  }
+
+
+
+
+  // REFRESCO COLECCIONES CADA 1 HORA
   public Mono<Void> refrescarColecciones() {
 
     FuenteDinamica fuenteDinamica = new FuenteDinamica();
@@ -217,11 +217,17 @@ public class ColeccionService implements IColeccionService {
 
     List<Hecho> hechosDinamicosActualizados = obtenerHechosRecientes(webClientDinamica, "localhost:8081/fuenteDinamica").collectList().block();
     this.coleccionRepository.findByFuente(fuenteDinamica)
-        .forEach(coleccion -> hechosDinamicosActualizados.forEach(coleccion::agregarHecho));
+        .forEach(coleccion -> {
+          assert hechosDinamicosActualizados != null;
+          hechosDinamicosActualizados.forEach(coleccion::agregarHecho);
+        });
 
     List<Hecho> hechosEstaticosActualizados = obtenerHechosRecientes(webClientEstatica, "localhost:8080/fuenteEstatica").collectList().block();
     this.coleccionRepository.findByFuente(fuenteEstatica)
-        .forEach(coleccion -> hechosEstaticosActualizados.forEach(coleccion::agregarHecho));
+        .forEach(coleccion -> {
+          assert hechosEstaticosActualizados != null;
+          hechosEstaticosActualizados.forEach(coleccion::agregarHecho);
+        });
 
     return Mono.empty();
   }
