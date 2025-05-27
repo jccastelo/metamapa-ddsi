@@ -54,10 +54,11 @@ public class ColeccionService implements IColeccionService {
 
   private HechoBuilderSelector hechoBuilderSelector;
 
-  public ColeccionService(ColeccionRepository coleccionRepository, IHechoRepository hechoRepository, CategoriaRepository categoriaRepository, HechoBuilderSelector hechoBuilderSelector) {
+  public ColeccionService(ColeccionRepository coleccionRepository, IHechoRepository hechoRepository, CategoriaRepository categoriaRepository, IEtiquetaRepository etiquetaRepository, HechoBuilderSelector hechoBuilderSelector) {
     this.coleccionRepository = coleccionRepository;
     this.hechoRepository = hechoRepository;
     this.categoriaRepository = categoriaRepository;
+    this.etiquetaRepository = etiquetaRepository;
     this.webClientEstatica = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
     this.webClientDinamica = WebClient.builder().baseUrl("localhost:8081/fuenteDinamica").build();
     this.webClientProxy = WebClient.builder().baseUrl("localhost:8082/fuenteProxy").build();
