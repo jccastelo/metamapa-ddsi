@@ -85,20 +85,21 @@ interface Fuente {
 }
 
 class FuenteProxy {
-    - servicioDeImportacion:ServicioDeImportacion
+   - idFuente : Long
+   - servicioDeImportacion:ServicioDeImportacion
     --
     + importarHechos():List<Hecho>
 }
 
-interface EstrategiaDeImportacion{
+interface ServicioDeImportacion{
     + adquirirHechos():List<Hecho>
 }
 
-class EstrategiaFuenteMetamapa implements EstrategiaDeImportacion{
+class EstrategiaFuenteMetamapa implements ServicioDeImportacion{
 
 }
 
-class EstrategiaApiDesastresNaturales implements EstrategiaDeImportacion {
+class EstrategiaApiDesastresNaturales implements ServicioDeImportacion {
     - apiKey:String
     --
 }
@@ -117,7 +118,7 @@ Hecho --> Etiqueta
 ContenidoMultimedia --> TipoDeContenido
 
 FuenteProxy ..|> Fuente
-FuenteProxy --> EstrategiaDeImportacion
+FuenteProxy --> ServicioDeImportacion
 
 
 
