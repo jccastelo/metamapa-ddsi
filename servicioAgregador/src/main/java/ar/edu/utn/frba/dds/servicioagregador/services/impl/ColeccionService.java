@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.servicioagregador.services.impl;
 
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.Categoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
@@ -22,6 +24,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
@@ -97,6 +100,21 @@ public class ColeccionService implements IColeccionService {
     return this.coleccionOutputDto(coleccionCreada);
   }
 
+  @Override
+  public ColeccionOutputDTO obtenerColeccionPorId(Long id) {
+    return this.coleccionOutputDto(this.coleccionRepository.findById(id));
+  }
+
+  @Override
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(Long id) {
+    return this.coleccionRepository
+        .findById(id)
+        .getHechos()
+        .stream()
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
     ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
@@ -151,6 +169,24 @@ public class ColeccionService implements IColeccionService {
       fuenteDto.setProxy(((FuenteProxy) fuente).getProxy());
     }
     return fuenteDto;
+  }
+
+  private List<HechoOutputDTO> hechosToDto(List<Hecho> hechos) {
+    return hechos.stream().map(this::hechoToDto).collect(Collectors.toList());
+  }
+
+  private HechoOutputDTO hechoToDto(Hecho hecho) {
+    HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+    hechoOutputDTO.setId(hecho.getId());
+    hechoOutputDTO.setTitulo(hecho.getTitulo());
+    hechoOutputDTO.setDescripcion(hecho.getDescripcion());
+    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
+    hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+    hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    return hechoOutputDTO;
   }
 
 

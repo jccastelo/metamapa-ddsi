@@ -9,7 +9,7 @@ import java.util.Optional;
 public interface IColeccionRepository {
   Coleccion save(Coleccion coleccion);
   List<Coleccion> findAll();
-  Optional<Coleccion> findById(Long id);
+  Coleccion findById(Long id);
   List<Coleccion> findByFuente(Fuente fuente);
   void delete(Coleccion coleccion);
 }

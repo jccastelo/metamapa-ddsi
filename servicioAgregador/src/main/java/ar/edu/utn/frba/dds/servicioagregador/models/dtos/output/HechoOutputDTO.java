@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-public class HechosOutputDTO {
+public class HechoOutputDTO {
   private Long id;
   private String titulo;
   private String descripcion;

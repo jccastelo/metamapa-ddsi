@@ -36,8 +36,8 @@ public class ColeccionRepository implements IColeccionRepository {
   }
 
   @Override
-  public Optional<Coleccion> findById(Long id) {
-    return this.colecciones.stream().filter(coleccion -> coleccion.getId().equals(id)).findFirst();
+  public Coleccion findById(Long id) {
+    return this.colecciones.stream().filter(coleccion -> coleccion.getId().equals(id)).findFirst().orElse(null);
     //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
   }
 
