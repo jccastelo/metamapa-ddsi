@@ -1,0 +1,24 @@
+package ar.edu.utn.frba.dds.servicioagregador.services.spam.impl;
+
+import ar.edu.utn.frba.dds.servicioagregador.services.spam.DetectorDeSpam;
+import org.springframework.stereotype.Component;
+
+import java.util.Set;
+
+@Component
+public class DetectorLocalDeSpam implements DetectorDeSpam {
+  private final Set<String> palabrasProhibidas = Set.of(
+      "dinero rápido", "click aquí", "compra ya", "100% garantizado", "hazte rico", "oferta", "promoción",
+      "descuento", "urgente", "gana dinero", "haz clic aquí", "compra ahora", "sin costo", "crédito fácil",
+      "préstamo inmediato", "regalo", "exclusivo", "limitado", "solo hoy", "ganador", "premio", "sin compromiso",
+      "suscríbete", "sexo", "viagra", "casino", "apuestas", "criptomonedas", "bitcoin", "transferencia bancaria",
+      "tarjeta de crédito", "acceso inmediato", "reembolso", "seguro gratis", "sin intereses", "inversión segura",
+      "http://", "bit.ly"
+  );
+
+  @Override
+  public boolean esSpam(String texto) {
+    String textoPlano = texto.toLowerCase();
+    return palabrasProhibidas.stream().anyMatch(textoPlano::contains);
+  }
+}
