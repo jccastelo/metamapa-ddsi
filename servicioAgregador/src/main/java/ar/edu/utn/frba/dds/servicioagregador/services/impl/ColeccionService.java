@@ -22,12 +22,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioUbicacionDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
-import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
-import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
@@ -57,13 +53,6 @@ public class ColeccionService implements IColeccionService {
   private ICategoriaRepository categoriaRepository;
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
-  @Autowired
-  private HechoEstaticoMapper  hechoEstaticoMapper;
-  @Autowired
-  private HechoDinamicoMapper hechoDinamicoMapper;
-  @Autowired
-  private HechoProxyMapper hechoProxyMapper;
-
 
   @Override
   public ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO) {
@@ -202,10 +191,10 @@ public class ColeccionService implements IColeccionService {
     return switch (dto.getTipo()) {
       case "estatica" ->
           dto.getArchivo() != null
-              ? new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build(), this.hechoEstaticoMapper)
-              : new FuenteEstatica(this.hechoEstaticoMapper);
-      case "dinamica" -> new FuenteDinamica(this.hechoDinamicoMapper);
-      case "proxy"    -> new FuenteProxy(dto.getProxy(), this.hechoProxyMapper);
+              ? new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build())
+              : new FuenteEstatica();
+      case "dinamica" -> new FuenteDinamica();
+      case "proxy"    -> new FuenteProxy(dto.getProxy());
       default         -> throw new IllegalArgumentException("Tipo de fuente inválido");
     };
   }
@@ -217,28 +206,25 @@ public class ColeccionService implements IColeccionService {
   @Override
   public Mono<Void> refrescarColecciones() {
 
-    FuenteDinamica fuenteDinamica = new FuenteDinamica(this.hechoDinamicoMapper);
-    FuenteEstatica fuenteEstatica = new FuenteEstatica(this.hechoEstaticoMapper);
+    FuenteDinamica fuenteDinamica = new FuenteDinamica();
+    FuenteEstatica fuenteEstatica = new FuenteEstatica();
 
-    List<Hecho> hechosDinamicosActualizados = this.hechoService.obtenerHechosRecientes(fuenteDinamica);
-    this.hechoRepository.saveVarios(hechosDinamicosActualizados);
-    this.coleccionRepository.findByFuente(fuenteDinamica)
-        .forEach(coleccion -> {
-          assert hechosDinamicosActualizados != null;
-          hechosDinamicosActualizados.forEach(coleccion::agregarHecho);
-          this.coleccionRepository.save(coleccion);
-        });
-
-    List<Hecho> hechosEstaticosActualizados = this.hechoService.obtenerHechosRecientes(fuenteEstatica);
-    this.hechoRepository.saveVarios(hechosEstaticosActualizados);
-    this.coleccionRepository.findByFuente(fuenteEstatica)
-        .forEach(coleccion -> {
-          assert hechosEstaticosActualizados != null;
-          hechosEstaticosActualizados.forEach(coleccion::agregarHecho);
-          this.coleccionRepository.save(coleccion);
-        });
+    refrescarEn(fuenteDinamica);
+    refrescarEn(fuenteEstatica);
 
     return Mono.empty();
+  }
+
+  private void refrescarEn(Fuente fuente) {
+    List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente);
+    this.hechoRepository.saveVarios(hechosActualizados);
+    this.coleccionRepository.findByFuente(fuente)
+        .forEach(coleccion -> {
+          if (hechosActualizados != null) {
+            hechosActualizados.forEach(coleccion::agregarHecho);
+            this.coleccionRepository.save(coleccion);
+          }
+        });
   }
 }
 

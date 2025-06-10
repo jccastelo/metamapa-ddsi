@@ -5,6 +5,9 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
@@ -13,22 +16,25 @@ import java.util.List;
 
 @Getter
 @Setter
+@Component
 public class FuenteEstatica implements Fuente {
   private String tipo;
   private Archivo archivo;
   private final WebClient webClient;
+  @Value("${url.fuente.estatica}")
+  private String baseUrl;
+  @Autowired
   private HechoEstaticoMapper mapper;
 
-  public FuenteEstatica(HechoEstaticoMapper mapper) {
+  public FuenteEstatica() {
     this.tipo = "estatica";
-    this.webClient = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
+    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
-  public FuenteEstatica(Archivo archivo, HechoEstaticoMapper mapper) {
+  public FuenteEstatica(Archivo archivo) {
     this.tipo = "estatica";
     this.archivo = archivo;
-    this.webClient = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
-    this.mapper = mapper;
+    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
   @Override
@@ -58,7 +64,7 @@ public class FuenteEstatica implements Fuente {
   public List<Hecho> importarHechosRecientes() {
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(1);
     String fechaAltaStr = fechaAlta.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME); //año-mes-diaThora
-    String path = "localhost:8080/fuenteEstatica/hechos";
+    String path = this.baseUrl + "/hechos";
 
     List<Hecho> hechos = webClient.get()
         .uri(uriBuilder -> uriBuilder

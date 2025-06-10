@@ -4,23 +4,33 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
 import lombok.Data;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.util.List;
 
 @Data
+@Component
 public class FuenteProxy implements Fuente {
   private String tipo;
   private String proxy;
   private final WebClient webClient;
+  @Value("${url.fuente.proxy}")
+  private String baseUrl;
+  @Autowired
   private HechoProxyMapper mapper;
 
-  public FuenteProxy(String proxy, HechoProxyMapper mapper) {
+  public FuenteProxy() {
+    this.tipo = "proxy";
+    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
+  }
+
+  public FuenteProxy(String proxy) {
     this.tipo = "proxy";
     this.proxy = proxy;
-    this.webClient = WebClient.builder().baseUrl("localhost:8082/fuenteProxy").build();
-    this.mapper = mapper;
+    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
   @Override

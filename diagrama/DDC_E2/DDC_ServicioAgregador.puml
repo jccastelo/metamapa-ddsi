@@ -145,6 +145,7 @@ interface Fuente {
 class FuenteEstatica implements Fuente {
     - tipo:String
     - archivo:Archivo
+    - baseUrl:String
     - webClient:WebClient
     --
     + importarHechos():List<Hecho>
@@ -153,6 +154,7 @@ class FuenteEstatica implements Fuente {
 
 class FuenteDinamica implements Fuente {
     - tipo:String
+    - baseUrl:String
     - webClient:WebClient
     --
     + importarHechos():List<Hecho>
@@ -162,6 +164,7 @@ class FuenteDinamica implements Fuente {
 class FuenteProxy implements Fuente {
     - tipo:String
     - proxy:String
+    - baseUrl:String
     - webClient:WebClient
     --
     + importarHechos():List<Hecho>
