@@ -136,22 +136,36 @@ class Filtrador {
     + filtrar(coleccion:Coleccion, filtro:Filtro):List<Hecho>
 }
 
-abstract class Fuente {
-    # tipo:String
+interface Fuente {
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
 }
 
-class FuenteEstatica extends Fuente {
-    # tipo:String
+class FuenteEstatica implements Fuente {
+    - tipo:String
     - archivo:Archivo
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
 }
 
-class FuenteDinamica extends Fuente {
-    # tipo:String
+class FuenteDinamica implements Fuente {
+    - tipo:String
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
 }
 
-class FuenteProxy extends Fuente {
-    # tipo:String
+class FuenteProxy implements Fuente {
+    - tipo:String
     - proxy:String
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
 }
 
 class Archivo{
@@ -218,6 +232,8 @@ Filtrador ..> Coleccion
 Filtro ..> Hecho
 
 Fuente ..> Hecho
+
+FuenteEstatica --> Archivo
 
 Hecho --> Origen
 Hecho --> Ubicacion

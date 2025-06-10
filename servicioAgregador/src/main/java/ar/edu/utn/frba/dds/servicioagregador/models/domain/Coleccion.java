@@ -27,10 +27,10 @@ public class Coleccion {
     this.hechos = new ArrayList<>();
   }
 
-//  public void agregarHechosDeFuente() {
-//    this.fuentes.forEach(fuente -> fuente.importarHechos()
-//        .forEach(this::agregarHecho));
-//  }
+  public void agregarHechosDeFuente() {
+    this.fuentes.forEach(fuente -> fuente.importarHechos()
+        .forEach(this::agregarHecho));
+  }
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
