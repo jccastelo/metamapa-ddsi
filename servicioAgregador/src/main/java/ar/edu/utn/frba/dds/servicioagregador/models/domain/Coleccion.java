@@ -12,7 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 public class Coleccion {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private CriterioDePertenencia criterioDePertenencia;

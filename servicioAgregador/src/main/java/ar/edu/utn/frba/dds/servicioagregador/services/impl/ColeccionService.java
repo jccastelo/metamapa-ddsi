@@ -82,12 +82,12 @@ public class ColeccionService implements IColeccionService {
   }
 
   @Override
-  public ColeccionOutputDTO obtenerColeccionPorId(Long id) {
+  public ColeccionOutputDTO obtenerColeccionPorId(String id) {
     return this.coleccionOutputDto(this.coleccionRepository.findById(id));
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(Long id) {
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id) {
     return this.coleccionRepository
         .findById(id)
         .getHechos()

@@ -11,6 +11,6 @@ import java.util.stream.Collectors;
 public interface IColeccionService {
   ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO);
   Mono<Void> refrescarColecciones();
-  public ColeccionOutputDTO obtenerColeccionPorId(Long id);
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(Long id);
+  public ColeccionOutputDTO obtenerColeccionPorId(String id);
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id);
 }

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -36,7 +37,7 @@ public class ColeccionRepository implements IColeccionRepository {
   }
 
   @Override
-  public Coleccion findById(Long id) {
+  public Coleccion findById(String id) {
     return this.colecciones.stream().filter(coleccion -> coleccion.getId().equals(id)).findFirst().orElse(null);
     //Usamos findFirst porque no tenemos la consistencia de la base de datos. tomamos el primero
   }
@@ -53,7 +54,7 @@ public class ColeccionRepository implements IColeccionRepository {
     this.colecciones.remove(coleccion);
   }
   
-  private Long obtenerProximaId() {
-    return ((long) this.colecciones.size() + 1);
+  private String obtenerProximaId() {
+    return UUID.randomUUID().toString().replace("-", "");
   }
 }
