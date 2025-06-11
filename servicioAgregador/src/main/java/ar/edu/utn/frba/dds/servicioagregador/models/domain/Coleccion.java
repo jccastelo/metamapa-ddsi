@@ -38,7 +38,7 @@ public class Coleccion {
       throw new HechoEliminadoException();
     }
     if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
-        this.hechos.add(hecho);
+      this.hechos.add(hecho);
     }
   }
 
@@ -47,10 +47,14 @@ public class Coleccion {
   }
 
   public void revalidarPorCriterio() {
-    this.hechos.removeIf(hecho -> !criterioDePertenencia.cumpleCriterios(hecho));
+    if  (this.criterioDePertenencia != null && this.criterioDePertenencia.getFueModificado()) {
+      this.limpiarHechos();
+      this.agregarHechosDeFuente();
+      this.criterioDePertenencia.setFueModificado(false);
+    }
   }
 
-  public void limpiarHechos() {
+  private void limpiarHechos() {
     this.hechos.clear();
   }
 

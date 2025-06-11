@@ -206,6 +206,8 @@ public class ColeccionService implements IColeccionService {
   @Override
   public Mono<Void> refrescarColecciones() {
 
+    this.refrescarPorCriterios();
+
     FuenteDinamica fuenteDinamica = new FuenteDinamica();
     FuenteEstatica fuenteEstatica = new FuenteEstatica();
 
@@ -225,6 +227,13 @@ public class ColeccionService implements IColeccionService {
             this.coleccionRepository.save(coleccion);
           }
         });
+  }
+
+  private void refrescarPorCriterios() {
+    this.coleccionRepository.findByCambioCriterio().forEach(coleccion -> {
+      coleccion.revalidarPorCriterio();
+      this.coleccionRepository.save(coleccion);
+    });
   }
 }
 

@@ -50,6 +50,13 @@ public class ColeccionRepository implements IColeccionRepository {
   }
 
   @Override
+  public List<Coleccion> findByCambioCriterio() {
+    return this.colecciones.stream()
+        .filter(coleccion -> coleccion.getCriterioDePertenencia().getFueModificado())
+        .collect(Collectors.toList());
+  }
+
+  @Override
   public void delete(Coleccion coleccion) {
     this.colecciones.remove(coleccion);
   }

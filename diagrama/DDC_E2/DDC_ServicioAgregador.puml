@@ -14,7 +14,7 @@ class Coleccion {
     + agregarHecho(hecho:Hecho):void
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
-    + limpiarHechos():void
+    - limpiarHechos():void
 }
 
 interface ICriterioDePertenencia {
@@ -43,8 +43,10 @@ class CriterioUbicacion {
 
 class CriterioDePertenencia {
     - criterios:List<ICriterioDePertenencia>
+    - fueModificado:Boolean
     --
     + agregarCriterio(criterio:ICriterioDePertenencia):void
+    + removerCriterio(criterio:ICriterioDePertenencia):void
     + cumpleCriterios(hecho:Hecho):Boolean
 }
 
