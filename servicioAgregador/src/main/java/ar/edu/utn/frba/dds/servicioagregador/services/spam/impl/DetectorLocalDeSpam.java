@@ -21,7 +21,7 @@ public class DetectorLocalDeSpam implements DetectorDeSpam {
     try {
       BufferedReader reader = new BufferedReader(
           new InputStreamReader(
-              new ClassPathResource("palabras-prohibidas.txt").getInputStream(),
+              new ClassPathResource("static/palabras-prohibidas.txt").getInputStream(),
               StandardCharsets.UTF_8
           )
       );
