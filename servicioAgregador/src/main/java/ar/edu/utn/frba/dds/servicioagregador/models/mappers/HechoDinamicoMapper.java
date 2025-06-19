@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
@@ -34,6 +35,7 @@ public class HechoDinamicoMapper implements HechoMapper {
         .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
         .fechaDeCarga(hechoDto.getFechaDeCarga())
         .origen(this.matchearOrigen(hechoDto.getOrigen()))
+        .tipoFuente(TipoFuente.DINAMICA)
         .etiquetas(hechoDto.getEtiquetasId()
             .stream()
             .map(this.etiquetaRepository::findById)

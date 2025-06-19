@@ -7,12 +7,15 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -35,6 +38,10 @@ public class FuenteEstatica implements Fuente {
     this.tipo = "estatica";
     this.archivo = archivo;
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
+  }
+
+  public boolean soporta(Hecho hecho) {
+    return hecho.getArchivoOrigen() != null;
   }
 
   @Override
@@ -77,5 +84,20 @@ public class FuenteEstatica implements Fuente {
         .collectList()
         .block();
     return hechos;
+  }
+
+  @Override
+  public void eliminarHecho(Hecho hecho) {
+    Map<String, Object> body = new HashMap<>();
+    body.put("id", hecho.getId());
+    body.put("estaEliminado", true);
+
+    webClient.patch()
+        .uri("/hechos")
+        .contentType(MediaType.APPLICATION_JSON)
+        .bodyValue(body) // Como es un patch, veo mas optimo mandar el id y el estaEliminado en true de una
+        .retrieve()
+        .toBodilessEntity()
+        .block();
   }
 }

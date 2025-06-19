@@ -49,4 +49,9 @@ public class FuenteProxy implements Fuente {
   public List<Hecho> importarHechosRecientes() {
     return List.of();
   }
+
+  @Override
+  public void eliminarHecho(Hecho hecho) {
+    //TODO CON LA SOLICITUD? y para otras instancias
+  }
 }

@@ -6,6 +6,10 @@ import java.util.List;
 
 public interface Fuente {
   List<Hecho> importarHechos();
+
   List<Hecho> importarHechosRecientes();
+
   String getTipo();
+
+  void eliminarHecho(Hecho hecho);
 }
