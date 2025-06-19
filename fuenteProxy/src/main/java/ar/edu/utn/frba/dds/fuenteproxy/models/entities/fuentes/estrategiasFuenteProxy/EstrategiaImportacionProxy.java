@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import java.util.List;
 
 public interface EstrategiaImportacionProxy {
-  String getBaseUrl();
-  String getNombre();
+  List<HechoOutputDTO> obtenerHechosDeFuente();
+  HechoOutputDTO convertirAHecho(IInputDTO input);
 }

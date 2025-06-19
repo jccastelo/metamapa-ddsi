@@ -96,16 +96,20 @@ interface ServicioDeImportacion{
 }
 
 class EstrategiaFuenteMetamapa implements ServicioDeImportacion{
-
+    - baseUrl : String
+    --
+    + adquirirHechos():List<Hecho>
 }
 
 class EstrategiaApiDesastresNaturales implements ServicioDeImportacion {
     - apiKey:String
+    - baseUrl : String
     --
+    + adquirirHechos():List<Hecho>
 }
 
 ' RELACIONES '
-Fuente ..> Hecho
+
 
 Hecho --> Origen
 Hecho --> Ubicacion
@@ -119,7 +123,7 @@ ContenidoMultimedia --> TipoDeContenido
 
 FuenteProxy ..|> Fuente
 FuenteProxy --> ServicioDeImportacion
-
+Fuente ..> Hecho
 
 
 @enduml

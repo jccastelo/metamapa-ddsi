@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import java.util.List;
@@ -15,9 +16,9 @@ public class FuenteProxy implements Fuente{
     id = unID;
   }
   @Override
-  public List<Hecho> importarHechos() {
-    //Todo revisar que los chicos usan este metodo pero q no deberia ser usado en fuentes proxy
-    return null;
+  public List<HechoOutputDTO> importarHechos() {
+
+    return servicioDeImportacion.obtenerHechosDeFuente();
   }
   @Override
   public Long getId() {
