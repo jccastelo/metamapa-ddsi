@@ -1,15 +1,19 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Data
 @Component
@@ -52,6 +56,16 @@ public class FuenteProxy implements Fuente {
 
   @Override
   public void eliminarHecho(Hecho hecho) {
-    //TODO CON LA SOLICITUD? y para otras instancias
-  }
+    Map<String, Object> body = new HashMap<>();
+    body.put("id", hecho.getId());
+    body.put("titulo", hecho.getTitulo());
+
+    webClient.post()
+        .uri("/hechosEliminados")
+        .contentType(MediaType.APPLICATION_JSON)
+        .bodyValue(body)
+        .retrieve()
+        .toBodilessEntity()
+        .block();
+    }
 }

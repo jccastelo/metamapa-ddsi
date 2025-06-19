@@ -65,13 +65,13 @@ public class SolicitudService implements ISolicitudService {
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
       solicitudEliminacion.aceptarSolicitud(estadoSolicitudDto.getFechaDeRevision(), new Administrador(estadoSolicitudDto.getAdministrador()));
+      this.mapTipoFuente(hechoEliminado.getTipoFuente()).eliminarHecho(hechoEliminado); // elimina en la fuente
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
       solicitudEliminacion.rechazarSolicitud(estadoSolicitudDto.getFechaDeRevision(), new Administrador(estadoSolicitudDto.getAdministrador()));
     } else {
       throw new IllegalArgumentException("El estado no es valido");
     }
 
-    this.mapTipoFuente(hechoEliminado.getTipoFuente()).eliminarHecho(hechoEliminado);
     this.hechoRepository.save(solicitudEliminacion.getHechoAEliminar());
     this.solicitudRepository.save(solicitudEliminacion);
     return this.estadoToDto(solicitudEliminacion.getUltimoEstadoSolicitud());
