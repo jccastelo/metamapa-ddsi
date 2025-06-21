@@ -22,6 +22,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepositor
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ISolicitudRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.ISolicitudService;
 import ar.edu.utn.frba.dds.servicioagregador.services.spam.DetectorDeSpam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -33,6 +34,12 @@ public class SolicitudService implements ISolicitudService {
   private final ISolicitudRepository solicitudRepository;
   private final IHechoRepository hechoRepository;
   private final DetectorDeSpam detectorDeSpam;
+  @Autowired
+  private FuenteEstatica fuenteEstatica;
+  @Autowired
+  private FuenteDinamica fuenteDinamica;
+  @Autowired
+  private FuenteProxy fuenteProxy;
 
   public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
@@ -116,12 +123,17 @@ public class SolicitudService implements ISolicitudService {
 
 
   // mappeos
-  private Fuente mapTipoFuente(TipoFuente tipoFuente) {
-    return switch (tipoFuente) {
-      case ESTATICA -> new FuenteEstatica();
-      case DINAMICA -> new FuenteDinamica();
-      case PROXY    -> new FuenteProxy();
-      default         -> throw new IllegalArgumentException("Tipo de fuente inválido");
-    };
+  private Fuente mapTipoFuente(TipoFuente tipo) {
+    switch (tipo) {
+      case ESTATICA:
+        fuenteEstatica.setArchivo(null);
+        return fuenteEstatica;
+      case DINAMICA:
+        return  fuenteDinamica;
+      case PROXY:
+        return fuenteProxy;
+      default:
+        throw new IllegalArgumentException("Tipo de fuente invalido");
+    }
   }
 }

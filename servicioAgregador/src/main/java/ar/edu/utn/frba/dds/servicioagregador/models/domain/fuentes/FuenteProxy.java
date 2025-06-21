@@ -31,12 +31,6 @@ public class FuenteProxy implements Fuente {
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
-  public FuenteProxy(String proxy) {
-    this.tipo = "proxy";
-    this.proxy = proxy;
-    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
-  }
-
   @Override
   public List<Hecho> importarHechos() {
     return webClient

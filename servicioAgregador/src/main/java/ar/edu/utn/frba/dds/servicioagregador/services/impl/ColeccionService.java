@@ -53,6 +53,13 @@ public class ColeccionService implements IColeccionService {
   private ICategoriaRepository categoriaRepository;
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
+  @Autowired
+  private FuenteEstatica fuenteEstatica;
+  @Autowired
+  private FuenteDinamica fuenteDinamica;
+  @Autowired
+  private FuenteProxy fuenteProxy;
+
 
   @Override
   public ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO) {
@@ -188,15 +195,22 @@ public class ColeccionService implements IColeccionService {
   }
 
   private Fuente mapearFuente(FuenteDTO dto) {
-    return switch (dto.getTipo()) {
-      case "estatica" ->
-          dto.getArchivo() != null
-              ? new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build())
-              : new FuenteEstatica();
-      case "dinamica" -> new FuenteDinamica();
-      case "proxy"    -> new FuenteProxy(dto.getProxy());
-      default         -> throw new IllegalArgumentException("Tipo de fuente inválido");
-    };
+    switch (dto.getTipo()) {
+      case "estatica":
+        if (dto.getArchivo() != null) {
+          fuenteEstatica.setArchivo(Archivo.builder().nombre(dto.getArchivo()).build());
+        } else {
+          fuenteEstatica.setArchivo(null);
+        }
+        return fuenteEstatica;
+      case "dinamica":
+        return  fuenteDinamica;
+      case "proxy":
+        fuenteProxy.setProxy(dto.getProxy());
+        return fuenteProxy;
+      default:
+        throw new IllegalArgumentException("Tipo de fuente invalido");
+    }
   }
 
 
@@ -208,10 +222,8 @@ public class ColeccionService implements IColeccionService {
 
     this.refrescarPorCriterios();
 
-    FuenteDinamica fuenteDinamica = new FuenteDinamica();
-    FuenteEstatica fuenteEstatica = new FuenteEstatica();
-
     refrescarEn(fuenteDinamica);
+    fuenteEstatica.setArchivo(null); // para que refresque en fuenteEstatica general sin archivo
     refrescarEn(fuenteEstatica);
 
     return Mono.empty();

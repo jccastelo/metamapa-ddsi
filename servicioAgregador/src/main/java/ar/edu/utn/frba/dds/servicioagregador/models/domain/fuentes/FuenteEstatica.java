@@ -35,16 +35,6 @@ public class FuenteEstatica implements Fuente {
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
-  public FuenteEstatica(Archivo archivo) {
-    this.tipo = "estatica";
-    this.archivo = archivo;
-    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
-  }
-
-  public boolean soporta(Hecho hecho) {
-    return hecho.getArchivoOrigen() != null;
-  }
-
   @Override
   public List<Hecho> importarHechos() {
     if (this.archivo != null) {
