@@ -25,7 +25,7 @@ class FuenteProxyApplicationTests {
 
     EstrategiaImportacionProxy estrategiaMetamapa = new EstrategiaMetamapa();
     Fuente fuenteMetamapa = new FuenteProxy(estrategiaMetamapa,"https://1906810b-764c-44e4-a887-b1daa0d7c9db.mock.pstmn.io");
-    for(HechoOutputDTO hecho : estrategiaMetamapa.obtenerHechosDeFuente(fuenteMetamapa.getDireccionDeLaFuente())){
+    for(HechoOutputDTO hecho : fuenteMetamapa.importarHechos()){
       System.out.printf("%d\n", hecho.getId());
     }
   }
@@ -38,7 +38,7 @@ class FuenteProxyApplicationTests {
     miEstrategia.setAccessToken(autorizacion);
 
     Fuente fuenteDesastres = new FuenteProxy(miEstrategia,"https://api-ddsi.disilab.ar/public");
-    for(HechoOutputDTO hecho : miEstrategia.obtenerHechosDeFuente(fuenteDesastres.getDireccionDeLaFuente())){
+    for(HechoOutputDTO hecho : fuenteDesastres.importarHechos()){
       System.out.printf("%d\n", hecho.getId());
     }
   }
