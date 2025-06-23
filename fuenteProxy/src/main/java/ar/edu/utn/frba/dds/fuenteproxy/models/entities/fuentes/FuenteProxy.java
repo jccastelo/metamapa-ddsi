@@ -7,9 +7,11 @@ import java.util.List;
 
 public class FuenteProxy implements Fuente{
   private Long id;
+  private String direccionDelaFuente;
   private EstrategiaImportacionProxy servicioDeImportacion;
-  public FuenteProxy(EstrategiaImportacionProxy unaEstrategia){
+  public FuenteProxy(EstrategiaImportacionProxy unaEstrategia, String url){
     this.servicioDeImportacion = unaEstrategia;
+    this.direccionDelaFuente = url;
   }
   @Override
   public void setID(Long unID) {
@@ -17,8 +19,7 @@ public class FuenteProxy implements Fuente{
   }
   @Override
   public List<HechoOutputDTO> importarHechos() {
-
-    return servicioDeImportacion.obtenerHechosDeFuente();
+    return servicioDeImportacion.obtenerHechosDeFuente(this.direccionDelaFuente);
   }
   @Override
   public Long getId() {
@@ -27,5 +28,10 @@ public class FuenteProxy implements Fuente{
   @Override
   public EstrategiaImportacionProxy getEstrategia() {
     return this.servicioDeImportacion;
+  }
+
+  @Override
+  public String getDireccionDeLaFuente() {
+    return this.direccionDelaFuente;
   }
 }

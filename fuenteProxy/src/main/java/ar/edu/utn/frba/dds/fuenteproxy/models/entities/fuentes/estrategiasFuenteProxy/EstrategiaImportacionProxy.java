@@ -7,6 +7,6 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import java.util.List;
 
 public interface EstrategiaImportacionProxy {
-  List<HechoOutputDTO> obtenerHechosDeFuente();
+  List<HechoOutputDTO> obtenerHechosDeFuente(String url);
   HechoOutputDTO convertirAHecho(IInputDTO input);
 }

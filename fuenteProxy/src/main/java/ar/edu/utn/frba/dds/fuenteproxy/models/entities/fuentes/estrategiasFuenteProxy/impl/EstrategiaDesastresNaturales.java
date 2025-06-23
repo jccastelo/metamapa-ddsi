@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.headers.Authorization;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
 import java.time.LocalDate;
@@ -27,11 +28,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Getter
 @Setter
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
-  private String urlServicio;
-  private String accessToken;
-  public EstrategiaDesastresNaturales(String url){
-    this.urlServicio = url;
-  }
+  private Authorization accessToken;
   @Override
   public HechoOutputDTO convertirAHecho(IInputDTO input) {
     DesastresNaturalesInputDTO inputOriginal = (DesastresNaturalesInputDTO) input;
@@ -47,7 +44,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
     return hechoDTO;
   }
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeFuente() {
+  public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio) {
     WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
 
     AtomicInteger page = new AtomicInteger(1);
@@ -65,7 +62,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
               .queryParam("page", paginaActual)
               .queryParam("per_page", perPage)
               .build())
-          .header(HttpHeaders.AUTHORIZATION, this.accessToken)
+          .header(HttpHeaders.AUTHORIZATION, this.accessToken.obtenerAutorizacion())
           .retrieve()
           .bodyToMono(DesastresNaturalesResponseDTO.class)
           .map(response -> response.getData().stream()

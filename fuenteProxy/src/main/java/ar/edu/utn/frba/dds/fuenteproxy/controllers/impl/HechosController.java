@@ -27,17 +27,18 @@ public class HechosController {
     this.hechoService = hechoService;
   }
   @GetMapping("/hechos")
-  //todo agregar request param categoría, fecha_reporte_desde, fecha_reporte_hasta,
-  //fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion.
+  //todo agregar request param categoría, fecha_reporte_desde, fecha_reporte_hasta, direcciondelaFuente, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion.
+
   public List<HechoOutputDTO> obtenerHechos(){
-    EstrategiaImportacionProxy miEstrategia = new EstrategiaMetamapa("https://1906810b-764c-44e4-a887-b1daa0d7c9db.mock.pstmn.io");
+    /*EstrategiaImportacionProxy miEstrategia = new EstrategiaMetamapa("https://1906810b-764c-44e4-a887-b1daa0d7c9db.mock.pstmn.io");
 
     if(miEstrategia.obtenerHechosDeFuente().isEmpty()){
       System.out.printf("Lista Vacia");
       return null;
     }
 
-    else return miEstrategia.obtenerHechosDeFuente();
+    else return miEstrategia.obtenerHechosDeFuente();*/
+    return null;
   }
   //@GetMapping("/colecciones")
   //@GetMapping("/colecciones/{identificador}/hechos")

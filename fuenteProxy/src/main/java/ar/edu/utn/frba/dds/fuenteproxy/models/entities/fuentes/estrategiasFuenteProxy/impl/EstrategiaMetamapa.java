@@ -15,16 +15,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 
 public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
-  @Value("${metamapaMock}")
-  private String rutaDeLaFuente;
-  /*public EstrategiaMetamapa(String rutaDelServicio){
-    this.rutaDeLaFuente = rutaDelServicio;
-  }*/
-  public EstrategiaMetamapa(String url) {
-    this.rutaDeLaFuente = url;
-  }
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeFuente() {
+  public List<HechoOutputDTO> obtenerHechosDeFuente(String rutaDeLaFuente) {
     if(rutaDeLaFuente==null){
       System.out.printf("Ruta del servicio: %s \n", rutaDeLaFuente);
       return new ArrayList<>();

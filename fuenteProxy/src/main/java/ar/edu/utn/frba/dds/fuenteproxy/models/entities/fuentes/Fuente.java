@@ -11,4 +11,5 @@ public interface Fuente {
   public List<HechoOutputDTO> importarHechos();
   public Long getId();
   public EstrategiaImportacionProxy getEstrategia();
+  public String getDireccionDeLaFuente();
 }
