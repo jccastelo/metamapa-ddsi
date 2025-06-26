@@ -34,7 +34,7 @@ class FuenteProxyApplicationTests {
   void traerHechosDeDesastres(){
     EstrategiaDesastresNaturales miEstrategia = new EstrategiaDesastresNaturales();
     ITipoToken bearer = new Bearer();
-    Authorization autorizacion = new Authorization(bearer, "rY3j0CD1b4hpJBNWwZvJkva2NhsGEukeS2pFQkjE2yMBmk6sdlGQ5ATQkpYo");
+    Authorization autorizacion = new Authorization( bearer, "Aca pegar la clave");
     miEstrategia.setAccessToken(autorizacion);
 
     Fuente fuenteDesastres = new FuenteProxy(miEstrategia,"https://api-ddsi.disilab.ar/public");
