@@ -18,7 +18,7 @@ public class SeederService {
   private IHechosRepository repositorioDeHechos;
 
   public void init(){
-    EstrategiaImportacionProxy estrategiaDesastres = new EstrategiaDesastresNaturales();
+    /*EstrategiaImportacionProxy estrategiaDesastres = new EstrategiaDesastresNaturales();
     Fuente fuenteDePruebasDesastres = new FuenteProxy(estrategiaDesastres);
     Hecho nuevoHecho1 = new Hecho("El alumno logro hacer un controller fachero");
     Hecho nuevoHecho2 = new Hecho("El alumno logro hacer un service algo prolijo");
@@ -27,8 +27,8 @@ public class SeederService {
     this.repositorioDeHechos.save(nuevoHecho1);
     this.repositorioDeHechos.save(nuevoHecho2);
     this.repositorioDeHechos.save(nuevoHecho3);
-    EstrategiaImportacionProxy estrategiaMetamapa= new EstrategiaMetamapa("http://localhost:8082/servicioFuenteProxy");
-    Fuente fuenteDePruebasMetamapa = new FuenteProxy(estrategiaMetamapa);
-    this.repositorioDeFuentes.save(fuenteDePruebasMetamapa);
+    //EstrategiaImportacionProxy estrategiaMetamapa= new EstrategiaMetamapa();
+    //Fuente fuenteDePruebasMetamapa = new FuenteProxy(estrategiaMetamapa);
+    //this.repositorioDeFuentes.save(fuenteDePruebasMetamapa);*/
   }
 }
