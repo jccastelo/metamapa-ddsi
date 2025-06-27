@@ -11,6 +11,8 @@ public class CriterioFecha implements ICriterioDePertenencia {
   private LocalDateTime fechaInicial;
   private LocalDateTime fechaFinal;
 
+  // TODO USAR RANGO FECHAS
+
   public CriterioFecha(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
     this.fechaInicial = fechaInicial;
     this.fechaFinal = fechaFinal;

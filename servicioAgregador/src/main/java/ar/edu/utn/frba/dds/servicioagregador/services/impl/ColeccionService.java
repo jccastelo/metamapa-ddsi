@@ -9,13 +9,17 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioUbicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.ICriterioDePertenencia;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.filtrosDeBusqueda.Filtrador;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.filtrosDeBusqueda.Filtro;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioFechaDTO;
@@ -59,6 +63,8 @@ public class ColeccionService implements IColeccionService {
   private FuenteDinamica fuenteDinamica;
   @Autowired
   private FuenteProxy fuenteProxy;
+
+  private final Filtrador filtrador = new Filtrador();
 
 
   @Override
@@ -133,6 +139,45 @@ public class ColeccionService implements IColeccionService {
 
     this.coleccionRepository.save(coleccion);
     return coleccionOutputDto(coleccion);
+  }
+
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto) {
+    var coleccion = this.coleccionRepository.findById(coleccionId);
+    var filtro = this.filtroFromDto(filtrosDto);
+    List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
+    return this.hechosToDto(hechosFiltrados);
+  }
+
+  private Filtro filtroFromDto(FiltrosDto filtrosDto) {
+    Filtro filtro = new Filtro();
+
+    if (filtrosDto.getCategoriasId() != null) {
+      filtrosDto.getCategoriasId().forEach(categoriaId -> {
+        var categoria = this.categoriaRepository.findById(categoriaId);
+        filtro.agregarCategoria(categoria);
+      });
+    }
+
+    if (filtrosDto.getEtiquetasId() != null) {
+      filtrosDto.getEtiquetasId().forEach(etiquetaId -> {
+        var etiqueta = this.etiquetaRepository.findById(etiquetaId);
+        filtro.agregarEtiqueta(etiqueta);
+      });
+    }
+
+
+    if ((filtrosDto.getLongitud() != 0.0) && (filtrosDto.getLatitud() != 0.0)) {
+      filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
+    }
+
+    if ((filtrosDto.getFechaAcontecimientoDesde() != null) && (filtrosDto.getFechaAcontecimientoHasta() != null)) {
+      filtro.setRangoFechasAcontecimiento(new RangoFechas(filtrosDto.getFechaAcontecimientoDesde(), filtrosDto.getFechaAcontecimientoHasta()));
+    }
+
+    if ((filtrosDto.getFechaDeCargaDesde() != null && filtrosDto.getFechaDeCargaHasta() != null)) {
+      filtro.setRangoFechasCarga(new RangoFechas(filtrosDto.getFechaDeCargaDesde(), filtrosDto.getFechaDeCargaHasta()));
+    }
+    return filtro;
   }
 
 
