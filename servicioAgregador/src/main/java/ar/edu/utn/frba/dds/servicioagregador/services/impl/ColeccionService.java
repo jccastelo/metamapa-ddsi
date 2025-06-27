@@ -103,6 +103,38 @@ public class ColeccionService implements IColeccionService {
         .collect(Collectors.toList());
   }
 
+  public List<ColeccionOutputDTO> obtenerTodasLasColecciones() {
+    return this.coleccionRepository
+        .findAll()
+        .stream()
+        .map(this::coleccionOutputDto)
+        .collect(Collectors.toList());
+  }
+
+  public void borrarColeccion(String coleccionId) {
+    this.coleccionRepository.deleteById(coleccionId);
+  }
+
+  public ColeccionOutputDTO editarColeccion(String id, ColeccionInputDTO coleccionDTO) {
+    var coleccion = this.coleccionRepository.findById(id);
+
+    coleccion.setTitulo(coleccionDTO.getNombre());
+    coleccion.setDescripcion(coleccionDTO.getDescripcion());
+
+    var criterioDePertenencia = new CriterioDePertenencia();
+    coleccionDTO.getCriterios()
+        .forEach(criterio -> criterioDePertenencia.agregarCriterio(this.mapearCriterio(criterio)));
+    coleccion.setCriterioDePertenencia(criterioDePertenencia);
+
+    coleccionDTO.getFuentes()
+        .stream()
+        .map(this::mapearFuente)
+        .forEach(coleccion::agregarFuente);
+
+    this.coleccionRepository.save(coleccion);
+    return coleccionOutputDto(coleccion);
+  }
+
 
 
   // COLECCION -> OUTPUT DTO
@@ -127,8 +159,8 @@ public class ColeccionService implements IColeccionService {
       } else if (criterio instanceof CriterioFecha criterioFecha) {
         CriterioFechaDTO fechaDto = new CriterioFechaDTO();
         fechaDto.setTipo("fecha");
-        fechaDto.setFechaInicial(criterioFecha.getFechaInicial().toString());
-        fechaDto.setFechaFinal(criterioFecha.getFechaFinal().toString());
+        fechaDto.setFechaInicial(criterioFecha.getFechaInicial());
+        fechaDto.setFechaFinal(criterioFecha.getFechaFinal());
         criteriosDto.add(fechaDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         CriterioUbicacionDTO ubicacionDto = new CriterioUbicacionDTO();
@@ -185,8 +217,8 @@ public class ColeccionService implements IColeccionService {
     if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
       return new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId()));
     } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-      return new CriterioFecha(LocalDateTime.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-          LocalDateTime.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+      return new CriterioFecha(fechaDTO.getFechaInicial(),
+          fechaDTO.getFechaFinal());
     } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
       return new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud())));
     } else {
