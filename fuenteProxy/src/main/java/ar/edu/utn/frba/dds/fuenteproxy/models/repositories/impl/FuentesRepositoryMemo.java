@@ -19,6 +19,11 @@ public class FuentesRepositoryMemo implements IFuentesRepository {
   }
 
   @Override
+  public Fuente findByDireccion(String url) {
+    return this.listaDeFuentes.stream().filter(unaFuente -> unaFuente.getDireccionDeLaFuente() == url).findFirst().orElse(null);
+  }
+
+  @Override
   public void save(Fuente unaFuente) {
     unaFuente.setID((long) listaDeFuentes.size());
     listaDeFuentes.add(unaFuente);

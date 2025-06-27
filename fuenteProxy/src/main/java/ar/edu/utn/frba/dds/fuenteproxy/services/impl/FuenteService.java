@@ -17,4 +17,9 @@ public class FuenteService implements IFuenteService {
   public Fuente buscarPorID(Long id){
     return repositorioDeFuentes.findById(id);
   }
+
+  @Override
+  public Fuente buscarPorDireccion(String direccion) {
+    return repositorioDeFuentes.findByDireccion(direccion);
+  }
 }

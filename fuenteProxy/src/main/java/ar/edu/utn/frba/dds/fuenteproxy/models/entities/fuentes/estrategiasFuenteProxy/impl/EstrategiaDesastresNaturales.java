@@ -4,20 +4,12 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Archivo;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Categoria;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Contribuyente;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Etiqueta;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.contenidoMultimedia.ContenidoMultimedia;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.headers.Authorization;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.origen.Origen;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
-import java.time.LocalDate;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,7 +20,27 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Getter
 @Setter
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
-  private Authorization accessToken;
+  //private Authorization accessToken;
+  private final String accessTokenString;
+  private final WebClient webClient;
+  public EstrategiaDesastresNaturales(WebClient webClient1) {
+
+    Properties props = new Properties();
+
+    try {
+      props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
+      this.accessTokenString = props.getProperty("desastres_auto");
+    } catch (IOException e) {
+      throw new RuntimeException("No se pudo leer el archivo de configuración", e);
+    }
+    webClient1 = WebClient.builder()
+        .defaultHeaders(headers -> headers.set(HttpHeaders.AUTHORIZATION, this.accessTokenString))
+        .build();
+
+    this.webClient = webClient1;
+
+    //System.out.printf("Creando WebClient\n\n\n\n\n%s\n\n\n\n\n\n",this.accessTokenString);
+  }
   @Override
   public HechoOutputDTO convertirAHecho(IInputDTO input) {
     DesastresNaturalesInputDTO inputOriginal = (DesastresNaturalesInputDTO) input;
@@ -62,7 +74,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
               .queryParam("page", paginaActual)
               .queryParam("per_page", perPage)
               .build())
-          .header(HttpHeaders.AUTHORIZATION, this.accessToken.obtenerAutorizacion())
+          .header(HttpHeaders.AUTHORIZATION, this.accessTokenString)
           .retrieve()
           .bodyToMono(DesastresNaturalesResponseDTO.class)
           .map(response -> response.getData().stream()

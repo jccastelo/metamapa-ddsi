@@ -93,18 +93,17 @@ class FuenteProxy {
 }
 
 interface ServicioDeImportacion{
-    + adquirirHechos():List<Hecho>
+    + adquirirHechos(urlFuente : String):List<Hecho>
 }
 
 class EstrategiaFuenteMetamapa implements ServicioDeImportacion{
-    + adquirirHechos():List<Hecho>
+    + adquirirHechos(urlFuente : String):List<Hecho>
 }
 
 class EstrategiaApiDesastresNaturales implements ServicioDeImportacion {
     - accessToken : Authorization
-    - baseUrl : String
     --
-    + adquirirHechos():List<Hecho>
+    + adquirirHechos(urlFuente : String):List<Hecho>
 }
 
 class Authorization {
