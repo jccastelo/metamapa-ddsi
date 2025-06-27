@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class HechoRepository implements IHechoRepository {
@@ -16,8 +17,8 @@ public class HechoRepository implements IHechoRepository {
     this.hechos = new ArrayList<>();
   }
 
-  private Long obtenerProximaId() {
-    return ((long) this.hechos.size() + 1);
+  private String obtenerProximaId() {
+    return UUID.randomUUID().toString().replace("-", "");
   }
 
   @Override
@@ -54,7 +55,7 @@ public class HechoRepository implements IHechoRepository {
   }
 
   @Override
-  public Hecho findById(Long id) {
+  public Hecho findById(String id) {
     return this.hechos.stream().filter(hecho -> hecho.getId().equals(id)).findFirst().orElse(null);
   }
 

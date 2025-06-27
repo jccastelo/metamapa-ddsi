@@ -22,7 +22,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Hecho {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;

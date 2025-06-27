@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @Getter
 public class SolicitudEliminacion {
-  private Long id;
+  private String id;
   private Contribuyente solicitante;
   private Hecho hechoAEliminar;
   private MotivoSolicitud motivoSolicitud;

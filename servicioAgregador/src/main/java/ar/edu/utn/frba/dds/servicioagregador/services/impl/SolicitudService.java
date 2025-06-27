@@ -66,7 +66,7 @@ public class SolicitudService implements ISolicitudService {
   }
 
   @Override
-  public EstadoSolicitudOutputDto cambiarEstadoSolicitud(Long solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
+  public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
     SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();
 
@@ -85,12 +85,12 @@ public class SolicitudService implements ISolicitudService {
   }
 
   @Override
-  public SolicitudEliminacionOutputDto conseguirSolicitud(Long id) {
+  public SolicitudEliminacionOutputDto conseguirSolicitud(String id) {
     return this.solicitudToDto(this.solicitudRepository.findById(id));
   }
 
   @Override
-  public List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(Long id) {
+  public List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(String id) {
 
     return this.solicitudRepository.findEstadosByIdSolicitud(id)
         .stream()
