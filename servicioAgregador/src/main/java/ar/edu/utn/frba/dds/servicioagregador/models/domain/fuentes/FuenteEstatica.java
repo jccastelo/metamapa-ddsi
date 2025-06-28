@@ -36,7 +36,6 @@ public class FuenteEstatica implements Fuente {
   @PostConstruct
   public void init() {
     this.tipo = "estatica";
-    System.out.println(this.baseUrl);
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 

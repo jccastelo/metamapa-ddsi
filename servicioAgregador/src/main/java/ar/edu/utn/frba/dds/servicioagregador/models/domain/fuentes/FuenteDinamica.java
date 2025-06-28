@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
+import jakarta.annotation.PostConstruct;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,13 +22,16 @@ import java.util.Map;
 @Component
 public class FuenteDinamica implements Fuente {
   private String tipo;
-  private final WebClient webClient;
+  private WebClient webClient;
+
   @Value("${url.fuente.dinamica}")
   private String baseUrl;
+
   @Autowired
   private HechoDinamicoMapper mapper;
 
-  public FuenteDinamica() {
+  @PostConstruct
+  public void init() {
     this.tipo = "dinamica";
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }

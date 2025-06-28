@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuentedinamica.services.impl;
 
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
@@ -9,57 +10,62 @@ import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class HechoService implements IHechoService {
 
-  private final IHechoRepository hechosRepository;
+  private final IHechoRepository hechoRepository;
 
   public HechoService(HechoRepository hechosRepository) {
-    this.hechosRepository = hechosRepository;
+    this.hechoRepository = hechosRepository;
   }
 
   @Override
-  public List<HechoOutputDTO> buscarTodos(){
-    return this.hechosRepository
-        .findAll()
-        .stream()
-        .map(this::hechoOutputDTO)
-        .toList();
+  public List<HechoOutputDTO> obtenerTodosLosHechos() {
+    return this.hechosToDto(this.hechoRepository.findAll());
   }
 
   @Override
-  public HechoOutputDTO buscarPorId(Long id) {
-    var hecho = this.hechosRepository.findById(id);
-    return this.hechoOutputDTO(hecho);
+  public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
+    return this.hechosToDto(this.hechoRepository.findDesdeFecha(fecha));
   }
 
   @Override
-  public HechoOutputDTO crear(HechoInputDTO hechoInputDTO) {
+  public HechoOutputDTO obtenerPorId(String id) {
+    return this.hechoToDto(this.hechoRepository.findById(id));
+  }
+
+  @Override
+  public HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado) {
+    var hecho = this.hechoRepository.findById(hechoId);
+    hecho.setEstaEliminado(estaEliminado);
+    this.hechoRepository.save(hecho);
+    return this.hechoToDto(hecho);
+  }
+
+  @Override
+  public HechoOutputDTO crearHecho(HechoInputDTO hechoInputDTO) {
     var hecho = new Hecho();
     hecho.setTitulo(hechoInputDTO.getTitulo());
     hecho.setDescripcion(hechoInputDTO.getDescripcion());
-    this.hechosRepository.save(hecho);
+    this.hechoRepository.save(hecho);
 
-    return this.hechoOutputDTO(hecho);
+    return this.hechoToDto(hecho);
   }
 
-
-  @Override
-  public void eliminar(Long id) {
-    var hecho = this.hechosRepository.findById(id);
-    if (hecho != null) {
-      this.hechosRepository.delete(hecho);
-    }
+  private List<HechoOutputDTO> hechosToDto(List<Hecho> hechos) {
+    return hechos.stream().map(this::hechoToDto).collect(Collectors.toList());
   }
 
-  private HechoOutputDTO hechoOutputDTO(Hecho hecho) {
+  private HechoOutputDTO hechoToDto(Hecho hecho) {
     HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
     hecho.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategorias(hecho.getCategorias());
+    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     return hechoOutputDTO;
