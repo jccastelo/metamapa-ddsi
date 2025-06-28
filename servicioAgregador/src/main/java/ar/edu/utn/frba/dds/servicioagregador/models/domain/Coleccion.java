@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain;
 
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.exceptions.HechoEliminadoException;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +21,18 @@ public class Coleccion {
   private List<Fuente> fuentes;
   private List<Hecho> hechos;
 
+  private IAlgoritmoDeConsenso algoritmoDeConsenso;
+  private List<Hecho> hechosConsensuados;
+
+  public List<Hecho> obtenerHechos(ModoDeNavegacion modoDeNavegacion){
+    switch (modoDeNavegacion) {
+      case IRRESTRICTA:
+        return hechos;
+      case CURADA:
+        return hechosConsensuados;
+      default: return hechos;
+    }
+  }
   public Coleccion(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
