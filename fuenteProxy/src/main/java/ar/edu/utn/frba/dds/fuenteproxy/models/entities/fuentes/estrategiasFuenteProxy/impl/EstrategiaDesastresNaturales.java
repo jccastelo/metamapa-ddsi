@@ -22,11 +22,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
   //private Authorization accessToken;
   private final String accessTokenString;
-  private final WebClient webClient;
+  private WebClient webClient;
   public EstrategiaDesastresNaturales(WebClient webClient1) {
-
     Properties props = new Properties();
-
     try {
       props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
       this.accessTokenString = props.getProperty("desastres_auto");
@@ -67,7 +65,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
 
     do {
       Integer paginaActual = page.get();
-      listaDePagina = webClient
+      listaDePagina = this.webClient
           .get()
           .uri(uriBuilder -> uriBuilder
               .path("/api/desastres")

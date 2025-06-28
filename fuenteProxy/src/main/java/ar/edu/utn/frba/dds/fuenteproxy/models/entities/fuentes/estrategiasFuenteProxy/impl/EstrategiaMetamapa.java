@@ -15,8 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 
 public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
-  private final WebClient webClient;
-
+  private WebClient webClient;
   public EstrategiaMetamapa(WebClient webClient) {
     this.webClient = webClient;
   }
@@ -28,7 +27,7 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
       return new ArrayList<>();
     }
     else {
-      WebClient webClient = WebClient.builder().baseUrl(rutaDeLaFuente).build();
+      this.webClient = WebClient.builder().baseUrl(rutaDeLaFuente).build();
 
       List<HechoOutputDTO> listaDeHechos = webClient
           .get()
