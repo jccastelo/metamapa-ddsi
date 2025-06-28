@@ -70,11 +70,10 @@ public class FuenteDinamica implements Fuente {
   @Override
   public void eliminarHecho(Hecho hecho) {
     Map<String, Object> body = new HashMap<>();
-    body.put("id", hecho.getId());
     body.put("estaEliminado", true);
 
     webClient.patch()
-        .uri("/hechos")
+        .uri("/hechos/" + hecho.getId())
         .contentType(MediaType.APPLICATION_JSON)
         .bodyValue(body) // Como es un patch, veo mas optimo mandar el id y el estaEliminado en true de una
         .retrieve()

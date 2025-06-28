@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.EstadoSolicitud;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.MotivoSolicitud;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.EstadoSolicitudInputDto;
@@ -59,7 +60,7 @@ public class SolicitudService implements ISolicitudService {
         new MotivoSolicitud(solicitud.getMotivo()));
 
     if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
-      solicitudEliminacion.rechazarPorSpam(LocalDateTime.now());
+      solicitudEliminacion.rechazarPorSpam();
     }
 
     this.solicitudRepository.save(solicitudEliminacion);
@@ -70,12 +71,13 @@ public class SolicitudService implements ISolicitudService {
   public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
     SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();
+    var administrador = estadoSolicitudDto.getAdministrador();
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
-      solicitudEliminacion.aceptarSolicitud(estadoSolicitudDto.getFechaDeRevision(), new Administrador(estadoSolicitudDto.getAdministrador()));
+      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
       this.mapTipoFuente(hechoEliminado.getTipoFuente()).eliminarHecho(hechoEliminado); // elimina en la fuente
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
-      solicitudEliminacion.rechazarSolicitud(estadoSolicitudDto.getFechaDeRevision(), new Administrador(estadoSolicitudDto.getAdministrador()));
+      solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
     } else {
       throw new IllegalArgumentException("El estado no es valido");
     }
@@ -108,6 +110,7 @@ public class SolicitudService implements ISolicitudService {
     outputDto.setContribuyente(new ContribuyenteDto().builder()
         .nombre(solicitud.getSolicitante().getNombre())
         .apellido(solicitud.getSolicitante().getApellido())
+        .fechaDeNacimiento(solicitud.getSolicitante().getFechaNacimiento())
         .build());
     outputDto.setMotivo(solicitud.getMotivoSolicitud().getDescripcion());
     outputDto.setFechaAlta(solicitud.getFechaSolicitud());
@@ -116,7 +119,7 @@ public class SolicitudService implements ISolicitudService {
 
   private EstadoSolicitudOutputDto estadoToDto(EstadoSolicitud estadoSolicitud) {
     EstadoSolicitudOutputDto outputDto = new EstadoSolicitudOutputDto();
-    outputDto.setAdministrador(estadoSolicitud.getAdministrador().getNombre());
+    outputDto.setAdministrador(new AdministradorDto(estadoSolicitud.getAdministrador().getNombre(), estadoSolicitud.getAdministrador().getApellido()));
     outputDto.setFechaDeRevision(estadoSolicitud.getFechaDeRevision());
     outputDto.setEstado(estadoSolicitud.getPosibleEstado().name());
     return outputDto;
