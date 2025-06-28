@@ -34,7 +34,7 @@ public class Coleccion {
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
-    if (hecho.getEstaEliminado()) {
+    if (hecho.getEstaEliminado() != null && hecho.getEstaEliminado()) { //TODO -> SACAR ESE NULL Y QUE EL OUTPUT TENGA ESE CAMPO BIEN
       throw new HechoEliminadoException();
     }
     if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {

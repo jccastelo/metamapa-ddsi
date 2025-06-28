@@ -53,6 +53,7 @@ public class SolicitudService implements ISolicitudService {
         Contribuyente.builder()
             .nombre(solicitud.getContribuyente().getNombre())
             .apellido(solicitud.getContribuyente().getApellido())
+            .fechaNacimiento(solicitud.getContribuyente().getFechaDeNacimiento())
             .build(),
         this.hechoRepository.findById(solicitud.getHechoId()),
         new MotivoSolicitud(solicitud.getMotivo()));

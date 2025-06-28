@@ -14,5 +14,5 @@ import java.time.LocalDate;
 public class ContribuyenteDto {
   private String nombre;
   private String apellido;
-  LocalDate fechaDeNacimiento;
+  private LocalDate fechaDeNacimiento;
 }

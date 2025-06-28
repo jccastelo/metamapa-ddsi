@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
+import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,14 +25,18 @@ import java.util.Map;
 public class FuenteEstatica implements Fuente {
   private String tipo;
   private Archivo archivo;
-  private final WebClient webClient;
+  private WebClient webClient;
+
   @Value("${url.fuente.estatica}")
   private String baseUrl;
+
   @Autowired
   private HechoEstaticoMapper mapper;
 
-  public FuenteEstatica() {
+  @PostConstruct
+  public void init() {
     this.tipo = "estatica";
+    System.out.println(this.baseUrl);
     this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
   }
 
@@ -61,13 +66,12 @@ public class FuenteEstatica implements Fuente {
   @Override
   public List<Hecho> importarHechosRecientes() {
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(1);
-    String fechaAltaStr = fechaAlta.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME); //año-mes-diaThora
     String path = this.baseUrl + "/hechos";
 
     List<Hecho> hechos = webClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(path)
-            .queryParam("fechaAlta", fechaAltaStr)
+            .queryParam("fechaAlta", fechaAlta)
             .build())
         .retrieve()
         .bodyToFlux(HechoInputDTO.class)
@@ -80,11 +84,10 @@ public class FuenteEstatica implements Fuente {
   @Override
   public void eliminarHecho(Hecho hecho) {
     Map<String, Object> body = new HashMap<>();
-    body.put("id", hecho.getId());
     body.put("estaEliminado", true);
 
-    webClient.patch()
-        .uri("/hechos")
+    this.webClient.patch()
+        .uri("/hechos/" + hecho.getId())
         .contentType(MediaType.APPLICATION_JSON)
         .bodyValue(body) // Como es un patch, veo mas optimo mandar el id y el estaEliminado en true de una
         .retrieve()
