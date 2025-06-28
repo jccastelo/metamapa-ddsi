@@ -12,9 +12,9 @@ public class Contribuyente {
   private String nombre;
   private String apellido;
   private LocalDate fechaNacimiento;
-  private boolean estaRegistrado;
+  private Boolean estaRegistrado;
 
-  public Contribuyente(String nombre, String apellido, LocalDate fechaNacimiento, boolean estaRegistrado) {
+  public Contribuyente(String nombre, String apellido, LocalDate fechaNacimiento, Boolean estaRegistrado) {
     this.nombre = nombre;
     this.apellido = apellido;
     this.fechaNacimiento = fechaNacimiento;

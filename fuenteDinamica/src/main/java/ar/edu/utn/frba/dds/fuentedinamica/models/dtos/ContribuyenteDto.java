@@ -15,4 +15,5 @@ public class ContribuyenteDto {
   private String nombre;
   private String apellido;
   private LocalDate fechaDeNacimiento;
+  private Boolean estaRegistrado;
 }

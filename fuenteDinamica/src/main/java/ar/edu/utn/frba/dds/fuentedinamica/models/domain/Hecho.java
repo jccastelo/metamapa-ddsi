@@ -38,12 +38,13 @@ public class Hecho {
     this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
+    this.origen = Origen.CONTRIBUYENTE;
     this.etiquetas = new ArrayList<>();
   }
 
   public boolean puedeSerEditado() {
     return contribuyente != null
-        && contribuyente.isEstaRegistrado()
+        && contribuyente.getEstaRegistrado()
         && LocalDateTime.now().isBefore(fechaDeCarga.plusDays(7));
   }
 

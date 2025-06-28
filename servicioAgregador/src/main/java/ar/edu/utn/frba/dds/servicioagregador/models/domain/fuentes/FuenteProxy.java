@@ -49,7 +49,7 @@ public class FuenteProxy implements Fuente {
   }
 
   @Override
-  public void eliminarHecho(Hecho hecho) {
+  public void eliminarHecho(Hecho hecho) { //TODO: implementar el controller de esto en proxy
     Map<String, Object> body = new HashMap<>();
     body.put("id", hecho.getId());
     body.put("titulo", hecho.getTitulo());

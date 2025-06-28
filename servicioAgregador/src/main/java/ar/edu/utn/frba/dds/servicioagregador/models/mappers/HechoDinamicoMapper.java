@@ -118,6 +118,8 @@ public class HechoDinamicoMapper implements HechoMapper {
               .build()
       );
 
+    builder.estaEliminado(hechoDto.getEstaEliminado());
+
     return builder.build();
   }
 

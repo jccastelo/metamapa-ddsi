@@ -23,4 +23,5 @@ public class HechoOutputDTO {
   private String origen;
   private ContribuyenteDto contribuyente;
   private List<String> etiquetasId;
+  private Boolean estaEliminado;
 }

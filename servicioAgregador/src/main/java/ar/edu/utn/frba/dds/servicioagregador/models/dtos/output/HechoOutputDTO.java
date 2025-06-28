@@ -22,4 +22,5 @@ public class HechoOutputDTO {
   private ContribuyenteDto contribuyente;
   private List<String> etiquetasId;
   private String archivoOrigen;
+  private Boolean estaEliminado;
 }
