@@ -64,6 +64,7 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
+    hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
     return hechoOutputDTO;
   }
 }

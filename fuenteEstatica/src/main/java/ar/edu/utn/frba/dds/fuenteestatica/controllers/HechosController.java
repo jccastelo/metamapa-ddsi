@@ -35,6 +35,7 @@ public class HechosController {
   public void seederTest() {
     System.out.println("Cargando archivos...");
     this.seederService.init();
+    this.seederService.init2();
     System.out.println("Carga de archivos finalizada.");
   }
 

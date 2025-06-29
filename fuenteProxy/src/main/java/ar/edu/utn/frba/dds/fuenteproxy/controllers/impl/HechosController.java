@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/servicioFuenteProxy")
+@RequestMapping("/fuenteProxy")
 public class HechosController {
   private final SeederService seederService;
   private final IFuenteService fuenteService;
@@ -35,12 +35,12 @@ public class HechosController {
     seederService.init();
     return "Inicio de repositorio de pruebas exitoso";
   }
-  @GetMapping("/{idFuente}/hechos")
+  @GetMapping("/{proxyId}/hechos")
   public List<HechoOutputDTO> getAllHechos(
-      @PathVariable String idFuente,
+      @PathVariable String proxyId,
       @RequestParam(required = false) Integer page,
       @RequestParam(required = false) Integer per_page){
-    Fuente fuente = fuenteService.buscarPorID(Long.valueOf(idFuente));
+    Fuente fuente = fuenteService.buscarPorID(Long.valueOf(proxyId));
     IapiAConsumirService servicio = serviceLocator.obtenerServicioDeFuente(fuente);
 
     if (page != null && per_page != null) {
@@ -50,6 +50,7 @@ public class HechosController {
     }
     //return serviceLocator.obtenerServicioDeFuente(fuente).getAllHechos(fuente);
   }
+
   @GetMapping("/miServicio")
   public MetamapaResponseDTO obtenerHechosLocales(){
     MetamapaResponseDTO response = new MetamapaResponseDTO();

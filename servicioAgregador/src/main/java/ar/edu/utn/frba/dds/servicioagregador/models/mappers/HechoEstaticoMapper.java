@@ -92,8 +92,7 @@ public class HechoEstaticoMapper implements HechoMapper {
               .collect(Collectors.toList())
       );
 
-    if (hechoDto.getArchivoOrigen() != null)
-      builder.archivoOrigen(Archivo.builder().nombre(hechoDto.getArchivoOrigen()).build());
+    builder.archivoOrigen(new Archivo(hechoDto.getArchivoOrigen())).build();
 
     builder.estaEliminado(hechoDto.getEstaEliminado());
 

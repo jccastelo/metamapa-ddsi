@@ -8,6 +8,9 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteDinamicaAdapter;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteEstaticaAdapter;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteProxyAdapter;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.EstadoSolicitud;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.MotivoSolicitud;
@@ -36,11 +39,11 @@ public class SolicitudService implements ISolicitudService {
   private final IHechoRepository hechoRepository;
   private final DetectorDeSpam detectorDeSpam;
   @Autowired
-  private FuenteEstatica fuenteEstatica;
+  private FuenteEstaticaAdapter fuenteEstaticaAdapter;
   @Autowired
-  private FuenteDinamica fuenteDinamica;
+  private FuenteDinamicaAdapter fuenteDinamicaAdapter;
   @Autowired
-  private FuenteProxy fuenteProxy;
+  private FuenteProxyAdapter fuenteProxyAdapter;
 
   public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
@@ -130,12 +133,11 @@ public class SolicitudService implements ISolicitudService {
   private Fuente mapTipoFuente(TipoFuente tipo) {
     switch (tipo) {
       case ESTATICA:
-        fuenteEstatica.setArchivo(null);
-        return fuenteEstatica;
+        return new FuenteEstatica(fuenteEstaticaAdapter);
       case DINAMICA:
-        return  fuenteDinamica;
+        return new FuenteDinamica(fuenteDinamicaAdapter);
       case PROXY:
-        return fuenteProxy;
+        return new FuenteProxy(fuenteProxyAdapter);
       default:
         throw new IllegalArgumentException("Tipo de fuente invalido");
     }

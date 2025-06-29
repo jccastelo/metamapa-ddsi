@@ -25,4 +25,15 @@ public class SeederService {
       repositorioDeHechos.save(hechoImportado);
     }
   }
+
+  public void init2(){
+    Archivo archivoNuevo = new Archivo("desastres_naturales_argentina.csv", 1024);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
+    FuenteEstatica miFuente = new FuenteEstatica("static", miEstrategia);
+    //repositorioDeFuentes.save(miFuente);
+
+    for (Hecho hechoImportado : miFuente.importarHechos()) {
+      repositorioDeHechos.save(hechoImportado);
+    }
+  }
 }

@@ -16,9 +16,14 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteDinamicaAdapter;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteEstaticaAdapter;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteProxyAdapter;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
@@ -58,11 +63,11 @@ public class ColeccionService implements IColeccionService {
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
   @Autowired
-  private FuenteEstatica fuenteEstatica;
+  private FuenteEstaticaAdapter fuenteEstaticaAdapter;
   @Autowired
-  private FuenteDinamica fuenteDinamica;
+  private FuenteDinamicaAdapter fuenteDinamicaAdapter;
   @Autowired
-  private FuenteProxy fuenteProxy;
+  private FuenteProxyAdapter fuenteProxyAdapter;
 
   private final Filtrador filtrador = new Filtrador();
 
@@ -233,7 +238,7 @@ public class ColeccionService implements IColeccionService {
     if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
       fuenteDto.setArchivo(((FuenteEstatica) fuente).getArchivo().getNombre());
     } else if (fuente instanceof FuenteProxy) {
-      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy());
+      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy().getNombre());
     }
     return fuenteDto;
   }
@@ -253,6 +258,14 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    if (hecho.getArchivoOrigen() != null) {
+      hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+    }
+    if (hecho.getContribuyente() != null) {
+      var contribuyente = hecho.getContribuyente();
+      hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
+    }
+
     return hechoOutputDTO;
   }
 
@@ -274,17 +287,17 @@ public class ColeccionService implements IColeccionService {
   private Fuente mapearFuente(FuenteDTO dto) {
     switch (dto.getTipo()) {
       case "estatica":
+        Fuente fuenteEstatica;
         if (dto.getArchivo() != null) {
-          fuenteEstatica.setArchivo(Archivo.builder().nombre(dto.getArchivo()).build());
+          fuenteEstatica = new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build(), fuenteEstaticaAdapter);
         } else {
-          fuenteEstatica.setArchivo(null);
+          fuenteEstatica = new FuenteEstatica(null, fuenteEstaticaAdapter);
         }
         return fuenteEstatica;
       case "dinamica":
-        return  fuenteDinamica;
+        return new FuenteDinamica(fuenteDinamicaAdapter);
       case "proxy":
-        fuenteProxy.setProxy(dto.getProxy());
-        return fuenteProxy;
+        return new FuenteProxy(new Proxy(dto.getProxy()), fuenteProxyAdapter);
       default:
         throw new IllegalArgumentException("Tipo de fuente invalido");
     }
@@ -299,9 +312,8 @@ public class ColeccionService implements IColeccionService {
 
     this.refrescarPorCriterios();
 
-    refrescarEn(fuenteDinamica);
-    fuenteEstatica.setArchivo(null); // para que refresque en fuenteEstatica general sin archivo
-    refrescarEn(fuenteEstatica);
+    refrescarEn(new FuenteDinamica(fuenteDinamicaAdapter));
+    refrescarEn(new FuenteEstatica(fuenteEstaticaAdapter));
 
     return Mono.empty();
   }
