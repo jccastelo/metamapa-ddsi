@@ -78,7 +78,7 @@ public class SolicitudService implements ISolicitudService {
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
       solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
-      this.mapTipoFuente(hechoEliminado.getTipoFuente()).eliminarHecho(hechoEliminado); // elimina en la fuente
+      hechoEliminado.getFuente().eliminarHecho(hechoEliminado); // elimina en la fuente
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
       solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
     } else {

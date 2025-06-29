@@ -23,6 +23,11 @@ public class FuenteProxy implements Fuente {
   }
 
   @Override
+  public String getIdentificador() {
+    return this.proxy != null ? this.tipo + "-" + this.proxy.getNombre() : this.tipo;
+  }
+
+  @Override
   public List<Hecho> importarHechos() {
     return this.adapter.importarHechos(this.proxy);
   }

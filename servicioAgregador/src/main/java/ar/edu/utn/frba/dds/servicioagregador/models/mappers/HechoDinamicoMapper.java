@@ -90,8 +90,6 @@ public class HechoDinamicoMapper implements HechoMapper {
     if (hechoDto.getOrigen() != null)
       builder.origen(this.matchearOrigen(hechoDto.getOrigen()));
 
-    builder.tipoFuente(TipoFuente.DINAMICA);
-
     if (hechoDto.getEtiquetasId() != null)
       builder.etiquetas(
           hechoDto.getEtiquetasId().stream()

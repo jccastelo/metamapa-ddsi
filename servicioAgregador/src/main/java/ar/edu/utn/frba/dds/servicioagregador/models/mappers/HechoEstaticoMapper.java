@@ -81,8 +81,6 @@ public class HechoEstaticoMapper implements HechoMapper {
     if (hechoDto.getOrigen() != null)
       builder.origen(this.matchearOrigen(hechoDto.getOrigen()));
 
-    builder.tipoFuente(TipoFuente.ESTATICA); // Siempre se asigna
-
     if (hechoDto.getEtiquetasId() != null)
       builder.etiquetas(
           hechoDto.getEtiquetasId().stream()

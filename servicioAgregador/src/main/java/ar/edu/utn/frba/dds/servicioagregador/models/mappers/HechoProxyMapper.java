@@ -34,7 +34,6 @@ public class HechoProxyMapper implements HechoMapper {
         .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
         .fechaDeCarga(hechoDto.getFechaDeCarga())
         .origen(this.matchearOrigen(hechoDto.getOrigen()))
-        .tipoFuente(TipoFuente.PROXY)
         .etiquetas(hechoDto.getEtiquetasId()
             .stream()
             .map(this.etiquetaRepository::findById)

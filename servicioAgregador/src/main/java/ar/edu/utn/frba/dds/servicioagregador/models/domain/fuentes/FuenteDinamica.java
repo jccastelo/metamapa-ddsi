@@ -7,12 +7,18 @@ import java.util.List;
 
 @Data
 public class FuenteDinamica implements Fuente {
+  private String identificador;
   private String tipo;
   private FuenteDinamicaAdapter adapter;
 
   public FuenteDinamica(FuenteDinamicaAdapter adapter) {
     this.tipo = "dinamica";
     this.adapter = adapter;
+  }
+
+  @Override
+  public String getIdentificador() {
+    return this.tipo;
   }
 
   @Override
