@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @RestController
-@RequestMapping("/fuenteproxy")
+@RequestMapping("/fuenteProxy")
 public class HechosController {
   private final SeederService seederService;
   @Autowired
@@ -32,6 +32,7 @@ public class HechosController {
     this.seederService.init();
     this.fuenteService = fuenteService;
   }
+
   @GetMapping("/hechos")
   //todo agregar request param categoría, fecha_reporte_desde, fecha_reporte_hasta, DIRECCIONDELAFUENTE, TIPOFUENTE, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion.
   public List<HechoOutputDTO> obtenerHechos(@RequestParam String direccionDeLaFuente,
@@ -41,17 +42,6 @@ public class HechosController {
 
     return fuenteSolicitada.importarHechos();
 
-    /*if(miEstrategia.obtenerHechosDeFuente().isEmpty()){
-      System.out.printf("Lista Vacia");
-      return null;
-    }
-
-    else return miEstrategia.obtenerHechosDeFuente();
-    //return null;*/
-  }
-  //@GetMapping("/colecciones")
-  //@GetMapping("/colecciones/{identificador}/hechos")
-  //@PostMapping("/solicitudes")
   @PostMapping("/hechosEliminados")
   public void eliminarUnHecho(@RequestParam String titulo,
                               @RequestParam Long id){

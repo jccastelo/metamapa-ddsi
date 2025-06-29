@@ -1,0 +1,15 @@
+package ar.edu.utn.frba.dds.fuentedinamica.services;
+
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface IHechoService {
+  List<HechoOutputDTO> obtenerTodosLosHechos();
+  HechoOutputDTO obtenerPorId(String id);
+  HechoOutputDTO crearHecho(HechoInputDTO hecho);
+  HechoOutputDTO eliminarHecho(String id, Boolean estaEliminado);
+  List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha);
+}

@@ -11,11 +11,10 @@ class Coleccion {
     - hechos:List<Hecho>
     --
     + filtrarPor(filtro:Filtro):List<Hecho>
-    + agregarHechosDeFuente():void
     + agregarHecho(hecho:Hecho):void
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
-    + refescarHechos():void
+    - limpiarHechos():void
 }
 
 interface ICriterioDePertenencia {
@@ -44,20 +43,22 @@ class CriterioUbicacion {
 
 class CriterioDePertenencia {
     - criterios:List<ICriterioDePertenencia>
+    - fueModificado:Boolean
     --
     + agregarCriterio(criterio:ICriterioDePertenencia):void
+    + removerCriterio(criterio:ICriterioDePertenencia):void
     + cumpleCriterios(hecho:Hecho):Boolean
 }
 
 class Hecho {
-    - id:String
+    - id:Long
     - titulo:String
     - descripcion:String
     - categoria:List<Categoria>
     - contenidoMultimedia:List<ContenidoMultimedia>
     - ubicacion:Ubicacion
-    - fechaAcontecimiento:LocalDate
-    - fechaDeCarga:LocalDate
+    - fechaAcontecimiento:LocalDateTime
+    - fechaDeCarga:LocalDateTime
     - origen:Origen
     - estaEliminado:Boolean
     - etiquetas:List<Etiqueta>
@@ -88,10 +89,12 @@ class Coordenadas {
 }
 
 class Categoria {
+    - id:Long
     - nombre:String
 }
 
 class Etiqueta {
+    - id:Long
     - titulo:String
 }
 
@@ -136,7 +139,38 @@ class Filtrador {
 }
 
 interface Fuente {
+    --
     + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+}
+
+class FuenteEstatica implements Fuente {
+    - tipo:String
+    - archivo:Archivo
+    - baseUrl:String
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+}
+
+class FuenteDinamica implements Fuente {
+    - tipo:String
+    - baseUrl:String
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+}
+
+class FuenteProxy implements Fuente {
+    - tipo:String
+    - proxy:String
+    - baseUrl:String
+    - webClient:WebClient
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
 }
 
 class Archivo{
@@ -158,6 +192,7 @@ class Administrador {
 }
 
 class SolicitudDeEliminacion {
+    - id:Long
     - solicitante:Contribuyente
     - hechoAEliminar:Hecho
     - motivoSolicitud:MotivoSolicitud
@@ -166,6 +201,7 @@ class SolicitudDeEliminacion {
     --
     + aceptarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
     + rechazarSolicitud(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + rechazarPorSpam(fechaDeRevision:LocalDateTime):void
     + getEstadoSolicitudActual():PosibleEstado
     + getFechaUltimaRevision():LocalDateTime
     + getUltimoEstadoSolicitud():EstadoSolicitud
@@ -201,6 +237,8 @@ Filtrador ..> Coleccion
 Filtro ..> Hecho
 
 Fuente ..> Hecho
+
+FuenteEstatica --> Archivo
 
 Hecho --> Origen
 Hecho --> Ubicacion
