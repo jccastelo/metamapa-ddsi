@@ -23,7 +23,7 @@ public class AlgoritmoMultiplesMenciones implements IAlgoritmoDeConsenso {
     List<Hecho> hechos = coleccionAConsensuar.getHechos();
     List<Hecho> hechosConsensuados = new ArrayList<>();
 
-    // Agrupo por "clave de igualdad" que representa los atributos relevantes del hecho
+    // Agrupo por los atributos del hecho que consideramos clave para la igualdad
     Map<String, List<Hecho>> agrupados = hechos.stream().collect(Collectors.groupingBy(Hecho::generarClaveConsenso));
 
     //Por cada grupo de hechos con la misma clave verifico si se pueden consensuar

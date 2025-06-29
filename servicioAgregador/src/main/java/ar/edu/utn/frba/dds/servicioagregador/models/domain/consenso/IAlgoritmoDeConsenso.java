@@ -6,4 +6,5 @@ import java.util.List;
 
 public interface IAlgoritmoDeConsenso {
   List<Hecho> consensuarListaDeHechos(Coleccion coleccionAConsensuar);
+  //todo revisar en cada caso si agregar un representante de los iguales o todos
 }
