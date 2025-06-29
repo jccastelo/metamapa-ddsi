@@ -1,27 +1,90 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl;
 
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.headers.Authorization;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.atomic.AtomicInteger;
 import lombok.Getter;
+import lombok.Setter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-
+@Getter
+@Setter
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
-  private String baseURLServicio;
-  private String accessToken;
-  private String nombre;
-  public EstrategiaDesastresNaturales(){
-    this.baseURLServicio = "https://api-ddsi.disilab.ar/public";
-    this.accessToken = "Bearer rY3j0CD1b4hpJBNWwZvJkva2NhsGEukeS2pFQkjE2yMBmk6sdlGQ5ATQkpYo";
-    this.nombre = "desastres_naturales";
+  //private Authorization accessToken;
+  private final String accessTokenString;
+  private WebClient webClient;
+  public EstrategiaDesastresNaturales(WebClient webClient1) {
+    Properties props = new Properties();
+    try {
+      props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
+      this.accessTokenString = props.getProperty("desastres_auto");
+    } catch (IOException e) {
+      throw new RuntimeException("No se pudo leer el archivo de configuración", e);
+    }
+    webClient1 = WebClient.builder()
+        .defaultHeaders(headers -> headers.set(HttpHeaders.AUTHORIZATION, this.accessTokenString))
+        .build();
+
+    this.webClient = webClient1;
+
+    //System.out.printf("Creando WebClient\n\n\n\n\n%s\n\n\n\n\n\n",this.accessTokenString);
   }
   @Override
-  public String getBaseUrl() {
-    return this.baseURLServicio;
+  public HechoOutputDTO convertirAHecho(IInputDTO input) {
+    DesastresNaturalesInputDTO inputOriginal = (DesastresNaturalesInputDTO) input;
+    HechoOutputDTO hechoDTO = new HechoOutputDTO();
+    hechoDTO.setId(inputOriginal.getId());
+    hechoDTO.setTitulo(inputOriginal.getTitulo());
+    hechoDTO.setDescripcion(inputOriginal.getDescripcion());
+    hechoDTO.setCategoria(inputOriginal.getCategoria());
+    hechoDTO.setLatitud(inputOriginal.getLatitud());
+    hechoDTO.setLongitud(inputOriginal.getLongitud());
+    hechoDTO.setFechaAcontecimiento(inputOriginal.getFecha_hecho());
+    hechoDTO.setFechaDeCarga(inputOriginal.getCreated_at());
+    return hechoDTO;
   }
   @Override
-  public String getNombre() {
-    return this.nombre;
+  public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio) {
+    WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
+
+    AtomicInteger page = new AtomicInteger(1);
+    Integer perPage = 100;
+
+    List<HechoOutputDTO> listaCompleta = new ArrayList<>();
+    List<HechoOutputDTO> listaDePagina;
+
+    do {
+      Integer paginaActual = page.get();
+      listaDePagina = this.webClient
+          .get()
+          .uri(uriBuilder -> uriBuilder
+              .path("/api/desastres")
+              .queryParam("page", paginaActual)
+              .queryParam("per_page", perPage)
+              .build())
+          .header(HttpHeaders.AUTHORIZATION, this.accessTokenString)
+          .retrieve()
+          .bodyToMono(DesastresNaturalesResponseDTO.class)
+          .map(response -> response.getData().stream()
+              .map(this::convertirAHecho)
+              .toList())
+          .block();
+
+      if (listaDePagina != null) {
+        listaCompleta.addAll(listaDePagina);
+        page.incrementAndGet();
+      }
+    } while (listaDePagina != null && !listaDePagina.isEmpty());
+    return listaCompleta;
   }
-  public String getAccessToken(){return this.accessToken;}
 }

@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface IFuenteService {
   public Fuente buscarPorID(Long id);
+  public Fuente buscarPorDireccion(String direccion);
 }
