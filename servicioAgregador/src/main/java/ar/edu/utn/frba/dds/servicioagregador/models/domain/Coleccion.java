@@ -25,15 +25,6 @@ public class Coleccion {
   private IAlgoritmoDeConsenso algoritmoDeConsenso;
   private List<Hecho> hechosConsensuados;
 
-  public List<Hecho> obtenerHechos(ModoDeNavegacion modoDeNavegacion){
-    switch (modoDeNavegacion) {
-      case IRRESTRICTA:
-        return hechos;
-      case CURADA:
-        return hechosConsensuados;
-      default: return hechos;
-    }
-  }
   public Coleccion(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
@@ -83,6 +74,27 @@ public class Coleccion {
         .stream()
         .filter(hecho -> !hecho.getEstaEliminado())
         .collect(Collectors.toList());
+  }
+
+  public List<Hecho> obtenerHechos(ModoDeNavegacion modoDeNavegacion) {
+    switch (modoDeNavegacion) {
+      case IRRESTRICTA:
+        return hechos;
+      case CURADA:
+        if (this.criterioDePertenencia != null) {
+          return hechosConsensuados;
+        } else {
+          return hechos;
+        }
+
+      default: return hechos;
+    }
+  }
+
+  public void consensuarHechos() {
+    if (algoritmoDeConsenso != null) {
+      this.hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
+    }
   }
 
   private void limpiarHechos() {

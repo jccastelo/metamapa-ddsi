@@ -69,12 +69,11 @@ public class Hecho {
     }
   }
 
-  public boolean esIgualA(Hecho otroHecho){
-    return this.getTitulo().equals(otroHecho.getTitulo()) &&
-        this.getDescripcion().equals(otroHecho.getDescripcion()) &&
-        this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento()) &&
-        this.getUbicacion().getLatitud() == otroHecho.getUbicacion().getLatitud() &&
-        this.getUbicacion().getLongitud() == otroHecho.getUbicacion().getLongitud();
+  public boolean esIgualA(Hecho otroHecho) {
+    return this.getTitulo().equals(otroHecho.getTitulo())
+        && this.getDescripcion().equals(otroHecho.getDescripcion())
+        && this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento())
+        && this.getUbicacion().esIgualA(otroHecho.getUbicacion());
   }
 
   public String generarClaveConsenso() {
