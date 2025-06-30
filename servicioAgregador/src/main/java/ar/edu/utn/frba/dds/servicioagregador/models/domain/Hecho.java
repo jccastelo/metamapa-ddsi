@@ -32,14 +32,16 @@ public class Hecho {
   private Ubicacion ubicacion;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
-  private Origen origen;
   private Boolean estaEliminado;
-  private Contribuyente contribuyente;
   private List<Etiqueta> etiquetas;
+
+  private Origen origen;
+  private Contribuyente contribuyente;
   private Archivo archivoOrigen;
   private Proxy proxy;
   private Fuente fuente;
 
+  private Fuente fuenteDeOrigen;
   public Hecho(String titulo) {
     this.titulo = titulo;
     this.categorias = new ArrayList<>();
@@ -67,6 +69,21 @@ public class Hecho {
     }
   }
 
+  public boolean esIgualA(Hecho otroHecho){
+    return this.getTitulo().equals(otroHecho.getTitulo()) &&
+        this.getDescripcion().equals(otroHecho.getDescripcion()) &&
+        this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento()) &&
+        this.getUbicacion().getLatitud() == otroHecho.getUbicacion().getLatitud() &&
+        this.getUbicacion().getLongitud() == otroHecho.getUbicacion().getLongitud();
+  }
+
+  public String generarClaveConsenso() {
+    return titulo + "|" +
+        descripcion + "|" +
+        fechaAcontecimiento + "|" +
+        ubicacion.getLatitud() + "|" +
+        ubicacion.getLongitud();
+  }
 
   //Para un print
   @Override
