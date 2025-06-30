@@ -29,7 +29,7 @@ public class FuenteProxy implements Fuente {
 
   @Override
   public List<Hecho> importarHechos() {
-    return this.adapter.importarHechos(this.proxy);
+    return this.adapter.importarHechos(this.proxy, this);
   }
 
   @Override
