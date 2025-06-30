@@ -1,30 +1,39 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.List;
 
+@Getter
+@Setter
 public class FuenteProxy implements Fuente{
-  private Long id;
+  private Proxy proxy;
+  private String direccionDelaFuente;
   private EstrategiaImportacionProxy servicioDeImportacion;
-  public FuenteProxy(EstrategiaImportacionProxy unaEstrategia){
+
+  public FuenteProxy(Proxy proxy, EstrategiaImportacionProxy unaEstrategia, String url){
+    this.proxy = proxy;
     this.servicioDeImportacion = unaEstrategia;
+    this.direccionDelaFuente = url;
   }
+
   @Override
-  public void setID(Long unID) {
-    id = unID;
+  public List<HechoOutputDTO> importarHechos() {
+    return servicioDeImportacion.obtenerHechosDeFuente(this.direccionDelaFuente, this.proxy);
   }
-  @Override
-  public List<Hecho> importarHechos() {
-    //Todo revisar que los chicos usan este metodo pero q no deberia ser usado en fuentes proxy
-    return null;
-  }
-  @Override
-  public Long getId() {
-    return this.id;
-  }
+
   @Override
   public EstrategiaImportacionProxy getEstrategia() {
     return this.servicioDeImportacion;
+  }
+
+  @Override
+  public String getDireccionDeLaFuente() {
+    return this.direccionDelaFuente;
   }
 }

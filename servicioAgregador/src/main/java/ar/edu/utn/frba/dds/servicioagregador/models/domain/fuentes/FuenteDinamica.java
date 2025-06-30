@@ -23,12 +23,12 @@ public class FuenteDinamica implements Fuente {
 
   @Override
   public List<Hecho> importarHechos() {
-    return this.adapter.importarHechos();
+    return this.adapter.importarHechos(this);
   }
 
   @Override
   public List<Hecho> importarHechosRecientes() {
-    return this.adapter.importarHechosRecientes();
+    return this.adapter.importarHechosRecientes(this);
   }
 
   @Override

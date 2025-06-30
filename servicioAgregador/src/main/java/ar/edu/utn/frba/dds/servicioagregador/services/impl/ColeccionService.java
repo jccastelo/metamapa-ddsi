@@ -17,9 +17,6 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamic
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteDinamicaAdapter;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteEstaticaAdapter;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteProxyAdapter;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
@@ -39,6 +36,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaReposi
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
+import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -63,11 +61,7 @@ public class ColeccionService implements IColeccionService {
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
   @Autowired
-  private FuenteEstaticaAdapter fuenteEstaticaAdapter;
-  @Autowired
-  private FuenteDinamicaAdapter fuenteDinamicaAdapter;
-  @Autowired
-  private FuenteProxyAdapter fuenteProxyAdapter;
+  private FuenteFactory fuenteFactory;
 
   private final Filtrador filtrador = new Filtrador();
 
@@ -209,8 +203,8 @@ public class ColeccionService implements IColeccionService {
       } else if (criterio instanceof CriterioFecha criterioFecha) {
         CriterioFechaDTO fechaDto = new CriterioFechaDTO();
         fechaDto.setTipo("fecha");
-        fechaDto.setFechaInicial(criterioFecha.getFechaInicial());
-        fechaDto.setFechaFinal(criterioFecha.getFechaFinal());
+        fechaDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
+        fechaDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
         criteriosDto.add(fechaDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         CriterioUbicacionDTO ubicacionDto = new CriterioUbicacionDTO();
@@ -252,19 +246,34 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setCategoriasId((hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList())));
+    }
+
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    }
+
     if (hecho.getArchivoOrigen() != null) {
       hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
     }
+
     if (hecho.getContribuyente() != null) {
       var contribuyente = hecho.getContribuyente();
       hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
     }
+
+    if (hecho.getProxy() != null) {
+      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+    }
+
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
 
     return hechoOutputDTO;
   }
@@ -289,15 +298,15 @@ public class ColeccionService implements IColeccionService {
       case "estatica":
         Fuente fuenteEstatica;
         if (dto.getArchivo() != null) {
-          fuenteEstatica = new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build(), fuenteEstaticaAdapter);
+          fuenteEstatica = fuenteFactory.crearFuenteEstatica(new Archivo(dto.getArchivo()));
         } else {
-          fuenteEstatica = new FuenteEstatica(null, fuenteEstaticaAdapter);
+          fuenteEstatica = fuenteFactory.crearFuenteEstatica();
         }
         return fuenteEstatica;
       case "dinamica":
-        return new FuenteDinamica(fuenteDinamicaAdapter);
+        return fuenteFactory.crearFuenteDinamica();
       case "proxy":
-        return new FuenteProxy(new Proxy(dto.getProxy()), fuenteProxyAdapter);
+        return fuenteFactory.crearFuenteProxy(new Proxy(dto.getProxy()));
       default:
         throw new IllegalArgumentException("Tipo de fuente invalido");
     }
@@ -312,8 +321,8 @@ public class ColeccionService implements IColeccionService {
 
     this.refrescarPorCriterios();
 
-    refrescarEn(new FuenteDinamica(fuenteDinamicaAdapter));
-    refrescarEn(new FuenteEstatica(fuenteEstaticaAdapter));
+    refrescarEn(fuenteFactory.crearFuenteDinamica());
+    refrescarEn(fuenteFactory.crearFuenteEstatica());
 
     return Mono.empty();
   }

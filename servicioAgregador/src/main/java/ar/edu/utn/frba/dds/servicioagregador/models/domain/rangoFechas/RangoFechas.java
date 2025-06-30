@@ -1,7 +1,10 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas;
 
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 
+@Getter
 public class RangoFechas {
   private LocalDateTime fechaInicial;
   private LocalDateTime fechaFinal;

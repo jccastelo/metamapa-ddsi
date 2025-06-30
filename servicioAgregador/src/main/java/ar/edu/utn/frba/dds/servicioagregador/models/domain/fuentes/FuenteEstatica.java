@@ -32,12 +32,12 @@ public class FuenteEstatica implements Fuente {
 
   @Override
   public List<Hecho> importarHechos() {
-    return this.fuenteEstaticaAdapter.importarHechos(this.archivo);
+    return this.fuenteEstaticaAdapter.importarHechos(this.archivo, this);
   }
 
   @Override
   public List<Hecho> importarHechosRecientes() {
-    return this.fuenteEstaticaAdapter.importarHechosRecientes();
+    return this.fuenteEstaticaAdapter.importarHechosRecientes(this);
   }
 
   @Override

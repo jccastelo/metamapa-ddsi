@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Hecho {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
@@ -32,6 +32,8 @@ public class Hecho {
   private Contribuyente contribuyente;
   private Archivo archivoOrigen;
 
+  private Proxy proxy;
+
   public Hecho(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
@@ -42,7 +44,7 @@ public class Hecho {
     this.fechaDeCarga = LocalDate.now();
     this.origen = null;
     this.estaEliminado = false;
-    this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
+    this.contribuyente = null;
     this.etiquetas = new ArrayList<>();
     this.archivoOrigen = null;
   }

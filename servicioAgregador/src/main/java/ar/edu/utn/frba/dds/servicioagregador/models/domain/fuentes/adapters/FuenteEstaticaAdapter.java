@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,9 +31,10 @@ public class FuenteEstaticaAdapter {
     this.webClient = WebClient.create(this.baseUrl);
   }
 
-  public List<Hecho> importarHechos(Archivo archivo) {
+  public List<Hecho> importarHechos(Archivo archivo, Fuente fuenteEstatica) {
+    List<Hecho> hechosImportados;
     if (archivo != null) {
-      return webClient
+      hechosImportados = webClient
           .get()
           .uri("/{archivo}/hechos", archivo.getNombre())
           .retrieve()
@@ -40,7 +43,7 @@ public class FuenteEstaticaAdapter {
           .collectList()
           .block();
     } else {
-      return webClient
+      hechosImportados = webClient
           .get()
           .uri("/hechos")
           .retrieve()
@@ -49,14 +52,19 @@ public class FuenteEstaticaAdapter {
           .collectList()
           .block();
     }
+    if (hechosImportados != null) {
+      hechosImportados.forEach(hecho -> hecho.setFuente(fuenteEstatica));
+    }
+    return hechosImportados;
   }
 
-  public List<Hecho> importarHechosRecientes() {
+  public List<Hecho> importarHechosRecientes(Fuente fuenteEstatica) {
+    List<Hecho> hechosRecientesImportados;
     var unaHora = 1;
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
     String path = this.baseUrl + "/hechos";
 
-    return webClient.get()
+    hechosRecientesImportados = webClient.get()
         .uri(uriBuilder -> uriBuilder
             .path(path)
             .queryParam("fechaAlta", fechaAlta)
@@ -66,6 +74,11 @@ public class FuenteEstaticaAdapter {
         .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
         .collectList()
         .block();
+
+    if (hechosRecientesImportados != null) {
+      hechosRecientesImportados.forEach(hecho -> hecho.setFuente(fuenteEstatica));
+    }
+    return hechosRecientesImportados;
   }
 
   public void eliminarHecho(Hecho hecho) {

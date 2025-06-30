@@ -1,18 +1,45 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
-import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechosRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class HechoService implements IHechoService {
   @Autowired
-  IHechosRepository repositorioDeHechos;
-  public List<Hecho> buscarTodos(){
-    return repositorioDeHechos.findAll();
+  IHechoRepository hechoRepository;
+  @Autowired
+  IFuenteRepository fuenteRepository;
+
+  @Override
+  public List<Hecho> buscarTodosLosEliminados() {
+    return this.hechoRepository.findAll();
   }
 
+  @Override
+  public HechoDto eliminarHecho(HechoDto hechoDto) {
+
+    Hecho hechoEliminado = new Hecho(hechoDto.getTitulo());
+    hechoEliminado.setId(hechoDto.getId());
+    hechoEliminado.setEstaEliminado(true);
+    hechoEliminado.setProxy(new Proxy(hechoDto.getProxy()));
+
+    hechoRepository.save(hechoEliminado);
+    hechoDto.setEstaEliminado(true);
+    return hechoDto;
+  }
+
+  @Override
+  public List<Hecho> buscarPorProxy(Proxy proxy) {
+    return this.hechoRepository.findByProxy(proxy);
+  }
 }

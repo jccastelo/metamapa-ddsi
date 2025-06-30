@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
@@ -28,8 +28,9 @@ public class FuenteProxyAdapter {
     this.webClient = WebClient.create(this.baseUrl);
   }
 
-  public List<Hecho> importarHechos(Proxy proxy) {
-    return webClient
+  public List<Hecho> importarHechos(Proxy proxy, Fuente fuente) {
+    List<Hecho> hechos;
+    hechos = webClient
         .get()
         .uri("/{proxyId}/hechos", proxy.getNombre())
         .retrieve()
@@ -37,12 +38,19 @@ public class FuenteProxyAdapter {
         .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
         .collectList()
         .block();
+
+    if (hechos != null) {
+      hechos.forEach(hecho -> hecho.setFuente(fuente));
+    }
+    return hechos;
   }
 
-  public void eliminarHecho(Hecho hecho) { //TODO: implementar el controller de esto en proxy
+  public void eliminarHecho(Hecho hecho) {
     Map<String, Object> body = new HashMap<>();
     body.put("id", hecho.getId());
     body.put("titulo", hecho.getTitulo());
+    body.put("estaEliminado", true);
+    body.put("proxy", hecho.getProxy().getNombre());
 
     webClient.post()
         .uri("/hechosEliminados")
