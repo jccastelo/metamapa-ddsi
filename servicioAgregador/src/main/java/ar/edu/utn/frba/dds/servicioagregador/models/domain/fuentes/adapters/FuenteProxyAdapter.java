@@ -43,6 +43,8 @@ public class FuenteProxyAdapter {
     Map<String, Object> body = new HashMap<>();
     body.put("id", hecho.getId());
     body.put("titulo", hecho.getTitulo());
+    body.put("estaEliminado", true);
+    body.put("proxy", hecho.getProxy().getNombre());
 
     webClient.post()
         .uri("/hechosEliminados")

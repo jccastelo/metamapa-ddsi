@@ -16,7 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Hecho {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
@@ -31,6 +31,8 @@ public class Hecho {
   private Origen origen;
   private Contribuyente contribuyente;
   private Archivo archivoOrigen;
+
+  private Proxy proxy;
 
   public Hecho(String titulo) {
     this.titulo = titulo;

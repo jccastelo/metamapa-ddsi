@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Coleccion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import java.util.ArrayList;
@@ -21,7 +22,7 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeFuente(String rutaDeLaFuente) {
+  public List<HechoOutputDTO> obtenerHechosDeFuente(String rutaDeLaFuente, Proxy proxy) {
     if(rutaDeLaFuente == null){
       System.out.printf("Ruta del servicio: %s \n", rutaDeLaFuente);
       return new ArrayList<>();
@@ -38,6 +39,11 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
           .bodyToMono(MetamapaResponseDTO.class)
           .map(MetamapaResponseDTO::getHechos)
           .block();
+
+      if (listaDeHechos != null) {
+        listaDeHechos.forEach(h -> h.setProxy(proxy.getNombre()));
+      }
+
       return listaDeHechos;
     }
   }

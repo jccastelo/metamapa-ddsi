@@ -1,9 +1,15 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 
 import java.util.List;
 
 public interface IHechoService {
-  List<Hecho> buscarTodos();
+  List<Hecho> buscarTodosLosEliminados();
+
+  HechoDto eliminarHecho(HechoDto hechoDto);
+
+  List<Hecho> buscarPorProxy(Proxy proxy);
 }

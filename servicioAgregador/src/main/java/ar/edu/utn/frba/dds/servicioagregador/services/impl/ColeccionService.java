@@ -252,19 +252,34 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setCategoriasId((hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList())));
+    }
+
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    }
+
     if (hecho.getArchivoOrigen() != null) {
       hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
     }
+
     if (hecho.getContribuyente() != null) {
       var contribuyente = hecho.getContribuyente();
       hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
     }
+
+    if (hecho.getProxy() != null) {
+      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+    }
+
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
 
     return hechoOutputDTO;
   }

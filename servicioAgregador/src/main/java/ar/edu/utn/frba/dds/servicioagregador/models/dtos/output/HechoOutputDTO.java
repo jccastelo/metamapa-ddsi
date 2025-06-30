@@ -23,4 +23,5 @@ public class HechoOutputDTO {
   private List<String> etiquetasId;
   private String archivoOrigen;
   private Boolean estaEliminado;
+  private String proxy;
 }
