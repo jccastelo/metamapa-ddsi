@@ -86,26 +86,42 @@ interface Fuente {
 
 class FuenteProxy {
    - idFuente : Long
-   - servicioDeImportacion:ServicioDeImportacion
+   - direccionDeLafuente : String
+   - servicioDeImportacion : ServicioDeImportacion
     --
     + importarHechos():List<Hecho>
 }
 
 interface ServicioDeImportacion{
-    + adquirirHechos():List<Hecho>
+    + adquirirHechos(urlFuente : String):List<Hecho>
 }
 
 class EstrategiaFuenteMetamapa implements ServicioDeImportacion{
-
+    + adquirirHechos(urlFuente : String):List<Hecho>
 }
 
 class EstrategiaApiDesastresNaturales implements ServicioDeImportacion {
-    - apiKey:String
+    - accessToken : Authorization
     --
+    + adquirirHechos(urlFuente : String):List<Hecho>
+}
+
+class Authorization {
+   tipoToken : ITipoToken
+  valor : String
+}
+
+interface ITipoToken{
+    + obtenerTipoToken() : String
+}
+
+class Bearer implements ITipoToken{
+    + obtenerTipoToken() : String
 }
 
 ' RELACIONES '
-Fuente ..> Hecho
+
+Authorization --> ITipoToken
 
 Hecho --> Origen
 Hecho --> Ubicacion
@@ -119,7 +135,7 @@ ContenidoMultimedia --> TipoDeContenido
 
 FuenteProxy ..|> Fuente
 FuenteProxy --> ServicioDeImportacion
-
-
+Fuente ..> Hecho
+EstrategiaApiDesastresNaturales --> Authorization
 
 @enduml

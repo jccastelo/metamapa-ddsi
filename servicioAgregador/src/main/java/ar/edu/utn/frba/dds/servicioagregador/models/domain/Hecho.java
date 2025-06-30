@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
@@ -23,7 +24,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Hecho {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
@@ -37,7 +38,8 @@ public class Hecho {
   private Origen origen;
   private Contribuyente contribuyente;
   private Archivo archivoOrigen;
-  private TipoFuente tipoFuente;
+  private Proxy proxy;
+  private Fuente fuente;
 
   private Fuente fuenteDeOrigen;
   public Hecho(String titulo) {

@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public class Categoria {
+  private String id;
   private String nombre;
 
   public Categoria(String nombre) {

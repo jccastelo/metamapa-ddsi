@@ -1,94 +1,47 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteEstaticaAdapter;
 import lombok.Getter;
 import lombok.Setter;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
-import org.springframework.web.reactive.function.client.WebClient;
-
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Getter
 @Setter
-@Component
 public class FuenteEstatica implements Fuente {
+  private String identificador;
   private String tipo;
   private Archivo archivo;
-  private final WebClient webClient;
-  @Value("${url.fuente.estatica}")
-  private String baseUrl;
-  @Autowired
-  private HechoEstaticoMapper mapper;
+  private FuenteEstaticaAdapter fuenteEstaticaAdapter;
 
-  public FuenteEstatica() {
+  public FuenteEstatica(FuenteEstaticaAdapter fuenteEstaticaAdapter) {
     this.tipo = "estatica";
-    this.webClient = WebClient.builder().baseUrl(this.baseUrl).build();
+    this.fuenteEstaticaAdapter = fuenteEstaticaAdapter;
+  }
+
+  public FuenteEstatica(Archivo archivo, FuenteEstaticaAdapter fuenteEstaticaAdapter) {
+    this.tipo = "estatica";
+    this.archivo = archivo;
+    this.fuenteEstaticaAdapter = fuenteEstaticaAdapter;
+  }
+
+  @Override
+  public String getIdentificador() {
+    return this.archivo != null ? this.tipo + "-" + this.archivo.getNombre() : this.tipo;
   }
 
   @Override
   public List<Hecho> importarHechos() {
-    if (this.archivo != null) {
-      return webClient
-          .get()
-          .uri("/{archivo}/hechos", this.archivo.getNombre())
-          .retrieve()
-          .bodyToFlux(HechoInputDTO.class)
-          .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
-          .collectList()
-          .block();
-    } else {
-      return webClient
-          .get()
-          .uri("/hechos")
-          .retrieve()
-          .bodyToFlux(HechoInputDTO.class)
-          .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
-          .collectList()
-          .block();
-    }
+    return this.fuenteEstaticaAdapter.importarHechos(this.archivo, this);
   }
 
   @Override
   public List<Hecho> importarHechosRecientes() {
-    LocalDateTime fechaAlta = LocalDateTime.now().minusHours(1);
-    String fechaAltaStr = fechaAlta.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME); //año-mes-diaThora
-    String path = this.baseUrl + "/hechos";
-
-    List<Hecho> hechos = webClient.get()
-        .uri(uriBuilder -> uriBuilder
-            .path(path)
-            .queryParam("fechaAlta", fechaAltaStr)
-            .build())
-        .retrieve()
-        .bodyToFlux(HechoInputDTO.class)
-        .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
-        .collectList()
-        .block();
-    return hechos;
+    return this.fuenteEstaticaAdapter.importarHechosRecientes(this);
   }
 
   @Override
   public void eliminarHecho(Hecho hecho) {
-    Map<String, Object> body = new HashMap<>();
-    body.put("id", hecho.getId());
-    body.put("estaEliminado", true);
-
-    webClient.patch()
-        .uri("/hechos")
-        .contentType(MediaType.APPLICATION_JSON)
-        .bodyValue(body) // Como es un patch, veo mas optimo mandar el id y el estaEliminado en true de una
-        .retrieve()
-        .toBodilessEntity()
-        .block();
+    this.fuenteEstaticaAdapter.eliminarHecho(hecho);
   }
 }

@@ -19,19 +19,18 @@ import java.util.List;
 @Getter
 @Setter
 public class Hecho {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private List<Categoria> categorias;
   private ContenidoMultimedia contenidoMultimedia;
   private Ubicacion ubicacion;
-  private LocalDate fechaAcontecimiento;
+  private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
   private Origen origen;
   private Boolean estaEliminado;
   private Contribuyente contribuyente;
   private List<Etiqueta> etiquetas;
-  private LocalDate fechaCreacion;
 
   public Hecho() {
     this.id = id;
@@ -39,12 +38,13 @@ public class Hecho {
     this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
+    this.origen = Origen.CONTRIBUYENTE;
     this.etiquetas = new ArrayList<>();
   }
 
   public boolean puedeSerEditado() {
     return contribuyente != null
-        && contribuyente.isEstaRegistrado()
+        && contribuyente.getEstaRegistrado()
         && LocalDateTime.now().isBefore(fechaDeCarga.plusDays(7));
   }
 

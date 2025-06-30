@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import java.util.List;
 
 public interface Fuente {
+  String getIdentificador();
+
   List<Hecho> importarHechos();
 
   List<Hecho> importarHechosRecientes();

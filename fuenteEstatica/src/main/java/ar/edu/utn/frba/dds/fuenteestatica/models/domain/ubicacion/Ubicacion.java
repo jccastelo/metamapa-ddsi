@@ -24,6 +24,14 @@ public class Ubicacion {
     this.altura = altura;
   }
 
+  public Double getLatitud() {
+    return coordenadas.getLatitud();
+  }
+
+  public Double getLongitud() {
+    return coordenadas.getLongitud();
+  }
+
   public boolean esIgualA(Ubicacion otraUbicacion) {
     return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
   }

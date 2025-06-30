@@ -13,4 +13,5 @@ public interface IColeccionRepository {
   List<Coleccion> findByFuente(Fuente fuente);
   List<Coleccion> findByCambioCriterio();
   void delete(Coleccion coleccion);
+  void deleteById(String id);
 }

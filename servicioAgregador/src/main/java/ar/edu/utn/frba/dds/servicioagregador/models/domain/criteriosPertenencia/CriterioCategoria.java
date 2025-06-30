@@ -12,7 +12,7 @@ public class CriterioCategoria implements ICriterioDePertenencia {
     this.categoria = categoria;
   }
 
-  public Long getCategoriaId() {
+  public String getCategoriaId() {
     return categoria.getId();
   }
 

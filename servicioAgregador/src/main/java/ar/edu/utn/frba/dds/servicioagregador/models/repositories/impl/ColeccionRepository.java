@@ -60,6 +60,11 @@ public class ColeccionRepository implements IColeccionRepository {
   public void delete(Coleccion coleccion) {
     this.colecciones.remove(coleccion);
   }
+
+  @Override
+  public void deleteById(String id) {
+    this.delete(this.findById(id));
+  }
   
   private String obtenerProximaId() {
     return UUID.randomUUID().toString().replace("-", "");

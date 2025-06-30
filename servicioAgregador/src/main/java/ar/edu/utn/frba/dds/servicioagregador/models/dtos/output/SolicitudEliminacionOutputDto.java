@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 
 @Data
 public class SolicitudEliminacionOutputDto {
-  private Long id;
-  private Long hechoId;
+  private String id;
+  private String hechoId;
   private ContribuyenteDto contribuyente;
   private String motivo;
   private LocalDateTime fechaAlta;

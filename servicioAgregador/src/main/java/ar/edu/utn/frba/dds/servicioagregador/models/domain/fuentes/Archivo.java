@@ -14,4 +14,8 @@ import lombok.Setter;
 public class Archivo {
   private String nombre;
   private Integer tamanioEnBytes;
+
+  public Archivo(String nombre) {
+    this.nombre = nombre;
+  }
 }

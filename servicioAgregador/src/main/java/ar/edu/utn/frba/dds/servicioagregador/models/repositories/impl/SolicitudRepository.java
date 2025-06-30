@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Repository
@@ -37,17 +38,17 @@ public class SolicitudRepository implements ISolicitudRepository {
   }
 
   @Override
-  public SolicitudEliminacion findById(Long id) {
+  public SolicitudEliminacion findById(String id) {
     return this.solicitudes.stream().filter(solicitud -> solicitud.getId().equals(id)).findFirst().orElse(null);
   }
 
   @Override
-  public List<EstadoSolicitud> findEstadosByIdSolicitud(Long idSolicitud) {
+  public List<EstadoSolicitud> findEstadosByIdSolicitud(String idSolicitud) {
     return this.findById(idSolicitud).getEstadosDeSolicitud();
   }
 
   @Override
-  public List<EstadoSolicitud> findEstadosPendientesByIdSolicitud(Long idSolicitud) {
+  public List<EstadoSolicitud> findEstadosPendientesByIdSolicitud(String idSolicitud) {
     return this.findById(idSolicitud)
         .getEstadosDeSolicitud()
         .stream()
@@ -55,7 +56,7 @@ public class SolicitudRepository implements ISolicitudRepository {
         .collect(Collectors.toList());
   }
 
-  private Long obtenerProximaId() {
-    return ((long) this.solicitudes.size() + 1);
+  private String obtenerProximaId() {
+    return UUID.randomUUID().toString().replace("-", "");
   }
 }

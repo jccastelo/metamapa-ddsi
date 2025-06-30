@@ -5,11 +5,14 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 @Data
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
 public class CriterioFechaDTO extends CriterioPertenenciaDTO {
-  private String fechaInicial;
-  private String fechaFinal;
+  private LocalDateTime fechaInicial;
+  private LocalDateTime fechaFinal;
 }

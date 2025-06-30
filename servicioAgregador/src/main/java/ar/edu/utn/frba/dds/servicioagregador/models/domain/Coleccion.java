@@ -10,6 +10,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -42,8 +43,16 @@ public class Coleccion {
   }
 
   public void agregarHechosDeFuente() {
-    this.fuentes.forEach(fuente -> fuente.importarHechos()
-        .forEach(this::agregarHecho));
+    this.fuentes
+        .forEach(fuente -> fuente
+          .importarHechos()
+          .forEach(hecho -> {
+            try {
+              this.agregarHecho(hecho);
+            } catch (HechoEliminadoException e) {
+              System.out.println("El hecho " + hecho.getTitulo() + " no fue agregado ya que está eliminado");
+            }
+          }));
   }
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
@@ -54,6 +63,7 @@ public class Coleccion {
     if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
       this.hechos.add(hecho);
     }
+
   }
 
   public void agregarFuente(Fuente fuente) {
@@ -66,6 +76,13 @@ public class Coleccion {
       this.agregarHechosDeFuente();
       this.criterioDePertenencia.setFueModificado(false);
     }
+  }
+
+  public List<Hecho> getHechos() {
+    return this.hechos
+        .stream()
+        .filter(hecho -> !hecho.getEstaEliminado())
+        .collect(Collectors.toList());
   }
 
   private void limpiarHechos() {

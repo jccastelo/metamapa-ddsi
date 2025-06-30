@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,8 +21,8 @@ public class Hecho {
   private String descripcion;
   private List<Categoria> categorias;
   private Ubicacion ubicacion;
-  private LocalDate fechaAcontecimiento;
-  private LocalDate fechaDeCarga;
+  private LocalDateTime fechaAcontecimiento;
+  private LocalDateTime fechaDeCarga;
   private Origen origen;
   private Boolean estaEliminado;
   private List<Etiqueta> etiquetas;
@@ -31,7 +32,7 @@ public class Hecho {
     this.id = id;
     this.titulo = titulo;
     this.categorias = new ArrayList<>();
-    this.fechaDeCarga = LocalDate.now();
+    this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
   }
@@ -39,7 +40,7 @@ public class Hecho {
   public Hecho(String titulo) {
     this.titulo = titulo;
     this.categorias = new ArrayList<>();
-    this.fechaDeCarga = LocalDate.now();
+    this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
   }

@@ -51,7 +51,13 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
                 .nombre(hechoDto
                     .getContribuyente()
                     .getNombre())
-                .build()) //TODO los demas atributos
+                .apellido(hechoDto
+                    .getContribuyente()
+                    .getApellido())
+                .fechaNacimiento(hechoDto
+                    .getContribuyente()
+                    .getFechaDeNacimiento())
+                .build())
             .contenidoMultimedia(ContenidoMultimedia.builder()
                 .path(hechoDto.getContenidoMultimedia().getPath())
                 .descripcion(hechoDto.getContenidoMultimedia().getDescripcion())

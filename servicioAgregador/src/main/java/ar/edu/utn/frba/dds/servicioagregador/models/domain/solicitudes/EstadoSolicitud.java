@@ -15,14 +15,14 @@ public class EstadoSolicitud {
     this.posibleEstado = PosibleEstado.PENDIENTE;
   }
 
-  public EstadoSolicitud(PosibleEstado posibleEstado, Administrador administrador, LocalDateTime fechaDeRevision) {
+  public EstadoSolicitud(PosibleEstado posibleEstado, Administrador administrador) {
     this.posibleEstado = posibleEstado;
     this.administrador = administrador;
-    this.fechaDeRevision = fechaDeRevision;
+    this.fechaDeRevision = LocalDateTime.now();
   }
 
-  public EstadoSolicitud(PosibleEstado posibleEstado, LocalDateTime fechaDeRevision) {
+  public EstadoSolicitud(PosibleEstado posibleEstado) {
     this.posibleEstado = posibleEstado;
-    this.fechaDeRevision = fechaDeRevision;
+    this.fechaDeRevision = LocalDateTime.now();
   }
 }

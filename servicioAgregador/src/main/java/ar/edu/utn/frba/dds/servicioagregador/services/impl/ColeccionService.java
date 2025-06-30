@@ -9,13 +9,19 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioUbicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.ICriterioDePertenencia;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.filtrosDeBusqueda.Filtrador;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.filtrosDeBusqueda.Filtro;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioFechaDTO;
@@ -30,6 +36,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaReposi
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
+import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -54,11 +61,9 @@ public class ColeccionService implements IColeccionService {
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
   @Autowired
-  private FuenteEstatica fuenteEstatica;
-  @Autowired
-  private FuenteDinamica fuenteDinamica;
-  @Autowired
-  private FuenteProxy fuenteProxy;
+  private FuenteFactory fuenteFactory;
+
+  private final Filtrador filtrador = new Filtrador();
 
 
   @Override
@@ -103,6 +108,77 @@ public class ColeccionService implements IColeccionService {
         .collect(Collectors.toList());
   }
 
+  public List<ColeccionOutputDTO> obtenerTodasLasColecciones() {
+    return this.coleccionRepository
+        .findAll()
+        .stream()
+        .map(this::coleccionOutputDto)
+        .collect(Collectors.toList());
+  }
+
+  public void borrarColeccion(String coleccionId) {
+    this.coleccionRepository.deleteById(coleccionId);
+  }
+
+  public ColeccionOutputDTO editarColeccion(String id, ColeccionInputDTO coleccionDTO) {
+    var coleccion = this.coleccionRepository.findById(id);
+
+    coleccion.setTitulo(coleccionDTO.getNombre());
+    coleccion.setDescripcion(coleccionDTO.getDescripcion());
+
+    var criterioDePertenencia = new CriterioDePertenencia();
+    coleccionDTO.getCriterios()
+        .forEach(criterio -> criterioDePertenencia.agregarCriterio(this.mapearCriterio(criterio)));
+    coleccion.setCriterioDePertenencia(criterioDePertenencia);
+
+    coleccionDTO.getFuentes()
+        .stream()
+        .map(this::mapearFuente)
+        .forEach(coleccion::agregarFuente);
+
+    this.coleccionRepository.save(coleccion);
+    return coleccionOutputDto(coleccion);
+  }
+
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto) {
+    var coleccion = this.coleccionRepository.findById(coleccionId);
+    var filtro = this.filtroFromDto(filtrosDto);
+    List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
+    return this.hechosToDto(hechosFiltrados);
+  }
+
+  private Filtro filtroFromDto(FiltrosDto filtrosDto) {
+    Filtro filtro = new Filtro();
+
+    if (filtrosDto.getCategoriasId() != null) {
+      filtrosDto.getCategoriasId().forEach(categoriaId -> {
+        var categoria = this.categoriaRepository.findById(categoriaId);
+        filtro.agregarCategoria(categoria);
+      });
+    }
+
+    if (filtrosDto.getEtiquetasId() != null) {
+      filtrosDto.getEtiquetasId().forEach(etiquetaId -> {
+        var etiqueta = this.etiquetaRepository.findById(etiquetaId);
+        filtro.agregarEtiqueta(etiqueta);
+      });
+    }
+
+
+    if ((filtrosDto.getLongitud() != 0.0) && (filtrosDto.getLatitud() != 0.0)) {
+      filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
+    }
+
+    if ((filtrosDto.getFechaAcontecimientoDesde() != null) && (filtrosDto.getFechaAcontecimientoHasta() != null)) {
+      filtro.setRangoFechasAcontecimiento(new RangoFechas(filtrosDto.getFechaAcontecimientoDesde(), filtrosDto.getFechaAcontecimientoHasta()));
+    }
+
+    if ((filtrosDto.getFechaDeCargaDesde() != null && filtrosDto.getFechaDeCargaHasta() != null)) {
+      filtro.setRangoFechasCarga(new RangoFechas(filtrosDto.getFechaDeCargaDesde(), filtrosDto.getFechaDeCargaHasta()));
+    }
+    return filtro;
+  }
+
 
 
   // COLECCION -> OUTPUT DTO
@@ -127,8 +203,8 @@ public class ColeccionService implements IColeccionService {
       } else if (criterio instanceof CriterioFecha criterioFecha) {
         CriterioFechaDTO fechaDto = new CriterioFechaDTO();
         fechaDto.setTipo("fecha");
-        fechaDto.setFechaInicial(criterioFecha.getFechaInicial().toString());
-        fechaDto.setFechaFinal(criterioFecha.getFechaFinal().toString());
+        fechaDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
+        fechaDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
         criteriosDto.add(fechaDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         CriterioUbicacionDTO ubicacionDto = new CriterioUbicacionDTO();
@@ -156,7 +232,7 @@ public class ColeccionService implements IColeccionService {
     if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
       fuenteDto.setArchivo(((FuenteEstatica) fuente).getArchivo().getNombre());
     } else if (fuente instanceof FuenteProxy) {
-      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy());
+      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy().getNombre());
     }
     return fuenteDto;
   }
@@ -170,12 +246,35 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setCategoriasId((hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList())));
+    }
+
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    }
+
+    if (hecho.getArchivoOrigen() != null) {
+      hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+    }
+
+    if (hecho.getContribuyente() != null) {
+      var contribuyente = hecho.getContribuyente();
+      hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
+    }
+
+    if (hecho.getProxy() != null) {
+      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+    }
+
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
+
     return hechoOutputDTO;
   }
 
@@ -185,8 +284,8 @@ public class ColeccionService implements IColeccionService {
     if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
       return new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId()));
     } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-      return new CriterioFecha(LocalDateTime.parse(fechaDTO.getFechaInicial(), DateTimeFormatter.ofPattern("dd-MM-yyyy")),
-          LocalDateTime.parse(fechaDTO.getFechaFinal(), DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+      return new CriterioFecha(fechaDTO.getFechaInicial(),
+          fechaDTO.getFechaFinal());
     } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
       return new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud())));
     } else {
@@ -197,17 +296,17 @@ public class ColeccionService implements IColeccionService {
   private Fuente mapearFuente(FuenteDTO dto) {
     switch (dto.getTipo()) {
       case "estatica":
+        Fuente fuenteEstatica;
         if (dto.getArchivo() != null) {
-          fuenteEstatica.setArchivo(Archivo.builder().nombre(dto.getArchivo()).build());
+          fuenteEstatica = fuenteFactory.crearFuenteEstatica(new Archivo(dto.getArchivo()));
         } else {
-          fuenteEstatica.setArchivo(null);
+          fuenteEstatica = fuenteFactory.crearFuenteEstatica();
         }
         return fuenteEstatica;
       case "dinamica":
-        return  fuenteDinamica;
+        return fuenteFactory.crearFuenteDinamica();
       case "proxy":
-        fuenteProxy.setProxy(dto.getProxy());
-        return fuenteProxy;
+        return fuenteFactory.crearFuenteProxy(new Proxy(dto.getProxy()));
       default:
         throw new IllegalArgumentException("Tipo de fuente invalido");
     }
@@ -222,9 +321,8 @@ public class ColeccionService implements IColeccionService {
 
     this.refrescarPorCriterios();
 
-    refrescarEn(fuenteDinamica);
-    fuenteEstatica.setArchivo(null); // para que refresque en fuenteEstatica general sin archivo
-    refrescarEn(fuenteEstatica);
+    refrescarEn(fuenteFactory.crearFuenteDinamica());
+    refrescarEn(fuenteFactory.crearFuenteEstatica());
 
     return Mono.empty();
   }
