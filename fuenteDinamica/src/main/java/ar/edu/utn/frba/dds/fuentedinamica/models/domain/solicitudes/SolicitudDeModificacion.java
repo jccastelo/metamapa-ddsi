@@ -65,7 +65,17 @@ public class SolicitudDeModificacion {
   private Hecho clonarHecho(Hecho hecho) {
     Hecho copia = new Hecho();
     copia.setId(hecho.getId());
-    // TODO setear lo demas
+    copia.setTitulo(hecho.getTitulo());
+    copia.setDescripcion(hecho.getDescripcion());
+    copia.setCategorias(hecho.getCategorias());
+    copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
+    copia.setUbicacion(hecho.getUbicacion());
+    copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+    copia.setFechaDeCarga(hecho.getFechaDeCarga());
+    copia.setOrigen(hecho.getOrigen());
+    copia.setEstaEliminado(hecho.getEstaEliminado());
+    copia.setContribuyente(hecho.getContribuyente());
+    copia.setEtiquetas(hecho.getEtiquetas());
     return copia;
   }
 }

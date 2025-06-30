@@ -45,7 +45,7 @@ public class FuenteProxyAdapter {
     return hechos;
   }
 
-  public void eliminarHecho(Hecho hecho) { //TODO: implementar el controller de esto en proxy
+  public void eliminarHecho(Hecho hecho) {
     Map<String, Object> body = new HashMap<>();
     body.put("id", hecho.getId());
     body.put("titulo", hecho.getTitulo());

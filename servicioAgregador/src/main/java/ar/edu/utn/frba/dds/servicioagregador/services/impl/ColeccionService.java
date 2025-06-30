@@ -203,8 +203,8 @@ public class ColeccionService implements IColeccionService {
       } else if (criterio instanceof CriterioFecha criterioFecha) {
         CriterioFechaDTO fechaDto = new CriterioFechaDTO();
         fechaDto.setTipo("fecha");
-        fechaDto.setFechaInicial(criterioFecha.getFechaInicial());
-        fechaDto.setFechaFinal(criterioFecha.getFechaFinal());
+        fechaDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
+        fechaDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
         criteriosDto.add(fechaDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         CriterioUbicacionDTO ubicacionDto = new CriterioUbicacionDTO();

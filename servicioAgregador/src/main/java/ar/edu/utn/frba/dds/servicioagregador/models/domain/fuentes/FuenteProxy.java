@@ -38,7 +38,7 @@ public class FuenteProxy implements Fuente {
   }
 
   @Override
-  public void eliminarHecho(Hecho hecho) { //TODO: implementar el controller de esto en proxy
+  public void eliminarHecho(Hecho hecho) {
     this.adapter.eliminarHecho(hecho);
   }
 }
