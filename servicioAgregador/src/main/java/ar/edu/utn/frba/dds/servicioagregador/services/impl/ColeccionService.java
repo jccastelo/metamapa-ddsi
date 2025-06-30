@@ -4,6 +4,10 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Categoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoAbsoluta;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMayoriaSimple;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMultiplesMenciones;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
@@ -17,6 +21,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamic
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
@@ -89,6 +94,9 @@ public class ColeccionService implements IColeccionService {
 
     // Guarda en sus repos y retorna el dto
     coleccionCreada.getHechos().forEach(hechoRepository::save);
+
+    coleccionCreada.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
+
     this.coleccionRepository.save(coleccionCreada);
     return this.coleccionOutputDto(coleccionCreada);
   }
@@ -103,6 +111,17 @@ public class ColeccionService implements IColeccionService {
     return this.coleccionRepository
         .findById(id)
         .getHechos()
+        .stream()
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdPorModo(String id, String modoNavegacion) {
+    ModoDeNavegacion modo = this.mapearModoNavegacion(modoNavegacion);
+
+    return this.coleccionRepository
+        .findById(id)
+        .obtenerHechos(modo)
         .stream()
         .map(this::hechoToDto)
         .collect(Collectors.toList());
@@ -136,6 +155,8 @@ public class ColeccionService implements IColeccionService {
         .map(this::mapearFuente)
         .forEach(coleccion::agregarFuente);
 
+    coleccion.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
+
     this.coleccionRepository.save(coleccion);
     return coleccionOutputDto(coleccion);
   }
@@ -144,6 +165,15 @@ public class ColeccionService implements IColeccionService {
     var coleccion = this.coleccionRepository.findById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
+    return this.hechosToDto(hechosFiltrados);
+  }
+
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltradosPorModo(String coleccionId, FiltrosDto filtrosDto, String modoNavegacion) {
+    var coleccion = this.coleccionRepository.findById(coleccionId);
+    var filtro = this.filtroFromDto(filtrosDto);
+    var modo = this.mapearModoNavegacion(modoNavegacion);
+    List<Hecho> hechos = coleccion.obtenerHechos(modo);
+    List<Hecho> hechosFiltrados = this.filtrador.filtrar(hechos, filtro);
     return this.hechosToDto(hechosFiltrados);
   }
 
@@ -189,6 +219,7 @@ public class ColeccionService implements IColeccionService {
     coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
     coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
     coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
+    coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
     return coleccionOutputDTO;
   }
 
@@ -278,6 +309,27 @@ public class ColeccionService implements IColeccionService {
     return hechoOutputDTO;
   }
 
+  private String algoritmoToDto(IAlgoritmoDeConsenso algoritmoDeConsenso) {
+    if (algoritmoDeConsenso == null) {
+      return null;
+    } else if (algoritmoDeConsenso instanceof AlgoMultiplesMenciones) {
+      return "multiples menciones";
+    } else if (algoritmoDeConsenso instanceof AlgoMayoriaSimple) {
+      return "mayoria simple";
+    } else if (algoritmoDeConsenso instanceof AlgoAbsoluta) {
+      return "absoluta";
+    }
+    return null;
+  }
+
+  private ModoDeNavegacion mapearModoNavegacion(String modo) {
+    return switch (modo) {
+      case "CURADA" -> ModoDeNavegacion.CURADA;
+      case "IRRESTRICTA" -> ModoDeNavegacion.IRRESTRICTA;
+      default -> null;
+    };
+  }
+
 
   // INPUT DTO -> COLECCION
   private ICriterioDePertenencia mapearCriterio(CriterioPertenenciaDTO criterioDTO) {
@@ -312,6 +364,18 @@ public class ColeccionService implements IColeccionService {
     }
   }
 
+  private IAlgoritmoDeConsenso mapearAlgoConsenso(String consenso) {
+    if (consenso == null) {
+      return null;
+    }
+    return switch (consenso) {
+      case "multiples menciones" -> new AlgoMultiplesMenciones();
+      case "mayoria simple" -> new AlgoMayoriaSimple();
+      case "absoluta" -> new AlgoAbsoluta();
+      default -> null;
+    };
+  }
+
 
 
 
@@ -334,6 +398,7 @@ public class ColeccionService implements IColeccionService {
         .forEach(coleccion -> {
           if (hechosActualizados != null) {
             hechosActualizados.forEach(coleccion::agregarHecho);
+            coleccion.actualizarUltimaModificacion();
             this.coleccionRepository.save(coleccion);
           }
         });
@@ -342,8 +407,20 @@ public class ColeccionService implements IColeccionService {
   private void refrescarPorCriterios() {
     this.coleccionRepository.findByCambioCriterio().forEach(coleccion -> {
       coleccion.revalidarPorCriterio();
+      coleccion.actualizarUltimaModificacion();
       this.coleccionRepository.save(coleccion);
     });
   }
+
+
+  // CONSENSUAR COLECCIONES CADA CIERTAS HS
+  @Override
+  public void consensuarColecciones(LocalDateTime fecha) {
+    this.coleccionRepository.findUpdated(fecha).forEach(coleccion -> {
+      coleccion.consensuarHechos();
+      this.coleccionRepository.save(coleccion);
+    });
+  }
+
 }
 

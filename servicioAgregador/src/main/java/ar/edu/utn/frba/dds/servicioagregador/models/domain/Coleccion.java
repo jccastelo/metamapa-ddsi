@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.Modo
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,12 +26,15 @@ public class Coleccion {
   private IAlgoritmoDeConsenso algoritmoDeConsenso;
   private List<Hecho> hechosConsensuados;
 
+  private LocalDateTime ultimaModificacion;
+
   public Coleccion(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
     this.criterioDePertenencia = null;
     this.fuentes = new ArrayList<>();
     this.hechos = new ArrayList<>();
+    this.ultimaModificacion = LocalDateTime.now();
   }
 
   public void agregarHechosDeFuente() {
@@ -77,6 +81,9 @@ public class Coleccion {
   }
 
   public List<Hecho> obtenerHechos(ModoDeNavegacion modoDeNavegacion) {
+    if (modoDeNavegacion == null) {
+      return this.hechos;
+    }
     switch (modoDeNavegacion) {
       case IRRESTRICTA:
         return hechos;
@@ -86,7 +93,6 @@ public class Coleccion {
         } else {
           return hechos;
         }
-
       default: return hechos;
     }
   }
@@ -99,6 +105,10 @@ public class Coleccion {
 
   private void limpiarHechos() {
     this.hechos.clear();
+  }
+
+  public void actualizarUltimaModificacion() {
+    this.ultimaModificacion = LocalDateTime.now();
   }
 
   //Para un print

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -53,6 +54,14 @@ public class ColeccionRepository implements IColeccionRepository {
   public List<Coleccion> findByCambioCriterio() {
     return this.colecciones.stream()
         .filter(coleccion -> coleccion.getCriterioDePertenencia().getFueModificado())
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<Coleccion> findUpdated(LocalDateTime fecha) {
+    return this.colecciones
+        .stream()
+        .filter(coleccion -> coleccion.getUltimaModificacion().isAfter(fecha))
         .collect(Collectors.toList());
   }
 

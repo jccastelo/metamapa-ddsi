@@ -51,13 +51,22 @@ public class ColeccionController {
   }
 
   @GetMapping("/{coleccionId}/hechos")
-  public List<HechoOutputDTO> getHechos(@PathVariable String coleccionId, @ModelAttribute FiltrosDto filtrosDto) {
+  public List<HechoOutputDTO> getHechos(@PathVariable String coleccionId, @ModelAttribute FiltrosDto filtrosDto, @RequestParam String modoNavegacion) {
     List<HechoOutputDTO> hechos;
-    if (!hayFiltros(filtrosDto)) {
-      hechos = this.coleccionService.obtenerHechosDeColeccionPorId(coleccionId);
+    if (modoNavegacion == null) {
+      if (!hayFiltros(filtrosDto)) {
+        hechos = this.coleccionService.obtenerHechosDeColeccionPorId(coleccionId);
+      } else {
+        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto);
+      }
     } else {
-      hechos = this.coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto);
+      if (!hayFiltros(filtrosDto)) {
+        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
+      } else {
+        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdFiltradosPorModo(coleccionId, filtrosDto, modoNavegacion);
+      }
     }
+
     return hechos;
   }
 
