@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -61,6 +62,13 @@ public class Coleccion {
       this.agregarHechosDeFuente();
       this.criterioDePertenencia.setFueModificado(false);
     }
+  }
+
+  public List<Hecho> getHechos() {
+    return this.hechos
+        .stream()
+        .filter(hecho -> !hecho.getEstaEliminado())
+        .collect(Collectors.toList());
   }
 
   private void limpiarHechos() {
