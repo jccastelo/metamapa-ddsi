@@ -5,908 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MetaMapa - Sistema de Mapeo Colaborativo</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        /* ===== RESET Y VARIABLES CSS ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            /* Colores principales */
-            --primary-blue: #2563eb;
-            --primary-blue-dark: #1e40af;
-            --primary-blue-light: #3b82f6;
-            
-            /* Colores secundarios */
-            --secondary-purple: #7c3aed;
-            --secondary-purple-dark: #6d28d9;
-            --secondary-purple-light: #8b5cf6;
-            
-            /* Colores neutros */
-            --gray-50: #f8fafc;
-            --gray-100: #f1f5f9;
-            --gray-200: #e2e8f0;
-            --gray-300: #cbd5e1;
-            --gray-400: #94a3b8;
-            --gray-500: #64748b;
-            --gray-600: #475569;
-            --gray-700: #334155;
-            --gray-800: #1e293b;
-            --gray-900: #0f172a;
-            
-            /* Colores de estado */
-            --success: #10b981;
-            --success-light: #34d399;
-            --warning: #f59e0b;
-            --warning-light: #fbbf24;
-            --danger: #ef4444;
-            --danger-light: #f87171;
-            --info: #06b6d4;
-            --info-light: #22d3ee;
-            
-            /* Gradientes */
-            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-purple) 100%);
-            --gradient-secondary: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
-            --gradient-hero: linear-gradient(135deg, var(--primary-blue-dark) 0%, var(--secondary-purple-dark) 100%);
-            
-            /* Sombras */
-            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            
-            /* Espaciado y tipografía */
-            --border-radius: 12px;
-            --border-radius-sm: 8px;
-            --border-radius-lg: 16px;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        /* ===== ESTILOS GLOBALES ===== */
-        body {
-            font-family: var(--font-family);
-            background-color: var(--gray-50);
-            color: var(--gray-900);
-            line-height: 1.7;
-            font-size: 16px;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-        }
-
-        .container-wide {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 1.5rem;
-        }
-
-        /* ===== HEADER ===== */
-        .main-header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--gray-200);
-            box-shadow: var(--shadow-sm);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            transition: var(--transition);
-        }
-
-        .main-header .container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1rem 1.5rem;
-            min-height: 80px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .logo i {
-            width: 48px;
-            height: 48px;
-            background: var(--gradient-primary);
-            border-radius: var(--border-radius);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.5rem;
-            box-shadow: var(--shadow-md);
-        }
-
-        .logo h1 {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: var(--gray-900);
-            margin: 0;
-        }
-
-        .logo .subtitle {
-            font-size: 0.875rem;
-            color: var(--gray-500);
-            font-weight: 500;
-            margin-left: 0.5rem;
-        }
-
-        .main-nav {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .nav-btn {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.25rem;
-            background: transparent;
-            border: none;
-            border-radius: var(--border-radius);
-            color: var(--gray-600);
-            cursor: pointer;
-            transition: var(--transition);
-            font-weight: 600;
-            font-size: 0.95rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nav-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: var(--gradient-primary);
-            transition: var(--transition);
-            z-index: -1;
-        }
-
-        .nav-btn:hover::before,
-        .nav-btn.active::before {
-            left: 0;
-        }
-
-        .nav-btn:hover,
-        .nav-btn.active {
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .user-actions {
-            display: flex;
-            gap: 0.75rem;
-            align-items: center;
-        }
-
-        /* ===== BOTONES ===== */
-        .btn-primary, .btn-secondary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            padding: 0.75rem 1.5rem;
-            border-radius: var(--border-radius);
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: var(--transition);
-            border: none;
-            text-decoration: none;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-primary {
-            background: var(--gradient-primary);
-            color: white;
-            box-shadow: var(--shadow-md);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .btn-secondary {
-            background: white;
-            color: var(--gray-700);
-            border: 2px solid var(--gray-200);
-        }
-
-        .btn-secondary:hover {
-            background: var(--gray-50);
-            border-color: var(--primary-blue);
-            color: var(--primary-blue);
-            transform: translateY(-1px);
-        }
-
-        .full-width {
-            width: 100%;
-        }
-
-        /* ===== CONTENIDO PRINCIPAL ===== */
-        .main-content {
-            flex: 1;
-            padding: 2rem 0;
-        }
-
-        .main-section {
-            display: none;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-
-        .main-section.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .section-header {
-            text-align: center;
-            margin-bottom: 3rem;
-            padding: 2rem 0;
-        }
-
-        .section-header h2 {
-            font-size: 3rem;
-            font-weight: 800;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1rem;
-        }
-
-        .section-header p {
-            font-size: 1.25rem;
-            color: var(--gray-600);
-            max-width: 600px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-
-        /* ===== FILTROS Y BÚSQUEDA ===== */
-        .filters-panel {
-            background: white;
-            padding: 2rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            margin-bottom: 2rem;
-            border: 1px solid var(--gray-200);
-        }
-
-        .search-container {
-            display: flex;
-            margin-bottom: 1.5rem;
-            position: relative;
-        }
-
-        .search-input {
-            flex: 1;
-            padding: 1rem 1.25rem;
-            border: 2px solid var(--gray-200);
-            border-radius: var(--border-radius) 0 0 var(--border-radius);
-            font-size: 1rem;
-            transition: var(--transition);
-            outline: none;
-        }
-
-        .search-input:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .search-btn {
-            padding: 1rem 1.5rem;
-            background: var(--gradient-primary);
-            color: white;
-            border: none;
-            border-radius: 0 var(--border-radius) var(--border-radius) 0;
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 1.1rem;
-        }
-
-        .search-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .filter-options {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .filter-select {
-            padding: 0.75rem 1rem;
-            border: 2px solid var(--gray-200);
-            border-radius: var(--border-radius);
-            background: white;
-            font-size: 0.95rem;
-            transition: var(--transition);
-            outline: none;
-        }
-
-        .filter-select:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        /* ===== GRID DE CONTENIDO ===== */
-        .content-grid {
-            display: grid;
-            grid-template-columns: 1fr 400px;
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .map-container {
-            background: white;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            overflow: hidden;
-            border: 1px solid var(--gray-200);
-        }
-
-        .map-placeholder {
-            height: 600px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: var(--gradient-secondary);
-            color: var(--gray-600);
-            text-align: center;
-        }
-
-        .map-placeholder i {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-            color: var(--primary-blue);
-        }
-
-        .map-placeholder p {
-            font-size: 1.25rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .results-panel {
-            background: white;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            overflow: hidden;
-            border: 1px solid var(--gray-200);
-        }
-
-        .results-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid var(--gray-200);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: var(--gradient-secondary);
-        }
-
-        .results-header h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--gray-900);
-        }
-
-        .view-toggles {
-            display: flex;
-            gap: 0.25rem;
-            background: white;
-            padding: 0.25rem;
-            border-radius: var(--border-radius);
-            border: 1px solid var(--gray-200);
-        }
-
-        .toggle-btn {
-            padding: 0.5rem;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            border-radius: var(--border-radius-sm);
-            transition: var(--transition);
-            color: var(--gray-600);
-        }
-
-        .toggle-btn.active {
-            background: var(--primary-blue);
-            color: white;
-        }
-
-        .facts-list {
-            max-height: 500px;
-            overflow-y: auto;
-            padding: 1rem;
-        }
-
-        /* ===== OPCIONES DE CONTRIBUCIÓN ===== */
-        .contribution-options {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .option-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            border: 2px solid transparent;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .option-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: var(--gradient-primary);
-            transform: scaleX(0);
-            transition: var(--transition);
-        }
-
-        .option-card:hover::before {
-            transform: scaleX(1);
-        }
-
-        .option-card:hover {
-            transform: translateY(-8px);
-            box-shadow: var(--shadow-2xl);
-            border-color: var(--primary-blue);
-        }
-
-        .option-card i {
-            font-size: 3rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 1.5rem;
-        }
-
-        .option-card h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.75rem;
-            color: var(--gray-900);
-        }
-
-        .option-card p {
-            color: var(--gray-600);
-            line-height: 1.6;
-        }
-
-        /* ===== FORMULARIOS ===== */
-        .contribution-form {
-            background: white;
-            padding: 3rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            border: 1px solid var(--gray-200);
-        }
-
-        .fact-form {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .form-section {
-            margin-bottom: 2.5rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid var(--gray-200);
-        }
-
-        .form-section:last-of-type {
-            border-bottom: none;
-        }
-
-        .form-section h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            color: var(--gray-900);
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.75rem;
-            font-weight: 600;
-            color: var(--gray-900);
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 1rem;
-            border: 2px solid var(--gray-200);
-            border-radius: var(--border-radius);
-            font-size: 1rem;
-            transition: var(--transition);
-            outline: none;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .form-group textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        .form-group input[type="checkbox"] {
-            width: auto;
-            margin-right: 0.5rem;
-        }
-
-        /* ===== TAGS INPUT ===== */
-        .tags-input {
-            position: relative;
-        }
-
-        .tags-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            margin-top: 0.75rem;
-        }
-
-        .tag {
-            background: var(--gradient-primary);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 25px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .tag-remove {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            cursor: pointer;
-            padding: 0.25rem;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-        }
-
-        .tag-remove:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        /* ===== FILE UPLOAD ===== */
-        .file-upload {
-            border: 2px dashed var(--gray-300);
-            border-radius: var(--border-radius-lg);
-            padding: 3rem;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            position: relative;
-            background: var(--gray-50);
-        }
-
-        .file-upload:hover,
-        .file-upload.dragover {
-            border-color: var(--primary-blue);
-            background: rgba(37, 99, 235, 0.05);
-        }
-
-        .file-upload i {
-            font-size: 3rem;
-            color: var(--primary-blue);
-            margin-bottom: 1rem;
-        }
-
-        .file-upload p {
-            font-size: 1.125rem;
-            color: var(--gray-700);
-            font-weight: 500;
-        }
-
-        .file-upload input[type="file"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 1rem;
-            justify-content: flex-end;
-            padding-top: 2rem;
-        }
-
-        /* ===== DASHBOARD DE ADMINISTRACIÓN ===== */
-        .admin-dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 2rem;
-        }
-
-        .admin-card {
-            background: white;
-            padding: 2.5rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            text-align: center;
-            position: relative;
-            border: 1px solid var(--gray-200);
-            transition: var(--transition);
-        }
-
-        .admin-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-xl);
-        }
-
-        .admin-card i {
-            font-size: 3rem;
-            background: var(--gradient-primary);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 1.5rem;
-        }
-
-        .admin-card h3 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.75rem;
-            color: var(--gray-900);
-        }
-
-        .admin-card p {
-            color: var(--gray-600);
-            margin-bottom: 2rem;
-            line-height: 1.6;
-        }
-
-        .notification-badge {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            background: var(--danger);
-            color: white;
-            border-radius: 50%;
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: 700;
-            box-shadow: var(--shadow-md);
-        }
-
-        /* ===== MODAL ===== */
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.8);
-            backdrop-filter: blur(8px);
-            z-index: 2000;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 3rem;
-            border-radius: var(--border-radius-lg);
-            width: 100%;
-            max-width: 450px;
-            position: relative;
-            box-shadow: var(--shadow-2xl);
-            border: 1px solid var(--gray-200);
-        }
-
-        .close {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--gray-400);
-            transition: var(--transition);
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-        }
-
-        .close:hover {
-            color: var(--gray-600);
-            background: var(--gray-100);
-        }
-
-        .auth-tabs {
-            display: flex;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid var(--gray-200);
-            gap: 0.5rem;
-        }
-
-        .tab-btn {
-            flex: 1;
-            padding: 1rem;
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--gray-500);
-            border-bottom: 3px solid transparent;
-            transition: var(--transition);
-        }
-
-        .tab-btn.active {
-            color: var(--primary-blue);
-            border-bottom-color: var(--primary-blue);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 768px) {
-            .main-header .container {
-                flex-direction: column;
-                gap: 1rem;
-                padding: 1rem;
-            }
-
-            .logo {
-                justify-content: center;
-            }
-
-            .logo .subtitle {
-                display: none;
-            }
-
-            .main-nav {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .user-actions {
-                width: 100%;
-                justify-content: center;
-            }
-
-            .content-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            .section-header h2 {
-                font-size: 2rem;
-                flex-direction: column;
-                gap: 0.5rem;
-            }
-
-            .contribution-options {
-                grid-template-columns: 1fr;
-            }
-
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .admin-dashboard {
-                grid-template-columns: 1fr;
-            }
-
-            .filter-options {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .filter-select {
-                width: 100%;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 0 1rem;
-            }
-
-            .section-header {
-                padding: 1rem 0;
-            }
-
-            .filters-panel {
-                padding: 1.5rem;
-            }
-
-            .contribution-form {
-                padding: 2rem;
-            }
-
-            .modal-content {
-                padding: 2rem;
-                margin: 1rem;
-            }
-        }
-    </style>
+    <link href="diseño.css" rel="stylesheet">
 </head>
 <body>
     <!-- Header Principal -->
@@ -918,6 +17,10 @@
                 <span class="subtitle">Sistema de Mapeo Colaborativo</span>
             </div>
             <nav class="main-nav">
+                <button class="nav-btn" data-section="solicitudes">
+                <i class="fas fa-exclamation-triangle"></i>
+                Solicitudes
+                </button>
                 <button class="nav-btn active" data-section="visualizar">
                     <i class="fas fa-eye"></i>
                     Visualizar Hechos
@@ -937,6 +40,30 @@
             </div>
         </div>
     </header>
+
+ <!-- Selector de Modo de Navegación -->
+<section id="navigationMode" class="navigation-selector">
+    <div class="container">
+        <h2>Selecciona tu modo de navegación</h2>
+        <div class="navigation-options">
+            <div class="nav-option" data-mode="explorer">
+                <i class="fas fa-search"></i>
+                <h3>Explorador</h3>
+                <p>Navega y descubre información existente</p>
+            </div>
+            <div class="nav-option" data-mode="contributor">
+                <i class="fas fa-plus"></i>
+                <h3>Contribuidor</h3>
+                <p>Agrega y comparte nueva información</p>
+            </div>
+            <div class="nav-option" data-mode="analyst">
+                <i class="fas fa-chart-line"></i>
+                <h3>Analista</h3>
+                <p>Analiza patrones y tendencias</p>
+            </div>
+        </div>
+    </div>
+</section>
 
     <!-- Sección Principal de Visualización -->
     <section id="visualizar" class="main-section active">
@@ -976,4 +103,313 @@
             <!-- Mapa y Lista de Resultados -->
             <div class="content-grid">
                 <div class="map-container">
-                    <div id="interactive-map"
+                    <div id="interactive-map" class="map-placeholder">
+                        <i class="fas fa-map-marked-alt"></i>
+                        <p>Mapa Interactivo</p>
+                        <small>Los datos se cargarán aquí</small>
+                    </div>
+                </div>
+                
+                <div class="results-panel">
+                    <div class="results-header">
+                        <h3>Resultados</h3>
+                        <div class="view-toggles">
+                            <button class="toggle-btn active"><i class="fas fa-list"></i></button>
+                            <button class="toggle-btn"><i class="fas fa-th-large"></i></button>
+                        </div>
+                    </div>
+                    <div class="facts-list">
+                        <!-- Los resultados se cargarán dinámicamente aquí -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Contribución -->
+    <section id="contribuir" class="main-section">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-plus-circle"></i> Contribuir con Información</h2>
+                <p>Ayuda a construir el mapa colaborativo agregando hechos verificados</p>
+            </div>
+
+            <div class="contribution-options">
+                <div class="option-card" data-type="fact">
+                    <i class="fas fa-file-text"></i>
+                    <h3>Agregar Hecho</h3>
+                    <p>Comparte información verificada con ubicación y contexto</p>
+                </div>
+                <div class="option-card" data-type="collection">
+                    <i class="fas fa-folder-plus"></i>
+                    <h3>Crear Colección</h3>
+                    <p>Organiza múltiples hechos relacionados en una colección temática</p>
+                </div>
+                <div class="option-card" data-type="media">
+                    <i class="fas fa-upload"></i>
+                    <h3>Subir Multimedia</h3>
+                    <p>Comparte imágenes, videos o audios que documenten hechos</p>
+                </div>
+            </div>
+
+            <!-- Formulario de Contribución -->
+            <div class="contribution-form" id="contributionForm" style="display: none;">
+                <form class="fact-form">
+                    <div class="form-section">
+                        <h3><i class="fas fa-info-circle"></i> Información Básica</h3>
+                        <div class="form-group">
+                            <label for="factTitle">Título del Hecho</label>
+                            <input type="text" id="factTitle" name="title" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="factDescription">Descripción</label>
+                            <textarea id="factDescription" name="description" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-map-pin"></i> Ubicación</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Latitud</label>
+                                <input type="number" id="latitude" name="latitude" step="any">
+                            </div>
+                            <div class="form-group">
+                                <label for="longitude">Longitud</label>
+                                <input type="number" id="longitude" name="longitude" step="any">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Dirección</label>
+                            <input type="text" id="address" name="address">
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-tags"></i> Clasificación</h3>
+                        <div class="form-group">
+                            <label for="tags">Etiquetas</label>
+                            <input type="text" id="tags" name="tags" placeholder="Escribe y presiona Enter para agregar etiquetas">
+                            <div class="tags-container"></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="collection">Colección</label>
+                            <select id="collection" name="collection">
+                                <option value="">Seleccionar colección</option>
+                                <option value="derechos-humanos">Derechos Humanos</option>
+                                <option value="medio-ambiente">Medio Ambiente</option>
+                                <option value="corrupcion">Corrupción</option>
+                                <option value="educacion">Educación</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3><i class="fas fa-paperclip"></i> Archivos Adjuntos</h3>
+                        <div class="file-upload">
+                            <input type="file" multiple accept="image/*,video/*,audio/*">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Arrastra archivos aquí o haz clic para seleccionar</p>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" id="cancelForm">Cancelar</button>
+                        <button type="submit" class="btn-primary">Enviar Contribución</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulario de Colección -->
+<div class="collection-form" id="collectionForm" style="display: none;">
+    <form class="collection-creation-form">
+        <div class="form-section">
+            <h3><i class="fas fa-folder"></i> Información de la Colección</h3>
+            <div class="form-group">
+                <label for="collectionName">Nombre de la Colección</label>
+                <input type="text" id="collectionName" required>
+            </div>
+            <div class="form-group">
+                <label for="collectionDescription">Descripción</label>
+                <textarea id="collectionDescription" required></textarea>
+            </div>
+            <div class="form-group">
+                <label for="collectionCategory">Categoría</label>
+                <select id="collectionCategory" required>
+                    <option value="">Seleccionar categoría</option>
+                    <option value="derechos-humanos">Derechos Humanos</option>
+                    <option value="medio-ambiente">Medio Ambiente</option>
+                    <option value="corrupcion">Corrupción</option>
+                    <option value="educacion">Educación</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="button" class="btn-secondary">Cancelar</button>
+            <button type="submit" class="btn-primary">Crear Colección</button>
+        </div>
+    </form>
+</div>
+
+    <!-- Sección de Administración -->
+    <section id="admin" class="main-section">
+        <div class="container">
+            <div class="section-header">
+                <h2><i class="fas fa-cog"></i> Panel de Administración</h2>
+                <p>Gestiona contenido, usuarios y configuraciones del sistema</p>
+            </div>
+
+            <div class="admin-dashboard">
+                <div class="admin-card">
+                    <div class="notification-badge">5</div>
+                    <i class="fas fa-flag"></i>
+                    <h3>Reportes Pendientes</h3>
+                    <p>Revisar contenido reportado por usuarios</p>
+                    <button class="btn-primary">Revisar</button>
+                </div>
+                
+                <div class="admin-card">
+                    <i class="fas fa-users"></i>
+                    <h3>Gestión de Usuarios</h3>
+                    <p>Administrar permisos y roles de usuarios</p>
+                    <button class="btn-primary">Gestionar</button>
+                </div>
+                
+                <div class="admin-card">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Estadísticas</h3>
+                    <p>Ver métricas de uso y rendimiento</p>
+                    <button class="btn-primary">Ver Estadísticas</button>
+                </div>
+                
+                <div class="admin-card">
+                    <i class="fas fa-database"></i>
+                    <h3>Gestión de Datos</h3>
+                    <p>Exportar, importar y respaldar información</p>
+                    <button class="btn-primary">Gestionar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección de Solicitudes -->
+<section id="solicitudes" class="main-section">
+    <div class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-edit"></i> Solicitar Modificaciones</h2>
+            <p>Solicita cambios o correcciones en la información existente</p>
+        </div>
+        
+        <div class="request-options">
+            <div class="request-card" data-request="modify">
+                <i class="fas fa-edit"></i>
+                <h3>Modificar Hecho</h3>
+                <p>Solicitar cambios en información existente</p>
+            </div>
+            <div class="request-card" data-request="delete">
+                <i class="fas fa-trash"></i>
+                <h3>Eliminar Hecho</h3>
+                <p>Solicitar eliminación de información incorrecta</p>
+            </div>
+        </div>
+
+        <!-- Formulario de Modificación -->
+        <div class="modification-form" id="modificationForm" style="display: none;">
+            <form>
+                <div class="form-group">
+                    <label for="factId">ID del Hecho a Modificar</label>
+                    <input type="text" id="factId" required>
+                </div>
+                <div class="form-group">
+                    <label for="modificationReason">Razón de la Modificación</label>
+                    <textarea id="modificationReason" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="suggestedChanges">Cambios Sugeridos</label>
+                    <textarea id="suggestedChanges" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-primary">Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Formulario de Eliminación -->
+        <div class="deletion-form" id="deletionForm" style="display: none;">
+            <form>
+                <div class="form-group">
+                    <label for="deleteFactId">ID del Hecho a Eliminar</label>
+                    <input type="text" id="deleteFactId" required>
+                </div>
+                <div class="form-group">
+                    <label for="deletionReason">Razón de la Eliminación</label>
+                    <textarea id="deletionReason" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="evidence">Evidencia (opcional)</label>
+                    <input type="file" id="evidence" multiple>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary">Cancelar</button>
+                    <button type="submit" class="btn-danger">Solicitar Eliminación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+    <!-- Modal de Autenticación -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Iniciar Sesión</button>
+                <button class="tab-btn" data-tab="register">Registrarse</button>
+            </div>
+            
+            <div id="login" class="tab-content active">
+                <form>
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Contraseña</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Iniciar Sesión</button>
+                </form>
+            </div>
+            
+            <div id="register" class="tab-content">
+                <form>
+                    <div class="form-group">
+                        <label for="registerName">Nombre Completo</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Contraseña</label>
+                        <input type="password" id="registerPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" required>
+                            Acepto los términos y condiciones
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-primary full-width">Registrarse</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="diseño.js"></script>
+</body>
+</html>
