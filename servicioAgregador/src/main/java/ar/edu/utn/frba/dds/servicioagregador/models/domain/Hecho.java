@@ -76,14 +76,6 @@ public class Hecho {
         && this.getUbicacion().esIgualA(otroHecho.getUbicacion());
   }
 
-  public String generarClaveConsenso() {
-    return titulo + "|" +
-        descripcion + "|" +
-        fechaAcontecimiento + "|" +
-        ubicacion.getLatitud() + "|" +
-        ubicacion.getLongitud();
-  }
-
   //Para un print
   @Override
   public String toString() {

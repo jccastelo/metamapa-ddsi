@@ -32,7 +32,7 @@ frame "metamapa" {
         }
     }
 
-    database "hechos\narchivos" as DbEstatica
+    database "hechos" as DbEstatica
 
 
 
@@ -52,6 +52,8 @@ frame "metamapa" {
             folder "servicios externos"
         }
     }
+
+    database "hechosEliminados" as DbProxy
 
 
     ' ACTORES '
@@ -109,5 +111,7 @@ cloud "fuente Metamapa" as cloudMetamapa
 
 [Fuente Proxy App] --> [cloudDesastres]
 [Fuente Proxy App] --> [cloudMetamapa]
+
+[Fuente Proxy App] --> "TCP" [DbProxy]
 
 @enduml

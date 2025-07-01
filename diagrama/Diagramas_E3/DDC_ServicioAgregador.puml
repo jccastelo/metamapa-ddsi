@@ -31,6 +31,7 @@ class Coleccion {
     - hechos:List<Hecho>
     - algoritmoDeConsenso:AlgoritmoDeConsenso
     - hechosConsensuados:List<Hecho>
+    - ultimaModificacion:LocalDateTime
     --
     + obtenerHechos(modoNavegacion:ModoNavegacion)
     + filtrarPor(filtro:Filtro):List<Hecho>
@@ -38,6 +39,7 @@ class Coleccion {
     + agregarFuente(fuente:Fuente):void
     + revalidarPorCriterio():void
     + consensuarHechos():void
+    + actualizarUltimaModificacion():void
     - limpiarHechos():void
 }
 
@@ -53,8 +55,7 @@ class CriterioCategoria {
 }
 
 class CriterioFecha {
-    - fechaInicial:LocalDate
-    - fechaFinal:LocalDate
+    - rangoFechas:RangoFechas
     --
     + cumpleCriterio(hecho:Hecho):Boolean
 }
@@ -89,7 +90,7 @@ class Hecho {
     - contribuyente:Contribuyente
     - archivoDeOrigen:Archivo
     - proxy:Proxy
-    - tipoFuente:TipoFuente
+    - fuente:Fuente
     --
     + contieneTexto(texto:String):Boolean
     + agregarCategoria(categoria:String):void
@@ -141,12 +142,6 @@ enum TipoDeContenido {
     VIDEO
     AUDIO
     TEXTO
-}
-
-enum TipoFuente {
-    ESTATICA
-    DINAMICA
-    PROXY
 }
 
 
@@ -301,7 +296,7 @@ Coleccion --> "*" Fuente
 Coleccion --> "*" Hecho
 Coleccion --> CriterioDePertenencia
 Coleccion --> AlgoritmoDeConsenso
-Coleccion --> ModoNavegacion
+Coleccion ..> ModoNavegacion
 
 Filtrador ..> Filtro
 Filtrador ..> Coleccion
@@ -326,7 +321,7 @@ Hecho --> Archivo
 Hecho --> Categoria
 Hecho --> Etiqueta
 Hecho --> Proxy
-Hecho --> TipoFuente
+Hecho --> Fuente
 ContenidoMultimedia --> TipoDeContenido
 
 CriterioDePertenencia ..> Hecho
