@@ -53,28 +53,25 @@ public class ColeccionController {
   @GetMapping("/{coleccionId}/hechos")
   public List<HechoOutputDTO> getHechos(@PathVariable String coleccionId, @ModelAttribute FiltrosDto filtrosDto, @RequestParam String modoNavegacion) {
     List<HechoOutputDTO> hechos;
-    if (modoNavegacion == null) {
-      if (!hayFiltros(filtrosDto)) {
-        hechos = this.coleccionService.obtenerHechosDeColeccionPorId(coleccionId);
-      } else {
-        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto);
-      }
-    } else {
-      if (!hayFiltros(filtrosDto)) {
-        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
-      } else {
-        hechos = this.coleccionService.obtenerHechosDeColeccionPorIdFiltradosPorModo(coleccionId, filtrosDto, modoNavegacion);
-      }
-    } //todo mejorar esto
 
-    return hechos;
+    boolean tieneFiltros = hayFiltros(filtrosDto);
+
+    if (modoNavegacion == null) {
+      return tieneFiltros
+          ? coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto)
+          : coleccionService.obtenerHechosDeColeccionPorId(coleccionId);
+    } else {
+      return tieneFiltros
+          ? coleccionService.obtenerHechosDeColeccionPorIdFiltradosPorModo(coleccionId, filtrosDto, modoNavegacion)
+          : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
+    }
   }
 
   private boolean hayFiltros(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoriasId() != null)
         || (filtrosDto.getEtiquetasId() != null)
-        || filtrosDto.getLatitud() != 0.0 //TODO usar la clase
-        || filtrosDto.getLongitud() != 0.0
+        || filtrosDto.getLatitud() != null
+        || filtrosDto.getLongitud() != null
         || filtrosDto.getFechaDeCargaDesde() != null
         || filtrosDto.getFechaDeCargaHasta() != null
         || filtrosDto.getFechaAcontecimientoDesde() != null

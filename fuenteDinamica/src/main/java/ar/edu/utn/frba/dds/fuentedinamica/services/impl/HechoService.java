@@ -60,7 +60,7 @@ public class HechoService implements IHechoService {
 //    hechoInputDTO.getCategoriasId().forEach(categoriaId -> {
 //      var cat = this.categoriaRepository.findById(categoriaId);
 //      hecho.agregarCategoria(cat);
-//    }) TODO y tmb etiquetas
+//    }) TODO con la persistencia
     hecho.setUbicacion(new Ubicacion(new Coordenadas(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud())));
     hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
     var contribuyenteDto = hechoInputDTO.getContribuyente();
