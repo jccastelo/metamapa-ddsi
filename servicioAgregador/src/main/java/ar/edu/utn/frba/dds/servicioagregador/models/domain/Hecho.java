@@ -70,8 +70,8 @@ public class Hecho {
   }
 
   public boolean esIgualA(Hecho otroHecho) {
-    return this.getTitulo().equals(otroHecho.getTitulo())
-        && this.getDescripcion().equals(otroHecho.getDescripcion())
+    return this.getTitulo().equalsIgnoreCase(otroHecho.getTitulo())
+        && this.getDescripcion().equalsIgnoreCase(otroHecho.getDescripcion())
         && this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento())
         && this.getUbicacion().esIgualA(otroHecho.getUbicacion());
   }

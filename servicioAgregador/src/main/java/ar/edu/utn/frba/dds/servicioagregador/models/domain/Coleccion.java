@@ -88,7 +88,7 @@ public class Coleccion {
       case IRRESTRICTA:
         return hechos;
       case CURADA:
-        if (this.criterioDePertenencia != null) {
+        if (this.algoritmoDeConsenso != null) {
           return hechosConsensuados;
         } else {
           return hechos;

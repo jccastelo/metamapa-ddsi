@@ -157,7 +157,7 @@ public class ColeccionService implements IColeccionService {
 
     coleccion.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
 
-    this.coleccionRepository.save(coleccion);
+    this.coleccionRepository.save(coleccion); //TODO AGREGAR LOS HECHOS Y CUANDO
     return coleccionOutputDto(coleccion);
   }
 
