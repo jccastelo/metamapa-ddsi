@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import lombok.AllArgsConstructor;
@@ -10,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +35,7 @@ public class Hecho {
   private Contribuyente contribuyente;
   private List<Etiqueta> etiquetas;
   private Archivo archivoOrigen;
+  private TipoFuente tipoFuente;
 
   public Hecho(String titulo) {
     this.titulo = titulo;

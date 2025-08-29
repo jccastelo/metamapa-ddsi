@@ -8,7 +8,7 @@ import java.util.List;
 
 @Data
 public class ColeccionInputDTO {
-  private Long id;
+  private String id;
   private String nombre;
   private String descripcion;
   private List<CriterioPertenenciaDTO> criterios;

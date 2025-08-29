@@ -31,3 +31,9 @@ target/**
 
 #MAC
 .DS_Store
+
+# SPRING
+./servicioAgregador/src/main/resources/application.properties
+./fuenteEstatica/src/main/resources/application.properties
+./fuenteDinamica/src/main/resources/application.properties
+./fuenteProxy/src/main/resources/application.properties

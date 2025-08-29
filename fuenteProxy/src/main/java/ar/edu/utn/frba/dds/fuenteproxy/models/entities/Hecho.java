@@ -42,7 +42,7 @@ public class Hecho {
     this.fechaDeCarga = LocalDate.now();
     this.origen = null;
     this.estaEliminado = false;
-    this.contribuyente = null; //Atributo pensado para usar a futuro en una entrega con fuentes dinámicas
+    this.contribuyente = null;
     this.etiquetas = new ArrayList<>();
     this.archivoOrigen = null;
   }

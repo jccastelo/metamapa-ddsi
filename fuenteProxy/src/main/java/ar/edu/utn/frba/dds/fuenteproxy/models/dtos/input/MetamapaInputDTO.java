@@ -6,5 +6,4 @@ public class MetamapaInputDTO implements IInputDTO {
   private Long id;
   private String titulo;
   private String descripcion;
-
 }

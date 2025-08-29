@@ -1,8 +1,15 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
-import lombok.Data;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 
-@Data
-public abstract class Fuente {
-  protected String tipo;
+import java.util.List;
+
+public interface Fuente {
+  List<Hecho> importarHechos();
+
+  List<Hecho> importarHechosRecientes();
+
+  String getTipo();
+
+  void eliminarHecho(Hecho hecho);
 }

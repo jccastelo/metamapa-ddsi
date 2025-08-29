@@ -12,7 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 public class Coleccion {
-  private Long id;
+  private String id;
   private String titulo;
   private String descripcion;
   private CriterioDePertenencia criterioDePertenencia;
@@ -27,10 +27,10 @@ public class Coleccion {
     this.hechos = new ArrayList<>();
   }
 
-//  public void agregarHechosDeFuente() {
-//    this.fuentes.forEach(fuente -> fuente.importarHechos()
-//        .forEach(this::agregarHecho));
-//  }
+  public void agregarHechosDeFuente() {
+    this.fuentes.forEach(fuente -> fuente.importarHechos()
+        .forEach(this::agregarHecho));
+  }
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
@@ -38,7 +38,7 @@ public class Coleccion {
       throw new HechoEliminadoException();
     }
     if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
-        this.hechos.add(hecho);
+      this.hechos.add(hecho);
     }
   }
 
@@ -47,10 +47,14 @@ public class Coleccion {
   }
 
   public void revalidarPorCriterio() {
-    this.hechos.removeIf(hecho -> !criterioDePertenencia.cumpleCriterios(hecho));
+    if  (this.criterioDePertenencia != null && this.criterioDePertenencia.getFueModificado()) {
+      this.limpiarHechos();
+      this.agregarHechosDeFuente();
+      this.criterioDePertenencia.setFueModificado(false);
+    }
   }
 
-  public void limpiarHechos() {
+  private void limpiarHechos() {
     this.hechos.clear();
   }
 

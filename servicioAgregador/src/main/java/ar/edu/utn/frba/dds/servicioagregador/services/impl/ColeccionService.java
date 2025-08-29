@@ -22,23 +22,19 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioUbicacionDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.CategoriaRepository;
-import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.ColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
-import ar.edu.utn.frba.dds.servicioagregador.services.hechoBuilder.HechoBuilderSelector;
+import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -47,26 +43,23 @@ import java.util.stream.Collectors;
 
 @Service
 public class ColeccionService implements IColeccionService {
-  private final IColeccionRepository coleccionRepository;
-  private final IHechoRepository hechoRepository;
-  private final ICategoriaRepository categoriaRepository;
-  private  IEtiquetaRepository etiquetaRepository;
-  private final WebClient webClientEstatica;
-  private final WebClient webClientDinamica;
-  private final WebClient webClientProxy;
+  @Autowired
+  private IHechoService hechoService;
+  @Autowired
+  private IColeccionRepository coleccionRepository;
+  @Autowired
+  private IHechoRepository hechoRepository;
+  @Autowired
+  private ICategoriaRepository categoriaRepository;
+  @Autowired
+  private IEtiquetaRepository etiquetaRepository;
+  @Autowired
+  private FuenteEstatica fuenteEstatica;
+  @Autowired
+  private FuenteDinamica fuenteDinamica;
+  @Autowired
+  private FuenteProxy fuenteProxy;
 
-  private HechoBuilderSelector hechoBuilderSelector;
-
-  public ColeccionService(ColeccionRepository coleccionRepository, IHechoRepository hechoRepository, CategoriaRepository categoriaRepository, IEtiquetaRepository etiquetaRepository, HechoBuilderSelector hechoBuilderSelector) {
-    this.coleccionRepository = coleccionRepository;
-    this.hechoRepository = hechoRepository;
-    this.categoriaRepository = categoriaRepository;
-    this.etiquetaRepository = etiquetaRepository;
-    this.webClientEstatica = WebClient.builder().baseUrl("localhost:8080/fuenteEstatica").build();
-    this.webClientDinamica = WebClient.builder().baseUrl("localhost:8081/fuenteDinamica").build();
-    this.webClientProxy = WebClient.builder().baseUrl("localhost:8082/fuenteProxy").build();
-    this.hechoBuilderSelector = hechoBuilderSelector;
-  }
 
   @Override
   public ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO) {
@@ -86,27 +79,22 @@ public class ColeccionService implements IColeccionService {
         .map(this::mapearFuente)
         .forEach(coleccionCreada::agregarFuente);
 
-    // Carga los hechos
-    coleccionCreada.getFuentes().forEach(fuente -> {
-      List<Hecho> hechos = this.hechoBuilderSelector
-          .construirHechosDesdeFuente(fuente, this.obtenerHechosDesdeFuente(fuente));
-      hechos.forEach(hecho -> {
-        this.hechoRepository.save(hecho);
-        coleccionCreada.agregarHecho(hecho);
-      });
-    });
+    // Carga los hechos de las fuentes
+    coleccionCreada.agregarHechosDeFuente();
 
+    // Guarda en sus repos y retorna el dto
+    coleccionCreada.getHechos().forEach(hechoRepository::save);
     this.coleccionRepository.save(coleccionCreada);
     return this.coleccionOutputDto(coleccionCreada);
   }
 
   @Override
-  public ColeccionOutputDTO obtenerColeccionPorId(Long id) {
+  public ColeccionOutputDTO obtenerColeccionPorId(String id) {
     return this.coleccionOutputDto(this.coleccionRepository.findById(id));
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(Long id) {
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id) {
     return this.coleccionRepository
         .findById(id)
         .getHechos()
@@ -114,6 +102,8 @@ public class ColeccionService implements IColeccionService {
         .map(this::hechoToDto)
         .collect(Collectors.toList());
   }
+
+
 
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
@@ -163,7 +153,7 @@ public class ColeccionService implements IColeccionService {
   private FuenteDTO fuenteToDto(Fuente fuente) {
     FuenteDTO fuenteDto = new FuenteDTO();
     fuenteDto.setTipo(fuente.getTipo());
-    if  (fuente instanceof FuenteEstatica) {
+    if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
       fuenteDto.setArchivo(((FuenteEstatica) fuente).getArchivo().getNombre());
     } else if (fuente instanceof FuenteProxy) {
       fuenteDto.setProxy(((FuenteProxy) fuente).getProxy());
@@ -205,86 +195,57 @@ public class ColeccionService implements IColeccionService {
   }
 
   private Fuente mapearFuente(FuenteDTO dto) {
-    return switch (dto.getTipo()) {
-      case "estatica" -> new FuenteEstatica(Archivo.builder().nombre(dto.getArchivo()).build());
-      case "dinamica" -> new FuenteDinamica();
-      case "proxy"    -> new FuenteProxy(dto.getProxy());
-      default         -> throw new IllegalArgumentException("Tipo de fuente inválido");
-    };
-  }
-
-
-  // CONSULTAS A LOS PROYECTOS
-  private List<HechoInputDTO> obtenerHechosDesdeFuente(Fuente fuente) {
-    if (fuente instanceof FuenteEstatica fuenteEstatica) {
-      return webClientEstatica
-          .get()
-          .uri("/{archivo}/hechos", fuenteEstatica.getArchivo().getNombre())
-          .retrieve()
-          .bodyToFlux(HechoInputDTO.class)
-          .collectList()
-          .block();
-    } else if (fuente instanceof FuenteDinamica) {
-      return webClientDinamica
-          .get()
-          .uri("/hechos")
-          .retrieve()
-          .bodyToFlux(HechoInputDTO.class)
-          .collectList()
-          .block();
-    } else if (fuente instanceof FuenteProxy fuenteProxy) {
-      return webClientProxy
-          .get()
-          .uri("/{proxyId}/hechos", fuenteProxy.getProxy())
-          .retrieve()
-          .bodyToFlux(HechoInputDTO.class)
-          .collectList()
-          .block();
+    switch (dto.getTipo()) {
+      case "estatica":
+        if (dto.getArchivo() != null) {
+          fuenteEstatica.setArchivo(Archivo.builder().nombre(dto.getArchivo()).build());
+        } else {
+          fuenteEstatica.setArchivo(null);
+        }
+        return fuenteEstatica;
+      case "dinamica":
+        return  fuenteDinamica;
+      case "proxy":
+        fuenteProxy.setProxy(dto.getProxy());
+        return fuenteProxy;
+      default:
+        throw new IllegalArgumentException("Tipo de fuente invalido");
     }
-    throw new IllegalArgumentException("Fuente no soportada");
   }
 
 
 
 
   // REFRESCO COLECCIONES CADA 1 HORA
+  @Override
   public Mono<Void> refrescarColecciones() {
 
-    FuenteDinamica fuenteDinamica = new FuenteDinamica();
-    FuenteEstatica fuenteEstatica = new FuenteEstatica();
+    this.refrescarPorCriterios();
 
-    List<Hecho> hechosDinamicosActualizados = obtenerHechosRecientes(webClientDinamica, "localhost:8081/fuenteDinamica", fuenteDinamica);
-    this.coleccionRepository.findByFuente(fuenteDinamica)
-        .forEach(coleccion -> {
-          assert hechosDinamicosActualizados != null;
-          hechosDinamicosActualizados.forEach(coleccion::agregarHecho);
-        });
-
-    List<Hecho> hechosEstaticosActualizados = obtenerHechosRecientes(webClientEstatica, "localhost:8080/fuenteEstatica", fuenteEstatica);
-    this.coleccionRepository.findByFuente(fuenteEstatica)
-        .forEach(coleccion -> {
-          assert hechosEstaticosActualizados != null;
-          hechosEstaticosActualizados.forEach(coleccion::agregarHecho);
-        });
+    refrescarEn(fuenteDinamica);
+    fuenteEstatica.setArchivo(null); // para que refresque en fuenteEstatica general sin archivo
+    refrescarEn(fuenteEstatica);
 
     return Mono.empty();
   }
 
-  private List<Hecho> obtenerHechosRecientes(WebClient webClient, String baseUrl, Fuente fuente) {
-    LocalDateTime fechaAlta = LocalDateTime.now().minusHours(1);
-    String fechaAltaStr = fechaAlta.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME); //año-mes-diaThora
-    String path = baseUrl + "/hechos";
+  private void refrescarEn(Fuente fuente) {
+    List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente);
+    this.hechoRepository.saveVarios(hechosActualizados);
+    this.coleccionRepository.findByFuente(fuente)
+        .forEach(coleccion -> {
+          if (hechosActualizados != null) {
+            hechosActualizados.forEach(coleccion::agregarHecho);
+            this.coleccionRepository.save(coleccion);
+          }
+        });
+  }
 
-    List<HechoInputDTO> hechosDto = webClient.get()
-        .uri(uriBuilder -> uriBuilder
-            .path(path)
-            .queryParam("fechaAlta", fechaAltaStr)
-            .build())
-        .retrieve()
-        .bodyToFlux(HechoInputDTO.class)
-        .collectList()
-        .block();
-    return this.hechoBuilderSelector.construirHechosDesdeFuente(fuente, hechosDto);
+  private void refrescarPorCriterios() {
+    this.coleccionRepository.findByCambioCriterio().forEach(coleccion -> {
+      coleccion.revalidarPorCriterio();
+      this.coleccionRepository.save(coleccion);
+    });
   }
 }
 

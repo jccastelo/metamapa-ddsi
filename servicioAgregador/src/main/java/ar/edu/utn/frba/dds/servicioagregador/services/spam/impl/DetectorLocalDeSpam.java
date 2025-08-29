@@ -1,20 +1,38 @@
 package ar.edu.utn.frba.dds.servicioagregador.services.spam.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.services.spam.DetectorDeSpam;
+import jakarta.annotation.PostConstruct;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
 import java.util.Set;
 
 @Component
 public class DetectorLocalDeSpam implements DetectorDeSpam {
-  private final Set<String> palabrasProhibidas = Set.of(
-      "dinero rápido", "click aquí", "compra ya", "100% garantizado", "hazte rico", "oferta", "promoción",
-      "descuento", "urgente", "gana dinero", "haz clic aquí", "compra ahora", "sin costo", "crédito fácil",
-      "préstamo inmediato", "regalo", "exclusivo", "limitado", "solo hoy", "ganador", "premio", "sin compromiso",
-      "suscríbete", "sexo", "viagra", "casino", "apuestas", "criptomonedas", "bitcoin", "transferencia bancaria",
-      "tarjeta de crédito", "acceso inmediato", "reembolso", "seguro gratis", "sin intereses", "inversión segura",
-      "http://", "bit.ly"
-  );
+  private Set<String> palabrasProhibidas;
+
+  @PostConstruct
+  public void cargarPalabrasProhibidas() {
+    this.palabrasProhibidas = new HashSet<>();
+    try {
+      BufferedReader reader = new BufferedReader(
+          new InputStreamReader(
+              new ClassPathResource("static/palabras-prohibidas.txt").getInputStream(),
+              StandardCharsets.UTF_8
+          )
+      );
+      String linea;
+      while ((linea = reader.readLine()) != null) {
+        this.palabrasProhibidas.add(linea);
+      }
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
 
   @Override
   public boolean esSpam(String texto) {

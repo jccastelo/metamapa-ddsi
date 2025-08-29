@@ -33,6 +33,22 @@ public class HechoRepository implements IHechoRepository {
   }
 
   @Override
+  public List<Hecho> saveVarios(List<Hecho> hechos) {
+    List<Hecho> guardados = new ArrayList<>();
+    for (Hecho hecho : hechos) {
+      if (hecho.getId() == null) {
+        hecho.setId(this.obtenerProximaId());
+        this.hechos.add(hecho);
+      } else {
+        this.hechos.remove(this.findById(hecho.getId()));
+        this.hechos.add(hecho);
+      }
+      guardados.add(hecho);
+    }
+    return guardados;
+  }
+
+  @Override
   public List<Hecho> findAll() {
     return this.hechos;
   }

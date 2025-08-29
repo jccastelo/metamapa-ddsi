@@ -14,8 +14,6 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaReposi
 import ar.edu.utn.frba.dds.servicioagregador.services.hechoBuilder.HechoBuilderStrategy;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 

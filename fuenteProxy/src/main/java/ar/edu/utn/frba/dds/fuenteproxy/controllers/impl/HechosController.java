@@ -1,71 +1,60 @@
 package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 
-import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
-import ar.edu.utn.frba.dds.fuenteproxy.services.impl.ApiServiceLocator;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaDesastresNaturales;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaMetamapa;
+import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.HechoService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 import ar.edu.utn.frba.dds.fuenteproxy.services.impl.SeederService;
-import ar.edu.utn.frba.dds.fuenteproxy.services.impl.apiService.IapiAConsumirService;
+import jakarta.websocket.server.PathParam;
 import java.util.List;
-import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.function.client.WebClient;
 
 @RestController
-@RequestMapping("/servicioFuenteProxy")
+@RequestMapping("/fuenteproxy")
 public class HechosController {
   private final SeederService seederService;
+  @Autowired
   private final IFuenteService fuenteService;
-  private final HechoService hechoService;
-  private final ApiServiceLocator serviceLocator;
-  public HechosController(SeederService seederService, HechoService hechoService, IFuenteService fuenteService,ApiServiceLocator serviceLocator) {
+  public HechosController(SeederService seederService, IFuenteService fuenteService) {
     this.seederService = seederService;
-    this.serviceLocator = serviceLocator;
+    this.seederService.init();
     this.fuenteService = fuenteService;
-    this.hechoService = hechoService;
   }
-  @GetMapping("/iniciarRepoFuentes")
-  public String iniciarRepoFuentes(){
-    seederService.init();
-    return "Inicio de repositorio de pruebas exitoso";
-  }
-  @GetMapping("/{idFuente}/hechos")
-  public List<HechoOutputDTO> getAllHechos(
-      @PathVariable String idFuente,
-      @RequestParam(required = false) Integer page,
-      @RequestParam(required = false) Integer per_page){
-    Fuente fuente = fuenteService.buscarPorID(Long.valueOf(idFuente));
-    IapiAConsumirService servicio = serviceLocator.obtenerServicioDeFuente(fuente);
+  @GetMapping("/hechos")
+  //todo agregar request param categoría, fecha_reporte_desde, fecha_reporte_hasta, DIRECCIONDELAFUENTE, TIPOFUENTE, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion.
+  public List<HechoOutputDTO> obtenerHechos(@RequestParam String direccionDeLaFuente,
+                                            @RequestParam String tipoFuente){
 
-    if (page != null && per_page != null) {
-      return servicio.getHechosPorPagina(page, per_page, fuente);
-    } else {
-      return servicio.getAllHechos(fuente);
+    Fuente fuenteSolicitada = fuenteService.buscarPorDireccion(direccionDeLaFuente);//O por id, elegir bien como me mandan desde agregador
+
+    return fuenteSolicitada.importarHechos();
+
+    /*if(miEstrategia.obtenerHechosDeFuente().isEmpty()){
+      System.out.printf("Lista Vacia");
+      return null;
     }
-    //return serviceLocator.obtenerServicioDeFuente(fuente).getAllHechos(fuente);
+
+    else return miEstrategia.obtenerHechosDeFuente();
+    //return null;*/
   }
-  @GetMapping("/miServicio")
-  public MetamapaResponseDTO obtenerHechosLocales(){
-    MetamapaResponseDTO response = new MetamapaResponseDTO();
-    List<HechoOutputDTO> hechos = hechoService.buscarTodos()
-        .stream()
-        .map(this::hechoOutputDTO)
-        .collect(Collectors.toList()); // Si es un Stream
-    response.setHechos(hechos);
-    return response;
-  }
-  public HechoOutputDTO hechoOutputDTO(Hecho input){
-    HechoOutputDTO hechoDTO = new HechoOutputDTO();
-    //todo Por ahora hecho output dto es igual al input de la api, falta darle el formato que queramos
-    hechoDTO.setId(input.getId());
-    hechoDTO.setTitulo(input.getTitulo());
-    hechoDTO.setDescripcion(input.getDescripcion());
-    return hechoDTO;
+  //@GetMapping("/colecciones")
+  //@GetMapping("/colecciones/{identificador}/hechos")
+  //@PostMapping("/solicitudes")
+  @PostMapping("/hechosEliminados")
+  public void eliminarUnHecho(@RequestParam String titulo,
+                              @RequestParam Long id){
+
   }
 }
