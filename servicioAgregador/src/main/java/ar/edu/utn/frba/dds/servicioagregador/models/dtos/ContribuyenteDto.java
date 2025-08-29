@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDate;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -12,5 +14,5 @@ import lombok.NoArgsConstructor;
 public class ContribuyenteDto {
   private String nombre;
   private String apellido;
-  // fecha de nacimiento
+  private LocalDate fechaDeNacimiento;
 }

@@ -11,7 +11,14 @@ public class Filtrador {
   public List<Hecho> filtrar(Coleccion coleccion, Filtro filtro) {
     return coleccion.getHechos()
         .stream()
-        .filter(hecho -> filtro.cumpleFiltro(hecho))
+        .filter(filtro::cumpleFiltro)
+        .collect(Collectors.toList());
+  }
+
+  public List<Hecho> filtrar(List<Hecho> hechos, Filtro filtro) {
+    return hechos
+        .stream()
+        .filter(filtro::cumpleFiltro)
         .collect(Collectors.toList());
   }
 }

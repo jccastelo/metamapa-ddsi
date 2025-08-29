@@ -7,9 +7,10 @@ import java.util.List;
 
 
 public interface Fuente {
-  public void setID (Long unID);
+
   public List<HechoOutputDTO> importarHechos();
-  public Long getId();
+
   public EstrategiaImportacionProxy getEstrategia();
+
   public String getDireccionDeLaFuente();
 }

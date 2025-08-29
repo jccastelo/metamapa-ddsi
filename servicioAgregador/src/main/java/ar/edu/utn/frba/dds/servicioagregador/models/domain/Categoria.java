@@ -6,7 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Categoria {
-  Long id;
+  private String id;
   private String nombre;
 
   public Categoria(String nombre) {

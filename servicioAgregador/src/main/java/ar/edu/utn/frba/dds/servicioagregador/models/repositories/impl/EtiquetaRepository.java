@@ -22,9 +22,8 @@ public class EtiquetaRepository implements IEtiquetaRepository {
   }
 
   @Override
-  public Etiqueta findById(Long id) {
+  public Etiqueta findById(String id) {
     return etiquetas.stream().filter(e -> e.getId().equals(id)).findFirst().orElse(null);
-
   }
 
 

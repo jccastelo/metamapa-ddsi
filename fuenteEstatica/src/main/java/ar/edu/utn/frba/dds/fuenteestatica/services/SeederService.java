@@ -14,12 +14,23 @@ import org.springframework.stereotype.Service;
 public class SeederService {
   @Autowired
   IHechoRepository repositorioDeHechos;
-  IFuenteEstaticaRepository repositorioDeFuentes;
+  //IFuenteEstaticaRepository repositorioDeFuentes;
   public void init(){
     Archivo archivoNuevo = new Archivo("desastres_sanitarios_contaminacion_argentina.csv", 1024);
     EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
-    FuenteEstatica miFuente = new FuenteEstatica("src/recursos/",miEstrategia);
-    repositorioDeFuentes.save(miFuente);
+    FuenteEstatica miFuente = new FuenteEstatica("static", miEstrategia);
+    //repositorioDeFuentes.save(miFuente);
+
+    for (Hecho hechoImportado : miFuente.importarHechos()) {
+      repositorioDeHechos.save(hechoImportado);
+    }
+  }
+
+  public void init2(){
+    Archivo archivoNuevo = new Archivo("desastres_naturales_argentina.csv", 1024);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
+    FuenteEstatica miFuente = new FuenteEstatica("static", miEstrategia);
+    //repositorioDeFuentes.save(miFuente);
 
     for (Hecho hechoImportado : miFuente.importarHechos()) {
       repositorioDeHechos.save(hechoImportado);

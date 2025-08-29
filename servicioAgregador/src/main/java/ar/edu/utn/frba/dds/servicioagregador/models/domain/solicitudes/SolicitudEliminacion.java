@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @Getter
 public class SolicitudEliminacion {
-  private Long id;
+  private String id;
   private Contribuyente solicitante;
   private Hecho hechoAEliminar;
   private MotivoSolicitud motivoSolicitud;
@@ -30,19 +30,19 @@ public class SolicitudEliminacion {
     this.fechaSolicitud = LocalDateTime.now();
   }
 
-  public void aceptarSolicitud(LocalDateTime fechaDeRevision, Administrador administrador) {
+  public void aceptarSolicitud(Administrador administrador) {
     this.hechoAEliminar.setEstaEliminado(true);
-    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.CONFIRMADA, administrador, fechaDeRevision));
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.CONFIRMADA, administrador));
   }
 
-  public void rechazarSolicitud(LocalDateTime fechaDeRevision, Administrador administrador) {
+  public void rechazarSolicitud(Administrador administrador) {
     this.hechoAEliminar.setEstaEliminado(false);
-    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, administrador, fechaDeRevision));
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, administrador));
   }
 
-  public void rechazarPorSpam(LocalDateTime fechaDeRevision) {
+  public void rechazarPorSpam() {
     this.hechoAEliminar.setEstaEliminado(false);
-    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA, fechaDeRevision));
+    this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA));
   }
 
   public PosibleEstado getEstadoSolicitudActual() {

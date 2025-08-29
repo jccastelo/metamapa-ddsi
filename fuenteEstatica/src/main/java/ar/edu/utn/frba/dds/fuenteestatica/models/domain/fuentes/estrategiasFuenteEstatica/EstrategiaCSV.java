@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.estrategiasFuenteEstatica;
 
-import ar.edu.utn.frba.dds.fuenteestatica.models.domain.dtos.input.HechoFormatoOriginal;
+import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.input.HechoFormatoOriginal;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Categoria;
@@ -15,6 +15,7 @@ import lombok.Setter;
 
 import java.io.FileReader;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,14 +31,19 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
   public List<Hecho> leerArchivo(String rutaFuente) {
     List<Hecho> hechosImportados = new ArrayList<>();
     String rutaCompleta = rutaFuente + "/" + archivo.getNombre();
-    try (FileReader reader = new FileReader(rutaCompleta)) {
+    try (var input = getClass().getClassLoader().getResourceAsStream(rutaCompleta)) {
+      if (input == null) {
+        //throw new ErrorImportacionCSVException("No se encontró el archivo en el classpath: " + rutaCompleta);
+      }
+
+      var reader = new java.io.InputStreamReader(input);
       CsvToBean<HechoFormatoOriginal> csvToBean = new CsvToBeanBuilder<HechoFormatoOriginal>(reader)
           .withType(HechoFormatoOriginal.class)
           .withIgnoreLeadingWhiteSpace(true)
           .withThrowExceptions(false)
           .build();
-      int contador = 0;
 
+      int contador = 0;
       DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
       for (HechoFormatoOriginal hechoLeido : csvToBean) {
@@ -46,9 +52,11 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         contador++;
         if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;
       }
+
     } catch (Exception e) {
       throw new ErrorImportacionCSVException(e);
     }
+
     return hechosImportados;
   }
 
@@ -59,7 +67,7 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
     Hecho hechoNuevo = new Hecho(hechoLeido.getTitulo());
     hechoNuevo.setUbicacion(nuevaUbi);
     hechoNuevo.setCategorias(List.of(nuevaCategoria));
-    hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(), formatter));
+    hechoNuevo.setFechaAcontecimiento(LocalDate.parse(hechoLeido.getFechaDelHecho(), formatter).atStartOfDay());
     hechoNuevo.setOrigen(Origen.DATASET);
     hechoNuevo.setArchivoOrigen(this.getArchivo());
     return hechoNuevo;

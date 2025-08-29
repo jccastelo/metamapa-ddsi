@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.headers.Authorization;
 import java.io.IOException;
@@ -22,11 +23,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
   //private Authorization accessToken;
   private final String accessTokenString;
-  private final WebClient webClient;
+  private WebClient webClient;
   public EstrategiaDesastresNaturales(WebClient webClient1) {
-
     Properties props = new Properties();
-
     try {
       props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
       this.accessTokenString = props.getProperty("desastres_auto");
@@ -48,15 +47,16 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
     hechoDTO.setId(inputOriginal.getId());
     hechoDTO.setTitulo(inputOriginal.getTitulo());
     hechoDTO.setDescripcion(inputOriginal.getDescripcion());
-    hechoDTO.setCategoria(inputOriginal.getCategoria());
+    hechoDTO.setCategoriasId(List.of(inputOriginal.getCategoria()));
     hechoDTO.setLatitud(inputOriginal.getLatitud());
     hechoDTO.setLongitud(inputOriginal.getLongitud());
     hechoDTO.setFechaAcontecimiento(inputOriginal.getFecha_hecho());
     hechoDTO.setFechaDeCarga(inputOriginal.getCreated_at());
+    hechoDTO.setEstaEliminado(false);
     return hechoDTO;
   }
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio) {
+  public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio, Proxy proxy) {
     WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
 
     AtomicInteger page = new AtomicInteger(1);
@@ -67,7 +67,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
 
     do {
       Integer paginaActual = page.get();
-      listaDePagina = webClient
+      listaDePagina = this.webClient
           .get()
           .uri(uriBuilder -> uriBuilder
               .path("/api/desastres")
@@ -83,6 +83,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
           .block();
 
       if (listaDePagina != null) {
+        listaDePagina.forEach(h -> h.setProxy(proxy.getNombre()));
         listaCompleta.addAll(listaDePagina);
         page.incrementAndGet();
       }

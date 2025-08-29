@@ -8,12 +8,15 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class CategoriaRepository implements ICategoriaRepository {
   private List<Categoria> categorias;
 
-  private Long obtenerProximaId() { return (long) (categorias.size() + 1); }
+  private String obtenerProximaId() {
+    return UUID.randomUUID().toString().replace("-", "");
+  }
 
   @Override
   public Categoria save(Categoria categoria) {
@@ -33,7 +36,7 @@ public class CategoriaRepository implements ICategoriaRepository {
   }
 
   @Override
-  public Categoria findById(Long id) {
+  public Categoria findById(String id) {
     return categorias.stream().filter(c -> c.getId().equals(id)).findFirst().orElse(null);
   }
 

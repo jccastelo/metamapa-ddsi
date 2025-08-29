@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.fuenteestatica.models.domain.dtos.input;
+package ar.edu.utn.frba.dds.fuenteestatica.models.dtos.input;
 
 
 import com.opencsv.bean.CsvBindByName;

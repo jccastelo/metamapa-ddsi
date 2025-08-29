@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 public class SolicitudEliminacionInputDto {
-  private Long hechoId;
+  private String hechoId;
   private ContribuyenteDto contribuyente;
   private String motivo;
 }

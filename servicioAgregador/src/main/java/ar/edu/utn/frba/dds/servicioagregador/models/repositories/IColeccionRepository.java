@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.repositories;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,5 +13,7 @@ public interface IColeccionRepository {
   Coleccion findById(String id);
   List<Coleccion> findByFuente(Fuente fuente);
   List<Coleccion> findByCambioCriterio();
+  List<Coleccion> findUpdated(LocalDateTime fecha);
   void delete(Coleccion coleccion);
+  void deleteById(String id);
 }

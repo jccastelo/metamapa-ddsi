@@ -1,0 +1,342 @@
+@startuml
+' CLASES, INTERFACES Y ENUMS '
+
+interface AlgoritmoDeConsenso {
+    + consensuarHechos(coleccionAConsensuar:Coleccion):List<Hechos>
+}
+
+class MultiplesMenciones implements AlgoritmoDeConsenso {
+    + consensuarHechos(coleccionAConsensuar:Coleccion):List<Hechos>
+}
+
+class MayoriaSimple implements AlgoritmoDeConsenso {
+    + consensuarHechos(coleccionAConsensuar:Coleccion):List<Hechos>
+}
+
+class Absoluta implements AlgoritmoDeConsenso {
+    + consensuarHechos(coleccionAConsensuar:Coleccion):List<Hechos>
+}
+
+enum ModoNavegacion{
+    IRRESTRICTA,
+    CURADA
+}
+
+class Coleccion {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - criterios:CriterioDePertenencia
+    - fuente:List<Fuente>
+    - hechos:List<Hecho>
+    - algoritmoDeConsenso:AlgoritmoDeConsenso
+    - hechosConsensuados:List<Hecho>
+    - ultimaModificacion:LocalDateTime
+    --
+    + obtenerHechos(modoNavegacion:ModoNavegacion)
+    + filtrarPor(filtro:Filtro):List<Hecho>
+    + agregarHecho(hecho:Hecho):void
+    + agregarFuente(fuente:Fuente):void
+    + revalidarPorCriterio():void
+    + consensuarHechos():void
+    + actualizarUltimaModificacion():void
+    - limpiarHechos():void
+}
+
+interface ICriterioDePertenencia {
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioCategoria {
+    - categoria:Categoria
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioFecha {
+    - rangoFechas:RangoFechas
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioUbicacion {
+    - ubicacion:Ubicacion
+    --
+    + cumpleCriterio(hecho:Hecho):Boolean
+}
+
+class CriterioDePertenencia {
+    - criterios:List<ICriterioDePertenencia>
+    - fueModificado:Boolean
+    --
+    + agregarCriterio(criterio:ICriterioDePertenencia):void
+    + removerCriterio(criterio:ICriterioDePertenencia):void
+    + cumpleCriterios(hecho:Hecho):Boolean
+}
+
+class Hecho {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - categoria:List<Categoria>
+    - contenidoMultimedia:List<ContenidoMultimedia>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDateTime
+    - fechaDeCarga:LocalDateTime
+    - origen:Origen
+    - estaEliminado:Boolean
+    - etiquetas:List<Etiqueta>
+    - contribuyente:Contribuyente
+    - archivoDeOrigen:Archivo
+    - proxy:Proxy
+    - fuente:Fuente
+    --
+    + contieneTexto(texto:String):Boolean
+    + agregarCategoria(categoria:String):void
+    + agregarEtiqueta(etiqueta:String):void
+}
+
+class Ubicacion {
+    - coordenadas:Coordenadas
+    - provincia:String
+    - localidad:String
+    - calle:String
+    - altura:Integer
+    --
+    + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Coordenadas {
+    - latitud:Double
+    - longitud:Double
+    --
+    + estaCercaDe((otrasCoordenadas:Coordenadas, kmALaRedonda:Double):Boolean
+    - formulaHavershine(otrasCoordenadas:Coordenadas):Double
+}
+
+class Categoria {
+    - id:String
+    - nombre:String
+}
+
+class Etiqueta {
+    - id:String
+    - titulo:String
+}
+
+enum Origen {
+    MANUAL
+    DATASET
+    CONTRIBUYENTE
+}
+
+class ContenidoMultimedia {
+    - path:String
+    - descripcion:String
+    - tipoDeContenido:TipoDeContenido
+}
+
+enum TipoDeContenido {
+    FOTO
+    VIDEO
+    AUDIO
+    TEXTO
+}
+
+
+class Filtro {
+    - categorias:List<Categoria>
+    - ubicacion:Ubicacion
+    - rangoFechasAcontecimiento:RangoFechas
+    - rangoFechasCarga:RangoFechas
+    - etiquetas:List<Etiqueta>
+    --
+    + cumpleFiltro(hecho:Hecho):Boolean
+    + agregarCategoria(categoria:Categoria):void
+    + agregarEtiqueta(etiqueta:Etiqueta):void
+}
+
+class Filtrador {
+    --
+    + filtrar(coleccion:Coleccion, filtro:Filtro):List<Hecho>
+}
+
+class RangoFechas {
+    - fechaInicial:LocalDateTime
+    - fechaFinal:LocalDateTime
+    --
+    + estaEntre(fecha:LocalDateTime):Boolean
+}
+
+interface Fuente {
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteEstatica implements Fuente {
+    - tipo:String
+    - archivo:Archivo
+    - fuenteEstaticaAdapter:FuenteEstaticaAdapter
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteDinamica implements Fuente {
+    - tipo:String
+    - fuenteDinamicaAdapter:FuenteDinamicaAdapter
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteProxy implements Fuente {
+    - tipo:String
+    - proxy:Proxy
+    - fuenteProxyAdapter:FuenteProxyAdapter
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteEstaticaAdapter {
+    - webClient:WebClient
+    - baseUrl:String
+    - mapper:HechoEstaticoMapper
+    --
+    + importarHechos(archivo:Archivo):List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteDinamicaAdapter {
+    - webClient:WebClient
+    - baseUrl:String
+    - mapper:HechoDinamicoMapper
+    --
+    + importarHechos():List<Hecho>
+    + importarHechosRecientes():List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class FuenteProxyAdapter {
+    - webClient:WebClient
+    - baseUrl:String
+    - mapper:HechoProxyMapper
+    --
+    + importarHechos(proxy:Proxy):List<Hecho>
+    + eliminarHecho(hecho:Hecho):void
+}
+
+class Archivo{
+    - nombre:String
+    - tamanioEnBytes:Integer
+}
+
+class Contribuyente {
+    - nombre:String
+    - apellido:String
+    - fechaDeNacimiento:LocalDate
+    --
+    + edad:Integer
+}
+
+class Proxy {
+    - nombre:String
+}
+
+class Administrador {
+    - nombre:String
+    - apellido:String
+}
+
+class SolicitudDeEliminacion {
+    - id:String
+    - solicitante:Contribuyente
+    - hechoAEliminar:Hecho
+    - motivoSolicitud:MotivoSolicitud
+    - fechaAlta:LocalDateTime
+    - estadosDeSolicitud:List<EstadoSolicitud>
+    --
+    + aceptarSolicitud(administrador:Administrador):void
+    + rechazarSolicitud(administrador:Administrador):void
+    + rechazarPorSpam():void
+    + getEstadoSolicitudActual():PosibleEstado
+    + getFechaUltimaRevision():LocalDateTime
+    + getUltimoEstadoSolicitud():EstadoSolicitud
+}
+
+class EstadoSolicitud {
+    - posibleEstado:PosibleEstado
+    - administrador:Administrador
+    - fechaDeRevision:LocalDateTime
+}
+
+enum PosibleEstado {
+    PENDIENTE
+    CONFIRMADA
+    RECHAZADA
+}
+
+class MotivoSolicitud {
+    - descripcion:String
+    --
+    - checkearLargoMotivo(motivo):void
+}
+
+' RELACIONES '
+
+Coleccion --> "*" Fuente
+Coleccion --> "*" Hecho
+Coleccion --> CriterioDePertenencia
+Coleccion --> AlgoritmoDeConsenso
+Coleccion ..> ModoNavegacion
+
+Filtrador ..> Filtro
+Filtrador ..> Coleccion
+
+Filtro ..> Hecho
+Filtro --> "*" RangoFechas
+
+Fuente ..> Hecho
+
+FuenteEstatica --> Archivo
+FuenteEstatica --> FuenteEstaticaAdapter
+FuenteDinamica --> FuenteDinamicaAdapter
+FuenteProxy --> Proxy
+FuenteProxy --> FuenteProxyAdapter
+
+Hecho --> Origen
+Hecho --> Ubicacion
+Ubicacion --> Coordenadas
+Hecho --> Contribuyente
+Hecho --> ContenidoMultimedia
+Hecho --> Archivo
+Hecho --> Categoria
+Hecho --> Etiqueta
+Hecho --> Proxy
+Hecho --> Fuente
+ContenidoMultimedia --> TipoDeContenido
+
+CriterioDePertenencia ..> Hecho
+CriterioDePertenencia --> "*" ICriterioDePertenencia
+CriterioCategoria ..|> ICriterioDePertenencia
+CriterioFecha ..|> ICriterioDePertenencia
+CriterioUbicacion ..|> ICriterioDePertenencia
+
+CriterioFecha --> RangoFechas
+
+SolicitudDeEliminacion --> "*" EstadoSolicitud
+EstadoSolicitud --> PosibleEstado
+EstadoSolicitud --> Administrador
+SolicitudDeEliminacion --> Contribuyente
+SolicitudDeEliminacion --> Hecho
+SolicitudDeEliminacion --> MotivoSolicitud
+
+@enduml

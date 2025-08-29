@@ -15,12 +15,15 @@ usecase "Importar hechos " as ImportarCSV
 usecase "Aceptar o rechazar  solicitud de eliminacion" as GestionarEliminacion
 usecase "Gestionar Coleccion" as GestionarColeccion
 usecase "Revisar y etiquetar hechos" as RevisarEtiquetar
+usecase "Elegir modo de navegacion" as ElegirModoNavegacion
 
 Contribuyente -- SubirHechos
 Contribuyente -- SolicitarEliminacion
 Contribuyente -- VisualizarHechos
+Contribuyente -- ElegirModoNavegacion
 
 Visualizador -- VisualizarHechos
+Visualizador -- ElegirModoNavegacion
 
 
 Administrador -- ConfigurarCriterios

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputD
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,4 +14,5 @@ public interface IColeccionService {
   Mono<Void> refrescarColecciones();
   public ColeccionOutputDTO obtenerColeccionPorId(String id);
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id);
+  void consensuarColecciones(LocalDateTime fecha);
 }

@@ -9,8 +9,8 @@ import java.util.Optional;
 public interface ISolicitudRepository {
   SolicitudEliminacion save(SolicitudEliminacion solicitud);
   List<SolicitudEliminacion> findAll();
-  SolicitudEliminacion findById(Long id);
-  List<EstadoSolicitud> findEstadosByIdSolicitud(Long idSolicitud);
-  List<EstadoSolicitud> findEstadosPendientesByIdSolicitud(Long idSolicitud);
+  SolicitudEliminacion findById(String id);
+  List<EstadoSolicitud> findEstadosByIdSolicitud(String idSolicitud);
+  List<EstadoSolicitud> findEstadosPendientesByIdSolicitud(String idSolicitud);
 }
 

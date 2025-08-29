@@ -7,6 +7,6 @@ public interface IEtiquetaRepository {
 
   Etiqueta save(Etiqueta etiqueta);
   List<Etiqueta> findAll();
-  Etiqueta findById(Long id);
+  Etiqueta findById(String id);
   void delete(Etiqueta etiqueta);
 }

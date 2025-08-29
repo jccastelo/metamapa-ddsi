@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -57,8 +58,21 @@ public class ColeccionRepository implements IColeccionRepository {
   }
 
   @Override
+  public List<Coleccion> findUpdated(LocalDateTime fecha) {
+    return this.colecciones
+        .stream()
+        .filter(coleccion -> coleccion.getUltimaModificacion().isAfter(fecha))
+        .collect(Collectors.toList());
+  }
+
+  @Override
   public void delete(Coleccion coleccion) {
     this.colecciones.remove(coleccion);
+  }
+
+  @Override
+  public void deleteById(String id) {
+    this.delete(this.findById(id));
   }
   
   private String obtenerProximaId() {

@@ -8,5 +8,5 @@ public interface IHechoRepository {
   Hecho save (Hecho hecho);
   List<Hecho> saveVarios(List<Hecho> hechos);
   List<Hecho> findAll();
-  Hecho findById(Long id);
+  Hecho findById(String id);
 }

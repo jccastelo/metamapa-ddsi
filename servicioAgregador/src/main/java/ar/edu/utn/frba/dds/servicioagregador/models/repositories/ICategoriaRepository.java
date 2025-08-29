@@ -7,6 +7,6 @@ import java.util.Optional;
 public interface ICategoriaRepository {
   Categoria save(Categoria categoria);
   List<Categoria> findAll();
-  Categoria findById(Long id);
+  Categoria findById(String id);
   void delete(Categoria categoria);
 }

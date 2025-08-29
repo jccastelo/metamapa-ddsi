@@ -20,7 +20,7 @@ public class FuenteDinamica implements Fuente {
 
   @Override
   public List<Hecho> importarHechos() {
-    return null; //TODO
+    return null;
   }
 
 
