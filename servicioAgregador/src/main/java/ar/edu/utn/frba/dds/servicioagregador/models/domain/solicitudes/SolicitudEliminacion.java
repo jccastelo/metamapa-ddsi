@@ -19,6 +19,7 @@ public class SolicitudEliminacion {
   private MotivoSolicitud motivoSolicitud;
   private LocalDateTime fechaSolicitud;
   private List<EstadoSolicitud> estadosDeSolicitud;
+  private Boolean esSpam;
 
 
   public SolicitudEliminacion(Contribuyente solicitante, Hecho hechoAEliminar, MotivoSolicitud motivoSolicitud) {
@@ -28,6 +29,7 @@ public class SolicitudEliminacion {
     this.estadosDeSolicitud = new ArrayList<>();
     this.estadosDeSolicitud.add(new EstadoSolicitud());
     this.fechaSolicitud = LocalDateTime.now();
+    this.esSpam = false;
   }
 
   public void aceptarSolicitud(Administrador administrador) {
@@ -42,6 +44,7 @@ public class SolicitudEliminacion {
 
   public void rechazarPorSpam() {
     this.hechoAEliminar.setEstaEliminado(false);
+    this.esSpam = true;
     this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA));
   }
 

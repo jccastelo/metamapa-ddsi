@@ -1,0 +1,80 @@
+@startuml
+
+class Hecho {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - categoria:List<Categoria>
+    - contenidoMultimedia:List<ContenidoMultimedia>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDateTime
+    - fechaDeCarga:LocalDateTime
+    - origen:Origen
+    - estaEliminado:Boolean
+    - etiquetas:List<Etiqueta>
+    - contribuyente:Contribuyente
+    - archivoDeOrigen:Archivo
+    - proxy:Proxy
+    - fuente:Fuente
+    --
+    + contieneTexto(texto:String):Boolean
+    + agregarCategoria(categoria:String):void
+    + agregarEtiqueta(etiqueta:String):void
+}
+
+class Coleccion {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - criterios:CriterioDePertenencia
+    - fuente:List<Fuente>
+    - hechos:List<Hecho>
+    - algoritmoDeConsenso:AlgoritmoDeConsenso
+    - hechosConsensuados:List<Hecho>
+    - ultimaModificacion:LocalDateTime
+    --
+    + obtenerHechos(modoNavegacion:ModoNavegacion)
+    + filtrarPor(filtro:Filtro):List<Hecho>
+    + agregarHecho(hecho:Hecho):void
+    + agregarFuente(fuente:Fuente):void
+    + revalidarPorCriterio():void
+    + consensuarHechos():void
+    + actualizarUltimaModificacion():void
+    - limpiarHechos():void
+}
+
+class SolicitudDeEliminacion {
+    - id:String
+    - solicitante:Contribuyente
+    - hechoAEliminar:Hecho
+    - motivoSolicitud:MotivoSolicitud
+    - fechaAlta:LocalDateTime
+    - estadosDeSolicitud:List<EstadoSolicitud>
+    --
+    + aceptarSolicitud(administrador:Administrador):void
+    + rechazarSolicitud(administrador:Administrador):void
+    + rechazarPorSpam():void
+    + getEstadoSolicitudActual():PosibleEstado
+    + getFechaUltimaRevision():LocalDateTime
+    + getUltimoEstadoSolicitud():EstadoSolicitud
+}
+
+class EstadisticaColeccion {
+    - coleccion:Coleccion
+    --
+    + provinciaConMasHechos():Ubicacion
+}
+
+class EstadisticaSolicitudes {
+    - solicitudes:List<SolicitudDeEliminacion>
+}
+
+class EstadisticasHechos {
+    - hechos:List<Hecho>
+}
+
+EstadisticaColeccion --> Coleccion
+
+EstadisticaSolicitudes --> "*" SolicitudDeEliminacion
+
+@enduml
