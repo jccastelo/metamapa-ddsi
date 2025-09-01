@@ -59,22 +59,20 @@ class SolicitudDeEliminacion {
     + getUltimoEstadoSolicitud():EstadoSolicitud
 }
 
-class EstadisticaColeccion {
-    - coleccion:Coleccion
+class CalculadorProvincia {
     --
-    + provinciaConMasHechos():Ubicacion
+    + provinciaConMasHechos(coleccion:Coleccion):ResultadoProvincia
 }
 
-class EstadisticaSolicitudes {
-    - solicitudes:List<SolicitudDeEliminacion>
+class ResultadoProvincia {
+    - coleccion:Coleccion
+    - provincia:String
+    - timestamp:LocalDateTime
 }
 
-class EstadisticasHechos {
-    - hechos:List<Hecho>
-}
+CalculadorProvincia .. ResultadoProvincia
+CalculadorProvincia ..> Coleccion
 
-EstadisticaColeccion --> Coleccion
-
-EstadisticaSolicitudes --> "*" SolicitudDeEliminacion
+ResultadoProvincia --> Coleccion
 
 @enduml
