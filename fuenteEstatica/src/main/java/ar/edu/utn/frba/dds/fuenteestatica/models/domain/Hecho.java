@@ -3,7 +3,21 @@ package ar.edu.utn.frba.dds.fuenteestatica.models.domain;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.estrategiasFuenteEstatica.Archivo;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.ubicacion.Ubicacion;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -12,20 +26,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-
+@Entity
+@Table(name = "hecho")
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 public class Hecho {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
   private String id;
+
+  @Column(nullable = false, name = "titulo")
   private String titulo;
+
+  @Column(nullable = false, name = "descripcion")
   private String descripcion;
+
+  @ManyToMany(fetch = FetchType.LAZY) //TODO revisar si está bien (?
   private List<Categoria> categorias;
+
+  @ManyToOne(fetch = FetchType.LAZY)
   private Ubicacion ubicacion;
+
+  @Column(nullable = false, name = "fechaAcontecimiento")
   private LocalDateTime fechaAcontecimiento;
+
+  @Column(nullable = false, name = "fechaDeCarga")
   private LocalDateTime fechaDeCarga;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "origen")
   private Origen origen;
+
+  @Column(name = "estaEliminado")
   private Boolean estaEliminado;
+
+  @ManyToMany(fetch = FetchType.LAZY)
   private List<Etiqueta> etiquetas;
+
+  @ManyToOne(fetch = FetchType.LAZY)
   private Archivo archivoOrigen;
 
   public Hecho(String id, String titulo) {

@@ -1,15 +1,41 @@
 package ar.edu.utn.frba.dds.fuenteestatica.models.domain.ubicacion;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@Entity
+@Table(name = "ubicacion")
+@NoArgsConstructor
+@AllArgsConstructor
 @Setter
 @Getter
 public class Ubicacion {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private String id;
+
+  @OneToOne
   private Coordenadas coordenadas;
+
+  @Column(name = "provincia", nullable = true)
   private String provincia;
+
+  @Column(name = "localidad", nullable = true)
   private String localidad;
+
+  @Column(name = "calle", nullable = true)
   private String calle;
+
+  @Column(name = "altura", nullable = true)
   private Integer altura;
 
   public Ubicacion(Coordenadas coordenadas) {
