@@ -43,16 +43,25 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
-    return this.hechosToDto(this.hechoRepository.findDesdeFecha(fecha));
-  } //TODO
+    return this.hechosToDto(this.hechoRepository
+        .findAll()
+        .stream()
+        .filter(hecho -> hecho.getFechaDeCarga()
+            .isAfter(fecha))
+        .collect(Collectors.toList()));
+  }
 
   @Override
   public HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado) {
-    var hecho = this.hechoRepository.findById(hechoId);
+    var hechoOpt = this.hechoRepository.findById(hechoId);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + hechoId));
+
     hecho.setEstaEliminado(estaEliminado);
     this.hechoRepository.save(hecho);
     return this.hechoToDto(hecho);
-  } //TODO
+  }
 
   private List<HechoOutputDTO> hechosToDto(List<Hecho> hechos) {
     return hechos.stream().map(this::hechoToDto).collect(Collectors.toList());
