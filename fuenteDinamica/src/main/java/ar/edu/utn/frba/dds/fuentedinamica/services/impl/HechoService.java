@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.ContenidoMultimedia;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
@@ -11,23 +12,20 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
-import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl.HechoRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class HechoService implements IHechoService {
 
-  private final IHechoRepository hechoRepository;
-
-  public HechoService(HechoRepository hechosRepository) {
-    this.hechoRepository = hechosRepository;
-  }
+  @Autowired
+  private IHechoRepository hechoRepository;
 
   @Override
   public List<HechoOutputDTO> obtenerTodosLosHechos() {
@@ -36,17 +34,26 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
-    return this.hechosToDto(this.hechoRepository.findDesdeFecha(fecha));
+    return this.hechosToDto(this.hechoRepository.findHechosByFechaDeCargaAfter(fecha));
   }
 
   @Override
   public HechoOutputDTO obtenerPorId(String id) {
-    return this.hechoToDto(this.hechoRepository.findById(id));
+    var hechoOpt = this.hechoRepository.findById(id);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + id));
+
+    return this.hechoToDto(hecho);
   }
 
   @Override
   public HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado) {
-    var hecho = this.hechoRepository.findById(hechoId);
+    var hechoOpt = this.hechoRepository.findById(hechoId);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + hechoId));
+
     hecho.setEstaEliminado(estaEliminado);
     this.hechoRepository.save(hecho);
     return this.hechoToDto(hecho);
@@ -86,14 +93,26 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     var contenidoMultimedia = hecho.getContenidoMultimedia();
     if (contenidoMultimedia != null) {
-      hechoOutputDTO.setContenidoMultimedia(new ContenidoMultimediaDto(contenidoMultimedia.getPath(), contenidoMultimedia.getDescripcion()));
+      List<ContenidoMultimediaDto> multDto = new ArrayList<>();
+      hecho.getContenidoMultimedia().forEach(c -> {
+        var dto = this.multimediaToDto(c);
+        multDto.add(dto);
+      });
+      hechoOutputDTO.setContenidoMultimedia(multDto);
     }
     hechoOutputDTO.setOrigen(hecho.getOrigen().name());
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getCoordenadas().getLatitud());
-    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud());
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud()); //TODO SOPORTE A PROVINCIA
     var contribuyente = hecho.getContribuyente();
     hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }
+
+  private ContenidoMultimediaDto multimediaToDto(ContenidoMultimedia contenidoMultimedia) {
+    ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
+    multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
+    multimediaDto.setPath(contenidoMultimedia.getPath());
+    return multimediaDto;
+  } //TODO TIPO CONTENIDO
 }

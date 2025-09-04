@@ -4,13 +4,14 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Administrador;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.exceptions.SolicitudNoEncontradaException;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.HechoSnapshot;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.PosibleEstado;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.SolicitudDeModificacion;
-import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModificacionOutputDTO;
-import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl.HechoRepository;
-import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl.SolicitudDeModificacionRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,19 +21,16 @@ import java.util.stream.Collectors;
 @Service
 public class SolicitudDeModificacionService implements ISolicitudDeModificacionService {
 
-  private final SolicitudDeModificacionRepository solicitudRepository;
-  private final HechoRepository hechoRepository;
-
-  public SolicitudDeModificacionService(SolicitudDeModificacionRepository solicitudRepository, HechoRepository hechoRepository) {
-    this.solicitudRepository = solicitudRepository;
-    this.hechoRepository = hechoRepository;
-  }
+  @Autowired
+  private ISolicitudDeModificacionRepository solicitudRepository;
+  @Autowired
+  private IHechoRepository hechoRepository;
 
   @Override
-  public SolicitudDeModificacionOutputDTO crearSolicitud(Contribuyente solicitante, Hecho hechoARevisar, Hecho hechoModificado) {
+  public SolicitudDeModificacionOutputDTO crearSolicitud(Contribuyente solicitante, Hecho hechoARevisar, HechoSnapshot hechoModificado) {
     SolicitudDeModificacion solicitud = new SolicitudDeModificacion(solicitante, hechoARevisar, hechoModificado);
-    SolicitudDeModificacion nuevaSolicitud = solicitudRepository.save(solicitud);
-    return solicitudDeModificacionOutputDTO(nuevaSolicitud);
+    this.solicitudRepository.save(solicitud);
+    return solicitudDeModificacionOutputDTO(solicitud);
   }
 
   @Override
@@ -45,8 +43,11 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   }
 
   @Override
-  public SolicitudDeModificacionOutputDTO buscarPorId(Long id) {
-    var solicitud = this.solicitudRepository.findById(id);
+  public SolicitudDeModificacionOutputDTO buscarPorId(String id) {
+    var solicitudOpt = this.solicitudRepository.findById(id);
+
+    SolicitudDeModificacion solicitud = solicitudOpt.orElseThrow(() ->
+        new RuntimeException("Solicitud no encontrada con id: " + id));
     return this.solicitudDeModificacionOutputDTO(solicitud);
   }
 
@@ -57,35 +58,46 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
         .stream()
         .filter(solicitud -> solicitud.getEstadoRevisionActual() == estado)
         .map(this::solicitudDeModificacionOutputDTO)
-        .collect(Collectors.toList());
-
+        .collect(Collectors.toList()); //TODO HACERLO CON QUERY
   }
 
   @Override
-  public void aceptarSolicitud(Long id, Administrador administrador) {
-    SolicitudDeModificacion solicitud = solicitudRepository.findById(id);
+  public void aceptarSolicitud(String id, Administrador administrador) {
+    var solicitudOpt = this.solicitudRepository.findById(id);
+
+    SolicitudDeModificacion solicitud = solicitudOpt.orElseThrow(() ->
+        new RuntimeException("Solicitud no encontrada con id: " + id));
+
     if (solicitud == null) {
       throw new SolicitudNoEncontradaException();
     }
     solicitud.aceptarRevision(LocalDateTime.now(), administrador);
     solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoModificado());
+    hechoRepository.save(solicitud.getHechoARevisar());
   }
 
   @Override
-  public void aceptarConSugerencia(Long id, Administrador administrador, String comentario) {
-    SolicitudDeModificacion solicitud = solicitudRepository.findById(id);
+  public void aceptarConSugerencia(String id, Administrador administrador, String comentario) {
+    var solicitudOpt = this.solicitudRepository.findById(id);
+
+    SolicitudDeModificacion solicitud = solicitudOpt.orElseThrow(() ->
+        new RuntimeException("Solicitud no encontrada con id: " + id));
+
     if (solicitud == null) {
       throw new SolicitudNoEncontradaException();
     }
     solicitud.aceptarConSugerencia(LocalDateTime.now(), administrador, comentario);
     solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoModificado());
+    hechoRepository.save(solicitud.getHechoARevisar());
   }
 
   @Override
-  public void rechazarSolicitud(Long id, Administrador administrador) {
-    SolicitudDeModificacion solicitud = solicitudRepository.findById(id);
+  public void rechazarSolicitud(String id, Administrador administrador) {
+    var solicitudOpt = this.solicitudRepository.findById(id);
+
+    SolicitudDeModificacion solicitud = solicitudOpt.orElseThrow(() ->
+        new RuntimeException("Solicitud no encontrada con id: " + id));
+
     if (solicitud == null) {
       throw new SolicitudNoEncontradaException();
     }
@@ -100,8 +112,11 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitud.setHechoModificado(solicitud.getHechoModificado());
     solicitud.setFechaDeAlta(solicitud.getFechaDeAlta());
     solicitud.setEstadosRevision(solicitud.getEstadosRevision());
-    solicitud.setHistorialModificados(solicitud.getHistorialModificados());
-
+    //solicitud.setHistorialModificados(solicitud.getHistorialModificados());
     return solicitudDeModificacionOutputDTO;
+  }
+
+  private List<SolicitudDeModificacionOutputDTO> solicitudesToDto(List<SolicitudDeModificacion> solis) {
+    return solis.stream().map(this::solicitudDeModificacionOutputDTO).collect(Collectors.toList());
   }
 }

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
+/*package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.SolicitudDeModificacion;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
@@ -35,3 +35,5 @@ public class SolicitudDeModificacionRepository implements ISolicitudDeModificaci
   }
 
 }
+
+*/
