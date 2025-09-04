@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 @Getter
 public class Categoria {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(nullable = false, name = "nombre")

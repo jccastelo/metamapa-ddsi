@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteestatica.models.domain.ubicacion;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -20,10 +21,10 @@ import lombok.Setter;
 @Getter
 public class Ubicacion {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @OneToOne
+  @Embedded
   private Coordenadas coordenadas;
 
   @Column(name = "provincia", nullable = true)
