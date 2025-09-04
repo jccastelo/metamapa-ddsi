@@ -27,13 +27,7 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String nombrearchivo) {
-    return this.hechosToDto(this.hechoRepository
-        .findAll()
-        .stream()
-        .filter(hecho -> hecho.getArchivoOrigen()
-            .getNombre()
-            .equals(nombrearchivo))
-        .collect(Collectors.toList()));
+    return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Nombre(nombrearchivo));
   }
 
   @Override
@@ -44,11 +38,7 @@ public class HechoService implements IHechoService {
   @Override
   public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
     return this.hechosToDto(this.hechoRepository
-        .findAll()
-        .stream()
-        .filter(hecho -> hecho.getFechaDeCarga()
-            .isAfter(fecha))
-        .collect(Collectors.toList()));
+        .findHechosByFechaDeCargaAfter(fecha));
   }
 
   @Override
