@@ -27,7 +27,7 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String nombrearchivo) {
-    return this.hechosToDto(this.hechoRepository.filtrarPorArchivo(nombrearchivo));
+    return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Nombre(nombrearchivo));
   }
 
   @Override
@@ -37,12 +37,17 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
-    return this.hechosToDto(this.hechoRepository.findDesdeFecha(fecha));
+    return this.hechosToDto(this.hechoRepository
+        .findHechosByFechaDeCargaAfter(fecha));
   }
 
   @Override
   public HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado) {
-    var hecho = this.hechoRepository.findById(hechoId);
+    var hechoOpt = this.hechoRepository.findById(hechoId);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + hechoId));
+
     hecho.setEstaEliminado(estaEliminado);
     this.hechoRepository.save(hecho);
     return this.hechoToDto(hecho);
