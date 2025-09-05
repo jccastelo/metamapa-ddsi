@@ -91,11 +91,10 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   @Override
   public List<SolicitudDeModificacionOutputDTO> filtrarPorEstado(PosibleEstado estado) {
     return solicitudRepository
-        .findAll()
+        .findByUltimoEstado(estado)
         .stream()
-        .filter(solicitud -> solicitud.getEstadoRevisionActual() == estado)
         .map(this::solicitudDeModificacionOutputDTO)
-        .collect(Collectors.toList()); //TODO HACERLO CON QUERY
+        .collect(Collectors.toList());
   }
 
   @Override

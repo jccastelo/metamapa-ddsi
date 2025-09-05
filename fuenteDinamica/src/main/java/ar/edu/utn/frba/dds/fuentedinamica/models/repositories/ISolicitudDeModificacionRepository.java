@@ -12,4 +12,18 @@ import java.util.List;
 
 @Repository
 public interface ISolicitudDeModificacionRepository extends JpaRepository<SolicitudDeModificacion, String> {
+
+  @Query("""
+SELECT s
+FROM SolicitudDeModificacion s
+JOIN s.estadosRevision e
+WHERE e.estadoRevision = :estado
+AND NOT EXISTS (
+    SELECT 1
+    FROM s.estadosRevision e2
+    WHERE e2.fechaDeRevision > e.fechaDeRevision
+)
+""")
+  List<SolicitudDeModificacion> findByUltimoEstado(@Param("estado") PosibleEstado estado);
+
 }
