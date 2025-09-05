@@ -16,14 +16,12 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,16 +41,12 @@ public class Hecho {
   @Column(nullable = false, name = "titulo")
   private String titulo;
 
-  @Column(nullable = true, name = "descripcion")
+  @Column(name = "descripcion", columnDefinition = "Text")
   private String descripcion;
 
-  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinTable(
-      name = "hecho_categoria",
-      joinColumns = @JoinColumn(name = "hecho_id"),
-      inverseJoinColumns = @JoinColumn(name = "categoria_id")
-  )
-  private List<Categoria> categorias;
+  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "categoria_id")
+  private Categoria categoria;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
@@ -86,7 +80,6 @@ public class Hecho {
   public Hecho(String id, String titulo) {
     this.id = id;
     this.titulo = titulo;
-    this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
@@ -94,7 +87,6 @@ public class Hecho {
 
   public Hecho(String titulo) {
     this.titulo = titulo;
-    this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
@@ -104,13 +96,6 @@ public class Hecho {
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
-  }
-
-
-  public void agregarCategoria(Categoria categoria) {
-    if (!this.categorias.contains(categoria)) {
-      this.categorias.add(categoria);
-    }
   }
 
   public void agregarEtiqueta(Etiqueta etiqueta) {
@@ -125,7 +110,6 @@ public class Hecho {
   public String toString() {
     return "Hecho { \n\t"
         + "titulo = '" + titulo + "\n\t"
-        + "categorias = " + categorias.stream().map(Categoria::getNombre).toList() + "\n\t"
         + "ubicacion = " + ubicacion + "\n\t"
         + "fecha = " + fechaAcontecimiento + "\n\t"
         + "origen = " + origen + "\n\t"

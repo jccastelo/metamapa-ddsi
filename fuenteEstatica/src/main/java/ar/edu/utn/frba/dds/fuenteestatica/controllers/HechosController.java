@@ -50,9 +50,9 @@ public class HechosController {
     return hechos;
   }
 
-  @GetMapping("/{archivo}/hechos")
-  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String archivo) {
-    return this.hechoService.obtenerHechosAPartirDeArchivo(archivo);
+  @GetMapping("/{idArchivo}/hechos")
+  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String idArchivo) {
+    return this.hechoService.obtenerHechosAPartirDeArchivo(idArchivo);
   }
 
   @PatchMapping("/hechos/{hechoId}")

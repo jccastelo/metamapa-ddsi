@@ -26,8 +26,8 @@ public class HechoService implements IHechoService {
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String nombrearchivo) {
-    return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Nombre(nombrearchivo));
+  public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String idArchivo) {
+    return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Id(idArchivo));
   }
 
   @Override
@@ -62,14 +62,14 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
-    hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+    hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getId());
     return hechoOutputDTO;
   }
 }

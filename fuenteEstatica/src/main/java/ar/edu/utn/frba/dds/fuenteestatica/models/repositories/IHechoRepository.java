@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
-  List<Hecho> findHechosByArchivoOrigen_Nombre(String archivoOrigenNombre);
+  List<Hecho> findHechosByArchivoOrigen_Id(String archivoOrigenId);
 
   List<Hecho> findHechosByFechaDeCargaAfter(LocalDateTime fechaAcontecimiento);
 
