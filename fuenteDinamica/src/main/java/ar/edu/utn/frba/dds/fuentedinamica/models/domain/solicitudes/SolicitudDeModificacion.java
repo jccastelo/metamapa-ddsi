@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Administrador;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.origen.Origen;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -50,9 +51,10 @@ public class SolicitudDeModificacion {
   @Column(name = "fechaDeAlta")
   private LocalDateTime fechaDeAlta;
 
-  @OneToMany(fetch = FetchType.LAZY)
+  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "solicitudModificacion_id")
   private List<EstadoRevision> estadosRevision;
+
   //private List<HechoSnapshot> historialModificados;
 
 
@@ -68,16 +70,20 @@ public class SolicitudDeModificacion {
   public void aceptarRevision(LocalDateTime fechaDeRevision, Administrador administrador) {
     //this.historialModificados.add(this.hechoASnapshot(this.hechoARevisar));
     var id = this.hechoARevisar.getId();
+    var fechaCarga = this.hechoARevisar.getFechaDeCarga();
     this.hechoARevisar = snapshotAHecho(this.hechoModificado);
     this.hechoARevisar.setId(id);
+    this.hechoARevisar.setFechaDeCarga(fechaCarga);
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA, administrador, fechaDeRevision));
   }
 
   public void aceptarConSugerencia(LocalDateTime fechaDeRevision, Administrador administrador, String comentario) {
     //this.historialModificados.add(this.hechoASnapshot(this.hechoARevisar));
     var id = this.hechoARevisar.getId();
+    var fechaCarga = this.hechoARevisar.getFechaDeCarga();
     this.hechoARevisar = snapshotAHecho(this.hechoModificado);
     this.hechoARevisar.setId(id);
+    this.hechoARevisar.setFechaDeCarga(fechaCarga);
     this.estadosRevision.add(new EstadoRevision(PosibleEstado.CONFIRMADA_SUGERENCIA, administrador, fechaDeRevision, comentario));
   }
 
@@ -108,9 +114,7 @@ public class SolicitudDeModificacion {
     copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
     copia.setUbicacion(hecho.getUbicacion());
     copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
-    copia.setFechaDeCarga(hecho.getFechaDeCarga());
-    copia.setOrigen(hecho.getOrigen());
-    copia.setEstaEliminado(hecho.getEstaEliminado());
+    copia.setOrigen(Origen.CONTRIBUYENTE);
     copia.setContribuyente(hecho.getContribuyente());
     copia.setEtiquetas(hecho.getEtiquetas());
     return copia;

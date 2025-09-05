@@ -22,6 +22,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,6 +36,7 @@ import java.util.List;
 @NoArgsConstructor
 @Getter
 @Setter
+@Builder
 public class HechoSnapshot {
 
   @Id
@@ -62,7 +64,7 @@ public class HechoSnapshot {
   @Column(nullable = false, name = "fechaAcontecimiento")
   private LocalDateTime fechaAcontecimiento;
 
-  @Column(nullable = false, name = "fechaDeCarga")
+  @Column(name = "fechaDeCarga", nullable = true)
   private LocalDateTime fechaDeCarga;
 
   @Enumerated(EnumType.STRING)

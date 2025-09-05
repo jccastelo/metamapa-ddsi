@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.ContenidoMultimedia;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
@@ -68,10 +69,30 @@ public class HechoService implements IHechoService {
 //      var cat = this.categoriaRepository.findById(categoriaId);
 //      hecho.agregarCategoria(cat);
 //    }) TODO con la persistencia
-    hecho.setUbicacion(new Ubicacion(new Coordenadas(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud())));
+
+    Ubicacion ubicacion = new Ubicacion();
+    ubicacion.setCoordenadas(new Coordenadas(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()));
+    if (hechoInputDTO.getProvincia() != null) {
+      ubicacion.setProvincia(hechoInputDTO.getProvincia());
+      if (hechoInputDTO.getLocalidad() != null && hechoInputDTO.getCalle() != null && hechoInputDTO.getAltura() != null) {
+        ubicacion.setLocalidad(hechoInputDTO.getLocalidad());
+        ubicacion.setCalle(hechoInputDTO.getCalle());
+        ubicacion.setAltura(hechoInputDTO.getAltura());
+      }
+    }
+    hecho.setUbicacion(ubicacion);
+
     hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
     var contribuyenteDto = hechoInputDTO.getContribuyente();
     hecho.setContribuyente(new Contribuyente(contribuyenteDto.getNombre(), contribuyenteDto.getApellido(), contribuyenteDto.getFechaDeNacimiento(), contribuyenteDto.getEstaRegistrado()));
+
+    if (hechoInputDTO.getContenidoMultimedia() != null) {
+      hechoInputDTO.getContenidoMultimedia()
+          .forEach(contenidoMultimediaDto -> {
+            hecho.agregarMultimedia(this.multimediaFromDto(contenidoMultimediaDto));
+          });
+    }
+
 
     this.hechoRepository.save(hecho);
 
@@ -102,7 +123,12 @@ public class HechoService implements IHechoService {
     }
     hechoOutputDTO.setOrigen(hecho.getOrigen().name());
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getCoordenadas().getLatitud());
-    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud()); //TODO SOPORTE A PROVINCIA
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud());
+    hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+    hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+
     var contribuyente = hecho.getContribuyente();
     hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
@@ -113,6 +139,35 @@ public class HechoService implements IHechoService {
     ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
     multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
     multimediaDto.setPath(contenidoMultimedia.getPath());
+    multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
     return multimediaDto;
-  } //TODO TIPO CONTENIDO
+  }
+
+  private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    return switch (tipoContenido) {
+      case VIDEO -> "Video";
+      case TEXTO -> "Texto";
+      case AUDIO -> "Audio";
+      case FOTO -> "Foto";
+      default -> null;
+    };
+  }
+
+  private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
+    ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
+    contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
+    contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
+    contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
+    return contenidoMultimedia;
+  }
+
+  private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    return switch (tipoContenido) {
+      case "Video" -> TipoContenido.VIDEO;
+      case "Texto" -> TipoContenido.TEXTO;
+      case "Audio" -> TipoContenido.AUDIO;
+      case "Foto" -> TipoContenido.FOTO;
+      default -> null;
+    };
+  }
 }

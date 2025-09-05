@@ -21,6 +21,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -37,6 +38,7 @@ import java.util.List;
 @AllArgsConstructor
 @Getter
 @Setter
+@Builder
 public class Hecho {
 
   @Id
@@ -64,7 +66,7 @@ public class Hecho {
   @Column(nullable = false, name = "fechaAcontecimiento")
   private LocalDateTime fechaAcontecimiento;
 
-  @Column(nullable = false, name = "fechaDeCarga")
+  @Column(name = "fechaDeCarga")
   private LocalDateTime fechaDeCarga;
 
   @Enumerated(EnumType.STRING)
@@ -98,6 +100,7 @@ public class Hecho {
     this.estaEliminado = false;
     this.origen = Origen.CONTRIBUYENTE;
     this.etiquetas = new ArrayList<>();
+    this.contenidoMultimedia = new ArrayList<>();
   }
 
   public boolean puedeSerEditado() {
@@ -123,6 +126,10 @@ public class Hecho {
     if (!this.etiquetas.contains(etiqueta)) {
       this.etiquetas.add(etiqueta);
     }
+  }
+
+  public void agregarMultimedia(ContenidoMultimedia multimedia) {
+    this.contenidoMultimedia.add(multimedia);
   }
 
 

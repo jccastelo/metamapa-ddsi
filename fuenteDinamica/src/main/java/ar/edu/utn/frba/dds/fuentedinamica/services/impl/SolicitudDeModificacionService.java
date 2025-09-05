@@ -1,12 +1,27 @@
 package ar.edu.utn.frba.dds.fuentedinamica.services.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Administrador;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.ContenidoMultimedia;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.exceptions.SolicitudNoEncontradaException;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.origen.Origen;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.EstadoRevision;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.HechoSnapshot;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.PosibleEstado;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.solicitudes.SolicitudDeModificacion;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Coordenadas;
+import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.AdministradorDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContribuyenteDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.EstadoRevisionDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.SolicitudDeModificacionInputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModificacionOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
@@ -15,7 +30,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,7 +44,17 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   private IHechoRepository hechoRepository;
 
   @Override
-  public SolicitudDeModificacionOutputDTO crearSolicitud(Contribuyente solicitante, Hecho hechoARevisar, HechoSnapshot hechoModificado) {
+  public SolicitudDeModificacionOutputDTO crearSolicitud(SolicitudDeModificacionInputDTO solicitudDto) {
+
+    Contribuyente solicitante = this.contribuyenteFromDto(solicitudDto.getSolicitante());
+
+    var hechoOpt = this.hechoRepository.findById(solicitudDto.getIdHecho());
+
+    Hecho hechoARevisar = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + solicitudDto.getIdHecho()));
+
+    HechoSnapshot hechoModificado = this.hechoSnapFromDto(solicitudDto.getHechoModificado());
+
     SolicitudDeModificacion solicitud = new SolicitudDeModificacion(solicitante, hechoARevisar, hechoModificado);
     this.solicitudRepository.save(solicitud);
     return solicitudDeModificacionOutputDTO(solicitud);
@@ -50,6 +77,16 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
         new RuntimeException("Solicitud no encontrada con id: " + id));
     return this.solicitudDeModificacionOutputDTO(solicitud);
   }
+
+  public List<EstadoRevisionDto> obtenerEstadosRevision(String idSolicitud) {
+    var solicitudOpt = this.solicitudRepository.findById(idSolicitud);
+
+    SolicitudDeModificacion solicitud = solicitudOpt.orElseThrow(() ->
+        new RuntimeException("Solicitud no encontrada con id: " + idSolicitud));
+
+    return this.estadosToDto(solicitud.getEstadosRevision());
+  }
+
 
   @Override
   public List<SolicitudDeModificacionOutputDTO> filtrarPorEstado(PosibleEstado estado) {
@@ -105,18 +142,271 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitudRepository.save(solicitud);
   }
 
+
+
+
+
+
+  // DTOS CONVERTERS
+
   private SolicitudDeModificacionOutputDTO solicitudDeModificacionOutputDTO(SolicitudDeModificacion solicitud) {
-    SolicitudDeModificacionOutputDTO solicitudDeModificacionOutputDTO= new SolicitudDeModificacionOutputDTO();
-    solicitud.setId(solicitud.getId());
-    solicitud.setHechoARevisar(solicitud.getHechoARevisar());
-    solicitud.setHechoModificado(solicitud.getHechoModificado());
-    solicitud.setFechaDeAlta(solicitud.getFechaDeAlta());
-    solicitud.setEstadosRevision(solicitud.getEstadosRevision());
+    SolicitudDeModificacionOutputDTO solicitudDto = new SolicitudDeModificacionOutputDTO();
+    solicitudDto.setId(solicitud.getId());
+    solicitudDto.setIdHecho(solicitud.getHechoARevisar().getId());
+    solicitudDto.setHechoModificado(hechoSnapToDto(solicitud.getHechoModificado()));
+    solicitudDto.setFechaDeAlta(solicitud.getFechaDeAlta());
+    solicitudDto.setEstadosRevision(this.estadosToDto(solicitud.getEstadosRevision()));
     //solicitud.setHistorialModificados(solicitud.getHistorialModificados());
-    return solicitudDeModificacionOutputDTO;
+    return solicitudDto;
   }
 
   private List<SolicitudDeModificacionOutputDTO> solicitudesToDto(List<SolicitudDeModificacion> solis) {
     return solis.stream().map(this::solicitudDeModificacionOutputDTO).collect(Collectors.toList());
   }
+
+  private EstadoRevisionDto estadosToDto(EstadoRevision estado) {
+    EstadoRevisionDto estadoDto = new EstadoRevisionDto();
+    estadoDto.setId(estado.getId());
+    estadoDto.setEstadoRevision(estado.getEstadoRevision().name());
+    estadoDto.setFechaDeRevision(estado.getFechaDeRevision());
+    if (estado.getQuienReviso() != null) {
+      estadoDto.setQuienReviso(this.administradorToDto(estado.getQuienReviso()));
+    }
+    if (estado.getComentarioSugerencia() != null) {
+      estadoDto.setComentarioSugerencia(estado.getComentarioSugerencia());
+    }
+    return estadoDto;
+  }
+
+  private List<EstadoRevisionDto> estadosToDto(List<EstadoRevision> estados) {
+    return estados.stream().map(this::estadosToDto).collect(Collectors.toList());
+  }
+
+  private AdministradorDto administradorToDto(Administrador administrador) {
+    AdministradorDto administradorDto = new AdministradorDto();
+    administradorDto.setNombre(administrador.getNombre());
+    administradorDto.setApellido(administrador.getApellido());
+    return administradorDto;
+  }
+
+  private Contribuyente contribuyenteFromDto(ContribuyenteDto contribuyenteDto) {
+    Contribuyente contribuyente = new Contribuyente();
+    contribuyente.setNombre(contribuyenteDto.getNombre());
+    if (contribuyenteDto.getApellido() != null) {
+      contribuyente.setApellido(contribuyenteDto.getApellido());
+    }
+    if (contribuyenteDto.getFechaDeNacimiento() != null) {
+      contribuyente.setFechaNacimiento(contribuyenteDto.getFechaDeNacimiento());
+    }
+    contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+    return contribuyente;
+  }
+
+  private ContribuyenteDto contribuyenteToDto(Contribuyente contribuyente) {
+    ContribuyenteDto contribuyenteDto = new ContribuyenteDto();
+    contribuyenteDto.setNombre(contribuyente.getNombre());
+    if (contribuyente.getApellido() != null) {
+      contribuyenteDto.setApellido(contribuyente.getApellido());
+    }
+    if (contribuyente.getFechaNacimiento() != null) {
+      contribuyenteDto.setFechaDeNacimiento(contribuyente.getFechaNacimiento());
+    }
+    contribuyenteDto.setEstaRegistrado(contribuyente.getEstaRegistrado());
+    return contribuyenteDto;
+  }
+
+
+  private HechoOutputDTO hechoToDto(Hecho hecho) {
+    HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+    hechoOutputDTO.setId(hecho.getId());
+    hechoOutputDTO.setTitulo(hecho.getTitulo());
+    hechoOutputDTO.setDescripcion(hecho.getDescripcion());
+    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+    hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+    var contenidoMultimedia = hecho.getContenidoMultimedia();
+    if (contenidoMultimedia != null) {
+      List<ContenidoMultimediaDto> multDto = new ArrayList<>();
+      hecho.getContenidoMultimedia().forEach(c -> {
+        var dto = this.multimediaToDto(c);
+        multDto.add(dto);
+      });
+      hechoOutputDTO.setContenidoMultimedia(multDto);
+    }
+    hechoOutputDTO.setOrigen(hecho.getOrigen().name());
+
+    hechoOutputDTO.setLatitud(hecho.getUbicacion().getCoordenadas().getLatitud());
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud());
+    hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+    hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+
+
+    var contribuyente = hecho.getContribuyente();
+    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
+    return hechoOutputDTO;
+  }
+
+  private ContenidoMultimediaDto multimediaToDto(ContenidoMultimedia contenidoMultimedia) {
+    ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
+    multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
+    multimediaDto.setPath(contenidoMultimedia.getPath());
+    multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
+    return multimediaDto;
+  }
+
+  private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    return switch (tipoContenido) {
+      case VIDEO -> "Video";
+      case TEXTO -> "Texto";
+      case AUDIO -> "Audio";
+      case FOTO -> "Foto";
+      default -> null;
+    };
+  }
+
+  private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
+    ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
+    contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
+    contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
+    contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
+    return contenidoMultimedia;
+  }
+
+  private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    return switch (tipoContenido) {
+      case "Video" -> TipoContenido.VIDEO;
+      case "Texto" -> TipoContenido.TEXTO;
+      case "Audio" -> TipoContenido.AUDIO;
+      case "Foto" -> TipoContenido.FOTO;
+      default -> null;
+    };
+  }
+
+  private List<ContenidoMultimedia> multimediasFromDto(List<ContenidoMultimediaDto> contenidoMultimediaDto) {
+    return contenidoMultimediaDto.stream().map(this::multimediaFromDto).collect(Collectors.toList());
+  }
+
+
+  private HechoSnapshot hechoSnapFromDto(HechoInputDTO hechoDto) {
+    HechoSnapshot hechoSnapshot = new HechoSnapshot();
+
+    if (hechoDto.getId() != null) {
+      hechoSnapshot.setId(hechoDto.getId());
+    }
+
+    if (hechoDto.getTitulo() != null) {
+      hechoSnapshot.setTitulo(hechoDto.getTitulo());
+    }
+
+    if (hechoDto.getDescripcion() != null) {
+      hechoSnapshot.setDescripcion(hechoDto.getDescripcion());
+    }
+
+    /*
+    if (hechoDto.getCategoriasId() != null) {
+        hechoSnapshot.setCategorias(
+            hechoDto.getCategoriasId().stream()
+                .filter(Objects::nonNull)
+                .map(this.categoriaRepository::findById)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList())
+        );
+    }
+    */
+
+
+
+    if (hechoDto.getLatitud() != null && hechoDto.getLongitud() != null) {
+      Ubicacion ubicacion = new Ubicacion(new Coordenadas(hechoDto.getLatitud(), hechoDto.getLongitud()));
+      hechoSnapshot.setUbicacion(ubicacion);
+
+      if (hechoDto.getProvincia() != null) {
+        hechoSnapshot.getUbicacion().setProvincia(hechoDto.getProvincia());
+      }
+
+      if (hechoDto.getLocalidad() != null) {
+        hechoSnapshot.getUbicacion().setLocalidad(hechoDto.getLocalidad());
+      }
+
+      if (hechoDto.getCalle() != null && hechoDto.getAltura() != null) {
+        hechoSnapshot.getUbicacion().setCalle(hechoDto.getCalle());
+        hechoSnapshot.getUbicacion().setAltura(hechoDto.getAltura());
+      }
+    }
+
+    if (hechoDto.getFechaAcontecimiento() != null) {
+      hechoSnapshot.setFechaAcontecimiento(hechoDto.getFechaAcontecimiento());
+    }
+
+    if (hechoDto.getFechaDeCarga() != null) {
+      hechoSnapshot.setFechaDeCarga(hechoDto.getFechaDeCarga());
+    }
+
+    hechoSnapshot.setOrigen(Origen.CONTRIBUYENTE);
+
+    /*
+    if (hechoDto.getEtiquetasId() != null) {
+        hechoSnapshot.setEtiquetas(
+            hechoDto.getEtiquetasId().stream()
+                .filter(Objects::nonNull)
+                .map(this.etiquetaRepository::findById)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList())
+        );
+    }
+    */
+
+    if (hechoDto.getContribuyente() != null) {
+      hechoSnapshot.setContribuyente(this.contribuyenteFromDto(hechoDto.getContribuyente()));
+    }
+
+    if (hechoDto.getContenidoMultimedia() != null) {
+      hechoSnapshot.setContenidoMultimedia(
+          this.multimediasFromDto(hechoDto.getContenidoMultimedia())
+      );
+    }
+
+    return hechoSnapshot;
+  }
+
+  private HechoOutputDTO hechoSnapToDto(HechoSnapshot hecho) {
+    HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
+    hechoOutputDTO.setId(hecho.getId());
+    hechoOutputDTO.setTitulo(hecho.getTitulo());
+    hechoOutputDTO.setDescripcion(hecho.getDescripcion());
+    if (hecho.getCategorias() != null) {
+      hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    }
+    if (hecho.getEtiquetas() != null) {
+      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    }
+    hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
+    hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+    var contenidoMultimedia = hecho.getContenidoMultimedia();
+    if (contenidoMultimedia != null) {
+      List<ContenidoMultimediaDto> multDto = new ArrayList<>();
+      hecho.getContenidoMultimedia().forEach(c -> {
+        var dto = this.multimediaToDto(c);
+        multDto.add(dto);
+      });
+      hechoOutputDTO.setContenidoMultimedia(multDto);
+    }
+    hechoOutputDTO.setOrigen(hecho.getOrigen().name());
+    hechoOutputDTO.setLatitud(hecho.getUbicacion().getCoordenadas().getLatitud());
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud());
+    hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+    hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+
+    var contribuyente = hecho.getContribuyente();
+    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
+    return hechoOutputDTO;
+  }
+
 }
