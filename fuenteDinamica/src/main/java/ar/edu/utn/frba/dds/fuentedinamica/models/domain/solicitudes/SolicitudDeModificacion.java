@@ -110,7 +110,7 @@ public class SolicitudDeModificacion {
     Hecho copia = new Hecho();
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
-    copia.setCategorias(hecho.getCategorias());
+    copia.setCategoria(hecho.getCategoria());
     copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
     copia.setUbicacion(hecho.getUbicacion());
     copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
@@ -124,7 +124,7 @@ public class SolicitudDeModificacion {
     HechoSnapshot copia = new HechoSnapshot();
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
-    copia.setCategorias(hecho.getCategorias());
+    copia.setCategoria(hecho.getCategoria());
     copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
     copia.setUbicacion(hecho.getUbicacion());
     copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());

@@ -48,16 +48,12 @@ public class Hecho {
   @Column(nullable = false, name = "titulo")
   private String titulo;
 
-  @Column(nullable = true, name = "descripcion")
+  @Column(name = "descripcion")
   private String descripcion;
 
-  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinTable(
-      name = "hecho_categoria",
-      joinColumns = @JoinColumn(name = "hecho_id"),
-      inverseJoinColumns = @JoinColumn(name = "categoria_id")
-  )
-  private List<Categoria> categorias;
+  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "categoria_id")
+  private Categoria categoria;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
@@ -95,7 +91,6 @@ public class Hecho {
   public Hecho() {
     this.id = id;
     this.titulo = titulo;
-    this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.origen = Origen.CONTRIBUYENTE;
@@ -115,13 +110,6 @@ public class Hecho {
         || descripcion.toLowerCase().contains(texto.toLowerCase());
   }
 
-
-  public void agregarCategoria(Categoria categoria) {
-    if (!this.categorias.contains(categoria)) {
-      this.categorias.add(categoria);
-    }
-  }
-
   public void agregarEtiqueta(Etiqueta etiqueta) {
     if (!this.etiquetas.contains(etiqueta)) {
       this.etiquetas.add(etiqueta);
@@ -138,7 +126,6 @@ public class Hecho {
   public String toString() {
     return "Hecho { \n\t"
         + "titulo = '" + titulo + "\n\t"
-        + "categorias = " + categorias.stream().map(Categoria::getNombre).toList() + "\n\t"
         + "ubicacion = " + ubicacion + "\n\t"
         + "fecha = " + fechaAcontecimiento + "\n\t"
         + "origen = " + origen + "\n\t"

@@ -49,13 +49,9 @@ public class HechoSnapshot {
   @Column(nullable = true, name = "descripcion")
   private String descripcion;
 
-  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinTable(
-      name = "hechoSnapshot_categoria",
-      joinColumns = @JoinColumn(name = "hecho_id"),
-      inverseJoinColumns = @JoinColumn(name = "categoria_id")
-  )
-  private List<Categoria> categorias;
+  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "categoria_id")
+  private Categoria categoria;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
@@ -83,7 +79,7 @@ public class HechoSnapshot {
   private List<Etiqueta> etiquetas;
 
   @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinColumn(name = "hecho_id")
+  @JoinColumn(name = "hecho_snap_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})

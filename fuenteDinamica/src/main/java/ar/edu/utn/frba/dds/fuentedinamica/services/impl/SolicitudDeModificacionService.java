@@ -220,7 +220,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
@@ -305,17 +305,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
       hechoSnapshot.setDescripcion(hechoDto.getDescripcion());
     }
 
-    /*
-    if (hechoDto.getCategoriasId() != null) {
-        hechoSnapshot.setCategorias(
-            hechoDto.getCategoriasId().stream()
-                .filter(Objects::nonNull)
-                .map(this.categoriaRepository::findById)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toList())
-        );
+    if (hechoDto.getCategoria() != null) {
+      hechoSnapshot.setCategoria(new Categoria(hechoDto.getCategoria()));
     }
-    */
 
 
 
@@ -377,8 +369,8 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    if (hecho.getCategorias() != null) {
-      hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    if (hecho.getCategoria() != null) {
+      hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     }
     if (hecho.getEtiquetas() != null) {
       hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));

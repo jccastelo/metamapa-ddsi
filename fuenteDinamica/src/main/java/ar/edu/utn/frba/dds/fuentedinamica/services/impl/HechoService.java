@@ -65,11 +65,7 @@ public class HechoService implements IHechoService {
     var hecho = new Hecho();
     hecho.setTitulo(hechoInputDTO.getTitulo());
     hecho.setDescripcion(hechoInputDTO.getDescripcion());
-//    hechoInputDTO.getCategoriasId().forEach(categoriaId -> {
-//      var cat = this.categoriaRepository.findById(categoriaId);
-//      hecho.agregarCategoria(cat);
-//    }) TODO con la persistencia
-
+    hecho.setCategoria(new Categoria(hechoInputDTO.getCategoria()));
     Ubicacion ubicacion = new Ubicacion();
     ubicacion.setCoordenadas(new Coordenadas(hechoInputDTO.getLatitud(), hechoInputDTO.getLongitud()));
     if (hechoInputDTO.getProvincia() != null) {
@@ -108,7 +104,7 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
