@@ -40,7 +40,7 @@ public class EstadoRevision {
   @Column(name = "fechaDeRevision")
   private LocalDateTime fechaDeRevision;
 
-  @Column(name = "comentarioSugerencia", nullable = true)
+  @Column(name = "comentarioSugerencia", nullable = true, columnDefinition = "Text")
   private String comentarioSugerencia;
 
   public EstadoRevision() {

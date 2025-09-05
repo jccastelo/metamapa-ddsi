@@ -28,7 +28,7 @@ public class ContenidoMultimedia {
   @Column(name = "path")
   private String path;
 
-  @Column(name = "descripcion")
+  @Column(name = "descripcion", columnDefinition = "Text")
   private String descripcion;
 
   @Enumerated(EnumType.STRING)

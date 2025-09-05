@@ -48,7 +48,7 @@ public class Hecho {
   @Column(nullable = false, name = "titulo")
   private String titulo;
 
-  @Column(name = "descripcion")
+  @Column(name = "descripcion", columnDefinition = "Text")
   private String descripcion;
 
   @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
