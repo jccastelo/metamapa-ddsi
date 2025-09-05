@@ -27,14 +27,13 @@ public class Hecho {
   private String id;
   private String titulo;
   private String descripcion;
-  private List<Categoria> categorias;
+  private Categoria categoria;
   private ContenidoMultimedia contenidoMultimedia;
   private Ubicacion ubicacion;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
   private Boolean estaEliminado;
   private List<Etiqueta> etiquetas;
-
   private Origen origen;
   private Contribuyente contribuyente;
   private Archivo archivoOrigen;
@@ -44,7 +43,6 @@ public class Hecho {
   private Fuente fuenteDeOrigen;
   public Hecho(String titulo) {
     this.titulo = titulo;
-    this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
@@ -54,13 +52,6 @@ public class Hecho {
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
-  }
-
-
-  public void agregarCategoria(Categoria categoria) {
-    if (!this.categorias.contains(categoria)) {
-      this.categorias.add(categoria);
-    }
   }
 
   public void agregarEtiqueta(Etiqueta etiqueta) {
@@ -81,7 +72,6 @@ public class Hecho {
   public String toString() {
     return "Hecho { \n\t"
         + "titulo = '" + titulo + "\n\t"
-        + "categorias = " + categorias.stream().map(Categoria::getNombre).toList() + "\n\t"
         + "ubicacion = " + ubicacion + "\n\t"
         + "fecha = " + fechaAcontecimiento + "\n\t"
         + "origen = " + origen + "\n\t"

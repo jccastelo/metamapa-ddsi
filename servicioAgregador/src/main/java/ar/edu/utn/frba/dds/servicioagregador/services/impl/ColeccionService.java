@@ -180,11 +180,8 @@ public class ColeccionService implements IColeccionService {
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
 
-    if (filtrosDto.getCategoriasId() != null) {
-      filtrosDto.getCategoriasId().forEach(categoriaId -> {
-        var categoria = this.categoriaRepository.findById(categoriaId);
-        filtro.agregarCategoria(categoria);
-      });
+    if (filtrosDto.getCategoria() != null) {
+      //filtro.setCategoria(this.categoriaRepository.findByName(filtrosDto.getCategoria())); TODO
     }
 
     if (filtrosDto.getEtiquetasId() != null) {
@@ -278,8 +275,8 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
 
-    if (hecho.getCategorias() != null) {
-      hechoOutputDTO.setCategoriasId((hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList())));
+    if (hecho.getCategoria() != null) {
+      hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     }
 
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
@@ -287,7 +284,7 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
 
-    if (hecho.getCategorias() != null) {
+    if (hecho.getEtiquetas() != null) {
       hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     }
 

@@ -38,14 +38,8 @@ public class HechoProxyMapper implements HechoMapper {
     if (hechoDto.getDescripcion() != null)
       builder.descripcion(hechoDto.getDescripcion());
 
-    if (hechoDto.getCategoriasId() != null)
-      builder.categorias(
-          hechoDto.getCategoriasId().stream()
-              .filter(Objects::nonNull)
-              .map(this.categoriaRepository::findById)
-              .filter(Objects::nonNull)
-              .collect(Collectors.toList())
-      );
+    //    if (hechoDto.getCategoria() != null)
+    //      builder.categoria(this.categoriaRepository::findByName(hechoDto.getCategoria())); TODO
 
     if (hechoDto.getLatitud() != null && hechoDto.getLongitud() != null)
       builder.ubicacion(

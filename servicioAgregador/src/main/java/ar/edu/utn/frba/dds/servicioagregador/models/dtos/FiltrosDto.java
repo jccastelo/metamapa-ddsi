@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class FiltrosDto {
-  private List<String> categoriasId;
+  private String categoria;
   private Double latitud;
   private Double longitud;
   private LocalDateTime fechaAcontecimientoDesde;

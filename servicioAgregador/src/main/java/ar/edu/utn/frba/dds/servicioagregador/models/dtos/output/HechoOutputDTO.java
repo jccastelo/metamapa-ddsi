@@ -12,7 +12,7 @@ public class HechoOutputDTO {
   private String id;
   private String titulo;
   private String descripcion;
-  private List<String> categoriasId;
+  private String categoria;
   private ContenidoMultimediaDto contenidoMultimedia;
   private Double latitud;
   private Double longitud;

@@ -18,6 +18,6 @@ public class CriterioCategoria implements ICriterioDePertenencia {
 
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
-    return hecho.getCategorias().stream().anyMatch(categoria -> categoria.equals(this.categoria));
+    return hecho.getCategoria().equals(this.categoria);
   }
 }
