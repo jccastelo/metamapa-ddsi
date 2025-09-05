@@ -12,5 +12,5 @@ import lombok.NoArgsConstructor;
 public class ContenidoMultimediaDto {
   private String path;
   private String descripcion;
-  // tipo de contenido
+  private String tipoContenido;
 }

@@ -14,10 +14,14 @@ public class HechoOutputDTO {
   private String id;
   private String titulo;
   private String descripcion;
-  private List<String> categoriasId;
-  private ContenidoMultimediaDto contenidoMultimedia;
+  private String categoria;
+  private List<ContenidoMultimediaDto> contenidoMultimedia;
   private Double latitud;
   private Double longitud;
+  private String provincia;
+  private String localidad;
+  private String calle;
+  private Integer altura;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
   private String origen;
