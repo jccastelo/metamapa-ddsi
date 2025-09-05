@@ -7,7 +7,7 @@ import java.util.List;
 
 @Data
 public class FuenteDinamica implements Fuente {
-  private String identificador;
+  private String id;
   private String tipo;
   private FuenteDinamicaAdapter adapter;
 
@@ -17,8 +17,8 @@ public class FuenteDinamica implements Fuente {
   }
 
   @Override
-  public String getIdentificador() {
-    return this.tipo;
+  public String getId() {
+    return this.id;
   }
 
   @Override

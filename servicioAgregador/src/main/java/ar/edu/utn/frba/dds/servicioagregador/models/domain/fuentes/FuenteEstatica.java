@@ -9,7 +9,7 @@ import java.util.List;
 @Getter
 @Setter
 public class FuenteEstatica implements Fuente {
-  private String identificador;
+  private String id;
   private String tipo;
   private Archivo archivo;
   private FuenteEstaticaAdapter fuenteEstaticaAdapter;
@@ -26,8 +26,8 @@ public class FuenteEstatica implements Fuente {
   }
 
   @Override
-  public String getIdentificador() {
-    return this.archivo != null ? this.tipo + "-" + this.archivo.getNombre() : this.tipo;
+  public String getId() {
+    return this.id;
   }
 
   @Override

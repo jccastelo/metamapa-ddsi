@@ -36,7 +36,7 @@ public class FuenteEstaticaAdapter {
     if (archivo != null) {
       hechosImportados = webClient
           .get()
-          .uri("/{archivo}/hechos", archivo.getNombre())
+          .uri("/{idArchivo}/hechos", archivo.getId())
           .retrieve()
           .bodyToFlux(HechoInputDTO.class)
           .map(hechoDto -> this.mapper.mapearHecho(hechoDto))

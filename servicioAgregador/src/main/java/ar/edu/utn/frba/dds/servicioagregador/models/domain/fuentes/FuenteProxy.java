@@ -7,6 +7,7 @@ import java.util.List;
 
 @Data
 public class FuenteProxy implements Fuente {
+  private String id;
   private String tipo;
   private Proxy proxy;
   private FuenteProxyAdapter adapter;
@@ -23,8 +24,8 @@ public class FuenteProxy implements Fuente {
   }
 
   @Override
-  public String getIdentificador() {
-    return this.proxy != null ? this.tipo + "-" + this.proxy.getNombre() : this.tipo;
+  public String getId() {
+    return this.id;
   }
 
   @Override

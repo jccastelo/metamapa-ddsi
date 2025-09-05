@@ -12,6 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class Archivo {
+  private String id;
   private String nombre;
   private Integer tamanioEnBytes;
 

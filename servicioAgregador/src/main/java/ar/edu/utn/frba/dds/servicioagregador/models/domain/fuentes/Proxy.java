@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public class Proxy {
+  String id;
   String nombre;
 
   public Proxy(String nombre) {

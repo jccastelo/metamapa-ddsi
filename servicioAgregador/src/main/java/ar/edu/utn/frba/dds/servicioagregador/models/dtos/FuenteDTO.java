@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class FuenteDTO {
+  private String id;
   private String tipo;
   private String archivo;
   private String proxy;
