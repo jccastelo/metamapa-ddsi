@@ -57,7 +57,6 @@ public class Hecho {
   private Archivo archivoOrigen;
 
   @Embedded
-  @Column(name = "hechoEliminado_proxy")
   private Proxy proxy;
 
   public Hecho(String titulo) {
