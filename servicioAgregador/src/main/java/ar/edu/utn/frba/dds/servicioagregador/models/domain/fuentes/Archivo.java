@@ -16,7 +16,8 @@ public class Archivo {
   private String nombre;
   private Integer tamanioEnBytes;
 
-  public Archivo(String nombre) {
+  public Archivo(String id, String nombre) {
+    this.id = id;
     this.nombre = nombre;
   }
 }

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.mappers;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.ContenidoMultimedia;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
@@ -71,13 +72,17 @@ public class HechoDinamicoMapper implements HechoMapper {
               .build()
       );
 
-    if (hechoDto.getContenidoMultimedia() != null)
+    if (hechoDto.getContenidoMultimedia() != null) {
       builder.contenidoMultimedia(
-          ContenidoMultimedia.builder()
-              .path(hechoDto.getContenidoMultimedia().getPath())
-              .descripcion(hechoDto.getContenidoMultimedia().getDescripcion())
-              .build()
+          hechoDto.getContenidoMultimedia().stream()
+              .map(dto -> ContenidoMultimedia.builder()
+                  .path(dto.getPath())
+                  .descripcion(dto.getDescripcion())
+                  .tipoContenido(this.tipoContenidoFromDto(dto.getTipoContenido()))
+                  .build()
+              ).collect(Collectors.toList())
       );
+    }
 
     builder.estaEliminado(hechoDto.getEstaEliminado());
 
@@ -90,6 +95,16 @@ public class HechoDinamicoMapper implements HechoMapper {
       case "MANUAL" -> Origen.MANUAL;
       case "DATASET" -> Origen.DATASET;
       case "CONTRIBUYENTE" -> Origen.CONTRIBUYENTE;
+      default -> null;
+    };
+  }
+
+  private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    return switch (tipoContenido) {
+      case "Video" -> TipoContenido.VIDEO;
+      case "Texto" -> TipoContenido.TEXTO;
+      case "Audio" -> TipoContenido.AUDIO;
+      case "Foto" -> TipoContenido.FOTO;
       default -> null;
     };
   }

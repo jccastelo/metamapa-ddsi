@@ -43,7 +43,7 @@ public class HechoEstaticoBuilder implements HechoBuilderStrategy {
               .stream()
               .map(this.etiquetaRepository::findById)
               .collect(Collectors.toList()))
-          .archivoOrigen(Archivo.builder().nombre(hechoDto.getArchivoOrigen()).build())
+          .archivoOrigen(Archivo.builder().nombre(hechoDto.getArchivoOrigen().getNombre()).id(hechoDto.getArchivoOrigen().getId()).build())
           .build())
         .collect(Collectors.toList());
   }

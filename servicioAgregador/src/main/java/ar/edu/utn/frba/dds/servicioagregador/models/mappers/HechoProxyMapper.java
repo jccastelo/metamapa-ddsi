@@ -65,7 +65,8 @@ public class HechoProxyMapper implements HechoMapper {
       );
 
     if (hechoDto.getArchivoOrigen() != null) {
-      builder.archivoOrigen(new Archivo(hechoDto.getArchivoOrigen())).build();
+      builder.archivoOrigen(new Archivo(hechoDto.getArchivoOrigen().getId(),
+          hechoDto.getArchivoOrigen().getNombre())).build();
     }
 
     builder.estaEliminado(hechoDto.getEstaEliminado());
@@ -79,13 +80,18 @@ public class HechoProxyMapper implements HechoMapper {
               .build()
       );
 
-    if (hechoDto.getContenidoMultimedia() != null)
+    if (hechoDto.getContenidoMultimedia() != null && !hechoDto.getContenidoMultimedia().isEmpty()) {
       builder.contenidoMultimedia(
-          ContenidoMultimedia.builder()
-              .path(hechoDto.getContenidoMultimedia().getPath())
-              .descripcion(hechoDto.getContenidoMultimedia().getDescripcion())
-              .build()
+          hechoDto.getContenidoMultimedia().stream()
+              .map(dto -> ContenidoMultimedia.builder()
+                  .path(dto.getPath())
+                  .descripcion(dto.getDescripcion())
+                  .build()
+              )
+              .collect(Collectors.toList())
       );
+    }
+
 
     builder.proxy(new Proxy(hechoDto.getProxy()));
 

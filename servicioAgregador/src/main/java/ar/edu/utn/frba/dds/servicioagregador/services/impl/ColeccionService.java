@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoAbsoluta
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMayoriaSimple;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMultiplesMenciones;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
@@ -22,9 +23,12 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatic
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
@@ -258,7 +262,10 @@ public class ColeccionService implements IColeccionService {
     FuenteDTO fuenteDto = new FuenteDTO();
     fuenteDto.setTipo(fuente.getTipo());
     if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
-      fuenteDto.setArchivo(((FuenteEstatica) fuente).getArchivo().getNombre());
+      var archivoDto = new ArchivoDto();
+      archivoDto.setId(((FuenteEstatica) fuente).getArchivo().getId());
+      archivoDto.setNombre(((FuenteEstatica) fuente).getArchivo().getNombre());
+      fuenteDto.setArchivo(archivoDto);
     } else if (fuente instanceof FuenteProxy) {
       fuenteDto.setProxy(((FuenteProxy) fuente).getProxy().getNombre());
     }
@@ -289,7 +296,10 @@ public class ColeccionService implements IColeccionService {
     }
 
     if (hecho.getArchivoOrigen() != null) {
-      hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+      var archivoDto = new ArchivoDto();
+      archivoDto.setId(hecho.getArchivoOrigen().getId());
+      archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
+      hechoOutputDTO.setArchivoOrigen(archivoDto);
     }
 
     if (hecho.getContribuyente() != null) {
@@ -299,6 +309,21 @@ public class ColeccionService implements IColeccionService {
 
     if (hecho.getProxy() != null) {
       hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+    }
+
+    if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
+      hechoOutputDTO.setContenidoMultimedia(new ArrayList<>());
+      hecho.getContenidoMultimedia().forEach(contenidoMultimedia -> {
+        var multimediaDto = new ContenidoMultimediaDto();
+        multimediaDto.setPath(contenidoMultimedia.getPath());
+        multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
+        multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
+        hechoOutputDTO.getContenidoMultimedia().add(multimediaDto);
+      });
+    }
+
+    if (hecho.getOrigen() != null) {
+      hechoOutputDTO.setOrigen(this.origenToString(hecho.getOrigen()));
     }
 
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
@@ -317,6 +342,25 @@ public class ColeccionService implements IColeccionService {
       return "absoluta";
     }
     return null;
+  }
+
+  private String origenToString(Origen origen) {
+    return switch (origen) {
+      case MANUAL -> "MANUAL";
+      case DATASET -> "DATASET";
+      case CONTRIBUYENTE -> "CONTRIBUYENTE";
+      default -> "";
+    };
+  }
+
+  private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    return switch (tipoContenido) {
+      case VIDEO -> "Video";
+      case TEXTO -> "Texto";
+      case AUDIO -> "Audio";
+      case FOTO -> "Foto";
+      default -> null;
+    };
   }
 
   private ModoDeNavegacion mapearModoNavegacion(String modo) {
@@ -347,7 +391,7 @@ public class ColeccionService implements IColeccionService {
       case "estatica":
         Fuente fuenteEstatica;
         if (dto.getArchivo() != null) {
-          fuenteEstatica = fuenteFactory.crearFuenteEstatica(new Archivo(dto.getArchivo()));
+          fuenteEstatica = fuenteFactory.crearFuenteEstatica(new Archivo(dto.getArchivo().getId(), dto.getArchivo().getNombre()));
         } else {
           fuenteEstatica = fuenteFactory.crearFuenteEstatica();
         }

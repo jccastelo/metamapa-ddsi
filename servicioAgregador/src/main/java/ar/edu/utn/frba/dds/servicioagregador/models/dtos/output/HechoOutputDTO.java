@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.dtos.output;
 
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import lombok.Data;
@@ -13,7 +14,7 @@ public class HechoOutputDTO {
   private String titulo;
   private String descripcion;
   private String categoria;
-  private ContenidoMultimediaDto contenidoMultimedia;
+  private List<ContenidoMultimediaDto> contenidoMultimedia;
   private Double latitud;
   private Double longitud;
   private LocalDateTime fechaAcontecimiento;
@@ -21,7 +22,7 @@ public class HechoOutputDTO {
   private String origen;
   private ContribuyenteDto contribuyente;
   private List<String> etiquetasId;
-  private String archivoOrigen;
+  private ArchivoDto archivoOrigen;
   private Boolean estaEliminado;
   private String proxy;
 }

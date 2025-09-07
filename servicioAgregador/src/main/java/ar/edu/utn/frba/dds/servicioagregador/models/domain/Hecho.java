@@ -28,7 +28,7 @@ public class Hecho {
   private String titulo;
   private String descripcion;
   private Categoria categoria;
-  private ContenidoMultimedia contenidoMultimedia;
+  private List<ContenidoMultimedia> contenidoMultimedia;
   private Ubicacion ubicacion;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
@@ -46,6 +46,7 @@ public class Hecho {
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
     this.etiquetas = new ArrayList<>();
+    this.contenidoMultimedia = new ArrayList<>();
   }
 
 
@@ -57,6 +58,12 @@ public class Hecho {
   public void agregarEtiqueta(Etiqueta etiqueta) {
     if (!this.etiquetas.contains(etiqueta)) {
       this.etiquetas.add(etiqueta);
+    }
+  }
+
+  public void agregarContenidoMultimedia(ContenidoMultimedia contenidoMultimedia) {
+    if (!this.contenidoMultimedia.contains(contenidoMultimedia)) {
+      this.contenidoMultimedia.add(contenidoMultimedia);
     }
   }
 

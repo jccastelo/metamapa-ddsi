@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.fuenteestatica.services.impl;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteestatica.models.repositories.IHechoRepository;
@@ -69,7 +70,10 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
-    hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getId());
+    var archivoDto = new ArchivoDto();
+    archivoDto.setId(hecho.getArchivoOrigen().getId());
+    archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
+    hechoOutputDTO.setArchivoOrigen(archivoDto);
     return hechoOutputDTO;
   }
 }
