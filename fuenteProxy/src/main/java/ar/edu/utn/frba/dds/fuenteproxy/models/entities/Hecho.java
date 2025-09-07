@@ -6,32 +6,58 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.contenidoMultimedia.Conte
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Categoria;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 
-
+@Entity
+@Table(name = "hechoEliminado")
 @Getter
 @Setter
 public class Hecho {
+  @Id
+  @Column(name = "hechoEliminado_id")
   private String id;
+
+  @Column(nullable = false, name = "hechoEliminad_titulo")
   private String titulo;
+  @Transient
   private String descripcion;
+  @Transient
   private List<Categoria> categorias;
+  @Transient
   private ContenidoMultimedia contenidoMultimedia;
+  @Transient
   private Ubicacion ubicacion;
+  @Transient
   private LocalDate fechaAcontecimiento;
+  @Transient
   private LocalDate fechaDeCarga;
-
+  @Transient
   private Boolean estaEliminado;
+  @Transient
   private List<Etiqueta> etiquetas;
-
+  @Transient
   private Origen origen;
+  @Transient
   private Contribuyente contribuyente;
+  @Transient
   private Archivo archivoOrigen;
 
+  @Embedded
+  @Column(name = "hechoEliminado_proxy")
   private Proxy proxy;
 
   public Hecho(String titulo) {
