@@ -40,6 +40,9 @@ public class SolicitudService implements ISolicitudService {
   private final IHechoRepository hechoRepository;
   private final DetectorDeSpam detectorDeSpam;
 
+  @Autowired
+  private FuenteFactory fuenteFactory;
+
   public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
     this.hechoRepository = hechoRepository;
@@ -73,7 +76,8 @@ public class SolicitudService implements ISolicitudService {
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
       solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido())); //TODO CAMBIAR A ID
-      hechoEliminado.getFuente().eliminarHecho(hechoEliminado); // elimina en la fuente
+      this.configurarAdapter(hechoEliminado.getFuente());
+      hechoEliminado.getFuente().eliminarHecho(hechoEliminado);
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
       solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
     } else {
@@ -124,5 +128,22 @@ public class SolicitudService implements ISolicitudService {
     outputDto.setFechaDeRevision(estadoSolicitud.getFechaDeRevision());
     outputDto.setEstado(estadoSolicitud.getPosibleEstado().name());
     return outputDto;
+  }
+
+  private void configurarAdapter(Fuente fuente) {
+
+    switch (fuente.getTipo()) {
+      case "estatica":
+        this.fuenteFactory.setearFuenteEstaticaAdapter((FuenteEstatica) fuente);
+        break;
+      case "dinamica":
+        this.fuenteFactory.setearFuenteDinamicaAdapter((FuenteDinamica) fuente);
+        break;
+      case "proxy":
+        this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+        break;
+      default:
+        throw new IllegalArgumentException("El tipo de fuente no es valido");
+    }
   }
 }

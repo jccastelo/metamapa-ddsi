@@ -15,13 +15,16 @@ import java.util.List;
 
 @Entity
 @DiscriminatorValue("dinamica")
-@NoArgsConstructor
 @Getter
 @Setter
 public class FuenteDinamica extends Fuente {
 
   @Transient
   private FuenteDinamicaAdapter adapter;
+
+  public FuenteDinamica() {
+    this.tipo = "dinamica";
+  }
 
   public FuenteDinamica(FuenteDinamicaAdapter adapter) {
     this.tipo = "dinamica";

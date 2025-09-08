@@ -17,7 +17,6 @@ import java.util.List;
 
 @Entity
 @DiscriminatorValue("estatica")
-@NoArgsConstructor
 @Getter
 @Setter
 public class FuenteEstatica extends Fuente {
@@ -28,6 +27,10 @@ public class FuenteEstatica extends Fuente {
 
   @Transient
   private FuenteEstaticaAdapter fuenteEstaticaAdapter;
+
+  public FuenteEstatica() {
+    this.tipo = "estatica";
+  }
 
   public FuenteEstatica(FuenteEstaticaAdapter fuenteEstaticaAdapter) {
     this.tipo = "estatica";

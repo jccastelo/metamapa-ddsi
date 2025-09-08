@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Administrador;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -34,7 +35,7 @@ public class SolicitudEliminacion {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) // TODO sacar cdo armemos bn esto
   @JoinColumn(name = "solicitante_id")
   private Contribuyente solicitante;
 
@@ -48,7 +49,7 @@ public class SolicitudEliminacion {
   @Column(name = "fecha_solicitud")
   private LocalDateTime fechaSolicitud;
 
-  @OneToMany(fetch = FetchType.LAZY)
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
   @JoinColumn(name = "solicitud_id")
   private List<EstadoSolicitud> estadosDeSolicitud;
 

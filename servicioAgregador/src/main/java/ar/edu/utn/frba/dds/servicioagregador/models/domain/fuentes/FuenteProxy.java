@@ -19,7 +19,6 @@ import java.util.List;
 
 @Entity
 @DiscriminatorValue("proxy")
-@NoArgsConstructor
 @Getter
 @Setter
 public class FuenteProxy extends Fuente {
@@ -30,6 +29,10 @@ public class FuenteProxy extends Fuente {
 
   @Transient
   private FuenteProxyAdapter adapter;
+
+  public FuenteProxy() {
+    this.tipo = "proxy";
+  }
 
   public FuenteProxy(FuenteProxyAdapter adapter) {
     this.tipo = "proxy";

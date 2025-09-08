@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Administrador;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,7 +32,7 @@ public class EstadoSolicitud {
   @Column(name = "posible_estado")
   private PosibleEstado posibleEstado;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) //TODO sacar tmb cuando lo armemos bien
   @JoinColumn(name = "administrador_id")
   private Administrador administrador;
 

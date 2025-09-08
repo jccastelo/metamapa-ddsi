@@ -94,7 +94,7 @@ public class Hecho {
   @JoinColumn(name = "proxy_id")
   private Proxy proxy;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   private Fuente fuente;
 
 
