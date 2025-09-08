@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.fuenteestatica.services.impl;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuenteestatica.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.Fuente;
@@ -68,6 +69,7 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+    hechoOutputDTO.setOrigen(this.origenToDto(hecho.getOrigen()));
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     var archivoDto = new ArchivoDto();
@@ -75,5 +77,14 @@ public class HechoService implements IHechoService {
     archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
     hechoOutputDTO.setArchivoOrigen(archivoDto);
     return hechoOutputDTO;
+  }
+
+  private String origenToDto(Origen origen) {
+    return switch (origen) {
+      case DATASET -> "DATASET";
+      case MANUAL -> "MANUAL";
+      case CONTRIBUYENTE ->  "CONTRIBUYENTE";
+      default -> null;
+    };
   }
 }
