@@ -326,8 +326,8 @@
 								"$ref": "AAAAAAGZFikOvrxUUAk="
 							},
 							"name": "fuente_id",
-							"type": "INTEGER",
-							"length": 0,
+							"type": "VARCHAR",
+							"length": "10",
 							"primaryKey": true
 						},
 						{
@@ -450,8 +450,8 @@
 								"$ref": "AAAAAAGZFlLRqr0O/gc="
 							},
 							"name": "id_hecho",
-							"type": "INTEGER",
-							"length": 0,
+							"type": "VARCHAR",
+							"length": "10",
 							"primaryKey": true
 						},
 						{

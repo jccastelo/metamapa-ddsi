@@ -39,7 +39,7 @@ public class HechosController {
 
   public HechosController(SeederService seederService, IFuenteService fuenteService) {
     this.seederService = seederService;
-    //this.seederService.init();
+    //this.seederService.init2();
     this.fuenteService = fuenteService;
   }
 

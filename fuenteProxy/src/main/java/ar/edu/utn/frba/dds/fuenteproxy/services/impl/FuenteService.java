@@ -33,16 +33,17 @@ public class FuenteService implements IFuenteService {
   }
 
   @Override
-  public List<HechoOutputDTO> importarSinEliminados(Long proxy) {
-    FuenteProxy fuente = this.fuenteRepository.findById(proxy).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + proxy));;
+  public List<HechoOutputDTO> importarSinEliminados(Long id) {
+    FuenteProxy fuente = this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));;
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n                  %s             \n\n\n\n\n\n\n\n\n\n\n", fuente.getDireccionDeLaFuente());
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n",fuente.getProxy().getNombre());
     List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
     Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
     List<HechoOutputDTO> hechos = fuente.importarHechos();
 
     hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId()));
-
+    System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
     return hechos;
   }
 

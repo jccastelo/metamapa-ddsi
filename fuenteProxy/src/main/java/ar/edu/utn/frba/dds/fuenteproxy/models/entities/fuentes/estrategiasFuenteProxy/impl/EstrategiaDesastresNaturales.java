@@ -55,8 +55,10 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
   }
   @Override
   public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio, Proxy proxy) {
-    WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
+    if(urlServicio == null) throw new NullPointerException("La url del servicio esta vacia");
 
+    WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nhola%sadios\n\n\n\n\n\n\n\n\n\n\n",urlServicio);
     AtomicInteger page = new AtomicInteger(1);
     Integer perPage = 100;
 
