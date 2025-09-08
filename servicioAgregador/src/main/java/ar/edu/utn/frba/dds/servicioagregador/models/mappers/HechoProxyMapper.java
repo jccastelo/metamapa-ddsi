@@ -9,8 +9,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
-import ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl.CategoriaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -22,7 +22,7 @@ public class HechoProxyMapper implements HechoMapper {
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
   @Autowired
-  private CategoriaRepository categoriaRepository;
+  private ICategoriaRepository categoriaRepository;
 
   @Override
   public Hecho mapearHecho(HechoInputDTO hechoDto) {
@@ -38,8 +38,8 @@ public class HechoProxyMapper implements HechoMapper {
     if (hechoDto.getDescripcion() != null)
       builder.descripcion(hechoDto.getDescripcion());
 
-    //    if (hechoDto.getCategoria() != null)
-    //      builder.categoria(this.categoriaRepository::findByName(hechoDto.getCategoria())); TODO
+    if (hechoDto.getCategoria() != null)
+          builder.categoria(this.categoriaRepository.findCategoriaByNombre(hechoDto.getCategoria()));
 
     if (hechoDto.getLatitud() != null && hechoDto.getLongitud() != null)
       builder.ubicacion(
@@ -59,7 +59,7 @@ public class HechoProxyMapper implements HechoMapper {
       builder.etiquetas(
           hechoDto.getEtiquetasId().stream()
               .filter(Objects::nonNull)
-              .map(this.etiquetaRepository::findById)
+              .map(this.etiquetaRepository::findEtiquetaById)
               .filter(Objects::nonNull)
               .collect(Collectors.toList())
       );

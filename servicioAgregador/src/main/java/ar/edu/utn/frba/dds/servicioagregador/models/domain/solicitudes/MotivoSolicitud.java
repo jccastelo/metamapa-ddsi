@@ -1,9 +1,15 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Embeddable
+@NoArgsConstructor
 @Getter
 public class MotivoSolicitud {
+  @Column(name = "descripcion", columnDefinition = "text")
   private String descripcion;
 
   public MotivoSolicitud(String descripcion) {

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
@@ -43,5 +44,17 @@ public class FuenteFactory {
   public FuenteProxy crearFuenteProxy(Proxy proxy) {
     FuenteProxy fuente = new FuenteProxy(proxy, fuenteProxyAdapter);
     return fuente;
+  }
+
+  public void setearFuenteEstaticaAdapter(FuenteEstatica fuenteEstatica) {
+    fuenteEstatica.setFuenteEstaticaAdapter(fuenteEstaticaAdapter);
+  }
+
+  public void setearFuenteDinamicaAdapter(FuenteDinamica fuenteDinamica) {
+    fuenteDinamica.setAdapter(fuenteDinamicaAdapter);
+  }
+
+  public void setearFuenteProxyAdapter(FuenteProxy fuenteProxy) {
+    fuenteProxy.setAdapter(fuenteProxyAdapter);
   }
 }

@@ -1,18 +1,38 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.List;
 
-public interface Fuente {
+@Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "dtipo")
+@Table(name = "fuente")
+@Getter
+@Setter
+public abstract class Fuente {
 
-  String getId();
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private String id;
 
-  List<Hecho> importarHechos();
+  @Column(name = "tipo")
+  protected String tipo;
 
-  List<Hecho> importarHechosRecientes();
+  public abstract List<Hecho> importarHechos();
 
-  String getTipo();
+  public abstract List<Hecho> importarHechosRecientes();
 
-  void eliminarHecho(Hecho hecho);
+  public abstract void eliminarHecho(Hecho hecho);
 }

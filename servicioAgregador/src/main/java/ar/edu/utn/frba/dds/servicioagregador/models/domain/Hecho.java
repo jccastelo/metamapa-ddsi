@@ -7,6 +7,21 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -17,30 +32,72 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
+@Entity
+@Table(name = "hecho")
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class Hecho {
+  @Id
   private String id;
+
+  @Column(name = "titulo", nullable = false)
   private String titulo;
+
+  @Column(name = "descripcion", columnDefinition = "text")
   private String descripcion;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "categoria_id")
   private Categoria categoria;
+
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name = "hecho_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
+
+  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "ubicacion_id")
   private Ubicacion ubicacion;
+
+  @Column(name = "fechaAcontecimiento")
   private LocalDateTime fechaAcontecimiento;
+
+  @Column(name = "fechaDeCarga")
   private LocalDateTime fechaDeCarga;
+
+  @Column(name = "estaEliminado")
   private Boolean estaEliminado;
+
+  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinTable(
+      name = "hecho_etiqueta",
+      joinColumns = @JoinColumn(name = "hecho_id"),
+      inverseJoinColumns = @JoinColumn(name = "etiqueta_id")
+  )
   private List<Etiqueta> etiquetas;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "origen")
   private Origen origen;
+
+  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "contribuyente_id")
   private Contribuyente contribuyente;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "archivo_id")
   private Archivo archivoOrigen;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "proxy_id")
   private Proxy proxy;
+
+  @ManyToOne(fetch = FetchType.LAZY)
   private Fuente fuente;
 
-  private Fuente fuenteDeOrigen;
+
   public Hecho(String titulo) {
     this.titulo = titulo;
     this.fechaDeCarga = LocalDateTime.now();

@@ -54,7 +54,7 @@ public class SolicitudService implements ISolicitudService {
             .apellido(solicitud.getContribuyente().getApellido())
             .fechaNacimiento(solicitud.getContribuyente().getFechaDeNacimiento())
             .build(),
-        this.hechoRepository.findById(solicitud.getHechoId()),
+        this.hechoRepository.findHechoById(solicitud.getHechoId()),
         new MotivoSolicitud(solicitud.getMotivo()));
 
     if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
@@ -67,12 +67,12 @@ public class SolicitudService implements ISolicitudService {
 
   @Override
   public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
-    SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findById(solicitudId);
+    SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findSolicitudById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();
     var administrador = estadoSolicitudDto.getAdministrador();
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
-      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
+      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido())); //TODO CAMBIAR A ID
       hechoEliminado.getFuente().eliminarHecho(hechoEliminado); // elimina en la fuente
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
       solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
@@ -87,13 +87,16 @@ public class SolicitudService implements ISolicitudService {
 
   @Override
   public SolicitudEliminacionOutputDto conseguirSolicitud(String id) {
-    return this.solicitudToDto(this.solicitudRepository.findById(id));
+    return this.solicitudToDto(this.solicitudRepository.findSolicitudById(id));
   }
 
   @Override
   public List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(String id) {
 
-    return this.solicitudRepository.findEstadosByIdSolicitud(id)
+
+
+    return this.solicitudRepository.findSolicitudById(id)
+        .getEstadosDeSolicitud()
         .stream()
         .map(this::estadoToDto)
         .collect(Collectors.toList());
@@ -105,7 +108,7 @@ public class SolicitudService implements ISolicitudService {
     SolicitudEliminacionOutputDto outputDto = new SolicitudEliminacionOutputDto();
     outputDto.setId(solicitud.getId());
     outputDto.setHechoId(solicitud.getHechoAEliminar().getId());
-    outputDto.setContribuyente(new ContribuyenteDto().builder()
+    outputDto.setContribuyente(new ContribuyenteDto().builder() //TODO ver el new aca tmb
         .nombre(solicitud.getSolicitante().getNombre())
         .apellido(solicitud.getSolicitante().getApellido())
         .fechaDeNacimiento(solicitud.getSolicitante().getFechaNacimiento())

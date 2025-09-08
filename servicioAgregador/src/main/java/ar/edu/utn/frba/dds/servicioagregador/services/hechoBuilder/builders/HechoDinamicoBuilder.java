@@ -36,14 +36,14 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
         .map(hechoDto -> Hecho.builder()
             .titulo(hechoDto.getTitulo())
             .descripcion(hechoDto.getDescripcion())
-            //.categoria(this.categoriaRepository.findByName(hechoDto.getCategoria()) TODO
+            .categoria(this.categoriaRepository.findCategoriaByNombre(hechoDto.getCategoria()))
             .ubicacion(new Ubicacion(new Coordenadas(hechoDto.getLatitud(), hechoDto.getLongitud())))
             .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
             .fechaDeCarga(hechoDto.getFechaDeCarga())
             .origen(this.matchearOrigen(hechoDto.getOrigen()))
             .etiquetas(hechoDto.getEtiquetasId()
                 .stream()
-                .map(this.etiquetaRepository::findById)
+                .map(this.etiquetaRepository::findEtiquetaById)
                 .collect(Collectors.toList()))
             .contribuyente(Contribuyente.builder()
                 .nombre(hechoDto

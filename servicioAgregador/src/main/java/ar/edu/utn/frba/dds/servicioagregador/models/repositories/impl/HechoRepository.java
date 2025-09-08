@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
+/* package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
@@ -60,3 +60,4 @@ public class HechoRepository implements IHechoRepository {
   }
 
 }
+*/

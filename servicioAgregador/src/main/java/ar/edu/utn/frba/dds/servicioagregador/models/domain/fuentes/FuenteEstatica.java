@@ -2,16 +2,31 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteEstaticaAdapter;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.util.List;
 
+@Entity
+@DiscriminatorValue("estatica")
+@NoArgsConstructor
 @Getter
 @Setter
-public class FuenteEstatica implements Fuente {
-  private String id;
-  private String tipo;
+public class FuenteEstatica extends Fuente {
+
+  @OneToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "archivo_id")
   private Archivo archivo;
+
+  @Transient
   private FuenteEstaticaAdapter fuenteEstaticaAdapter;
 
   public FuenteEstatica(FuenteEstaticaAdapter fuenteEstaticaAdapter) {
@@ -23,11 +38,6 @@ public class FuenteEstatica implements Fuente {
     this.tipo = "estatica";
     this.archivo = archivo;
     this.fuenteEstaticaAdapter = fuenteEstaticaAdapter;
-  }
-
-  @Override
-  public String getId() {
-    return this.id;
   }
 
   @Override

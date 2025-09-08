@@ -35,8 +35,8 @@ public class HechoEstaticoMapper implements HechoMapper {
     if (hechoDto.getDescripcion() != null)
       builder.descripcion(hechoDto.getDescripcion());
 
-    //    if (hechoDto.getCategoria() != null)
-//      builder.categoria(this.categoriaRepository::findByName(hechoDto.getCategoria())); TODO
+    if (hechoDto.getCategoria() != null)
+      builder.categoria(this.categoriaRepository.findCategoriaByNombre(hechoDto.getCategoria()));
 
     if (hechoDto.getLatitud() != null && hechoDto.getLongitud() != null)
       builder.ubicacion(
@@ -56,7 +56,7 @@ public class HechoEstaticoMapper implements HechoMapper {
       builder.etiquetas(
           hechoDto.getEtiquetasId().stream()
               .filter(Objects::nonNull)
-              .map(this.etiquetaRepository::findById)
+              .map(this.etiquetaRepository::findEtiquetaById)
               .filter(Objects::nonNull)
               .collect(Collectors.toList())
       );
