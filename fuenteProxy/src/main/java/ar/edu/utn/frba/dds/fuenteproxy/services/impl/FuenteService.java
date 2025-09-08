@@ -4,6 +4,8 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaDesastresNaturales;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 
@@ -22,25 +24,31 @@ public class FuenteService implements IFuenteService {
   @Autowired
   private IHechoService hechoService;
 
+  public Fuente buscarPorId(Long id){
+    return this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));
+  }
   @Override
   public Fuente buscarPorProxy(Proxy proxy) {
     return this.fuenteRepository.findByProxy(proxy);
   }
 
   @Override
-  public List<HechoOutputDTO> importarSinEliminados(Proxy proxy) {
-    Fuente fuente = this.fuenteRepository.findByProxy(proxy);
-    List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(proxy);
+  public List<HechoOutputDTO> importarSinEliminados(Long id) {
+    FuenteProxy fuente = this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));;
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n                  %s             \n\n\n\n\n\n\n\n\n\n\n", fuente.getDireccionDeLaFuente());
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n",fuente.getProxy().getNombre());
+    List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
     Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
     List<HechoOutputDTO> hechos = fuente.importarHechos();
 
     hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId()));
-
+    System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
     return hechos;
   }
 
   @Override
   public Fuente buscarPorDireccion(String direccion) {
-    return this.fuenteRepository.findByDireccion(direccion);
+    return this.fuenteRepository.findByDireccionDelaFuente(direccion);
   }
 }

@@ -42,4 +42,6 @@ public class HechoService implements IHechoService {
   public List<Hecho> buscarPorProxy(Proxy proxy) {
     return this.hechoRepository.findByProxy(proxy);
   }
+
+  public Hecho buscarPorId(String id){return this.hechoRepository.findById(id).orElse(null);}
 }
