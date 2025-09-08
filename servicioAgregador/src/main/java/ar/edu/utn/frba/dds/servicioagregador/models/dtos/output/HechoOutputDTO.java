@@ -17,6 +17,10 @@ public class HechoOutputDTO {
   private List<ContenidoMultimediaDto> contenidoMultimedia;
   private Double latitud;
   private Double longitud;
+  private String provincia;
+  private String localidad;
+  private String calle;
+  private Integer altura;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
   private String origen;

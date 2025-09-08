@@ -10,4 +10,6 @@ public interface ICategoriaRepository extends JpaRepository<Categoria, String> {
   Categoria findCategoriaByNombre(String nombre);
 
   Categoria findCategoriaById(String categoriaId);
+
+  Optional<Categoria> findByNombre(String normalizado);
 }

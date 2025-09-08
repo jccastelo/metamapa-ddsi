@@ -1,0 +1,8 @@
+# clave = valor
+
+fuego forestal=Incendio forestal
+incendio=Incendio estructural
+sismo=Terremoto
+flood=Inundación
+lluvia torrencial=Inundación
+tormenta electrica=Tormenta eléctrica

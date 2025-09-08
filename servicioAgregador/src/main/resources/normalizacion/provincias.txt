@@ -1,0 +1,8 @@
+buenos aires=Buenos Aires
+bs as=Buenos Aires
+bs.as.=Buenos Aires
+caba=Ciudad Autónoma de Buenos Aires
+c.a.b.a.=Ciudad Autónoma de Buenos Aires
+cordoba=Córdoba
+santa fe=Santa Fe
+mendoza=Mendoza
