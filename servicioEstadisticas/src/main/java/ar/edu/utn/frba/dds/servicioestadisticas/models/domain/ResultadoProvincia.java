@@ -5,6 +5,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+//TODO -> TABLA ESTADISTICA_PROVINCIA O ALGO ASI
 @NoArgsConstructor
 @AllArgsConstructor
 public class ResultadoProvincia {
