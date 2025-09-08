@@ -1,11 +1,26 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain;
 
+import ar.edu.utn.frba.dds.servicioagregador.converters.AlgoritmoDeConsensoConverter;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.exceptions.HechoEliminadoException;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -13,19 +28,57 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Entity
+@Table(name = "coleccion")
+@NoArgsConstructor
+@AllArgsConstructor
 @Getter
 @Setter
 public class Coleccion {
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
+
+  @Column(name = "titulo", nullable = false)
   private String titulo;
+
+  @Column(name = "descripcion", columnDefinition = "text")
   private String descripcion;
+
+  @OneToOne(cascade = CascadeType.ALL)
+  @JoinColumn(name = "criterio_de_pertenencia_id")
   private CriterioDePertenencia criterioDePertenencia;
+
+  @ManyToMany
+  @JoinTable(
+      name = "coleccion_fuente",
+      joinColumns = @JoinColumn(name = "coleccion_id"),
+      inverseJoinColumns = @JoinColumn(name = "fuente_id")
+  )
   private List<Fuente> fuentes;
+
+  @ManyToMany
+  @JoinTable(
+      name = "coleccion_hecho",
+      joinColumns = @JoinColumn(name = "coleccion_id"),
+      inverseJoinColumns = @JoinColumn(name = "hecho_id")
+  )
   private List<Hecho> hechos;
 
+  @Convert(converter = AlgoritmoDeConsensoConverter.class)
+  @Column(name = "algoritmo_de_consenso")
   private IAlgoritmoDeConsenso algoritmoDeConsenso;
+
+  @ManyToMany
+  @JoinTable(
+      name = "coleccion_hecho_consensuado",
+      joinColumns = @JoinColumn(name = "coleccion_id"),
+      inverseJoinColumns = @JoinColumn(name = "hecho_id")
+  )
   private List<Hecho> hechosConsensuados;
 
+  @Column(name = "ultima_modificacion")
   private LocalDateTime ultimaModificacion;
 
   public Coleccion(String titulo) {

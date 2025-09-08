@@ -68,7 +68,7 @@ public class ColeccionController {
   }
 
   private boolean hayFiltros(FiltrosDto filtrosDto) {
-    return (filtrosDto.getCategoriasId() != null)
+    return (filtrosDto.getCategoria() != null)
         || (filtrosDto.getEtiquetasId() != null)
         || filtrosDto.getLatitud() != null
         || filtrosDto.getLongitud() != null

@@ -1,12 +1,19 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+@Embeddable
+@NoArgsConstructor
 @Getter
 public class RangoFechas {
+  @Column(name = "fechaInicial")
   private LocalDateTime fechaInicial;
+  @Column(name = "fechaFinal")
   private LocalDateTime fechaFinal;
 
 

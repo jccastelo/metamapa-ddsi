@@ -4,7 +4,12 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.Categoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
@@ -18,6 +23,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,12 +58,72 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+
+    if (hecho.getCategoria() != null) {
+      hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
+    }
+
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+
+    if (hecho.getEtiquetas() != null) {
+      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    }
+
+    if (hecho.getArchivoOrigen() != null) {
+      var archivoDto = new ArchivoDto();
+      archivoDto.setId(hecho.getArchivoOrigen().getId());
+      archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
+      hechoOutputDTO.setArchivoOrigen(archivoDto);
+    }
+
+    if (hecho.getContribuyente() != null) {
+      var contribuyente = hecho.getContribuyente();
+      hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
+    }
+
+    if (hecho.getProxy() != null) {
+      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+    }
+
+    if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
+      hechoOutputDTO.setContenidoMultimedia(new ArrayList<>());
+      hecho.getContenidoMultimedia().forEach(contenidoMultimedia -> {
+        var multimediaDto = new ContenidoMultimediaDto();
+        multimediaDto.setPath(contenidoMultimedia.getPath());
+        multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
+        multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
+        hechoOutputDTO.getContenidoMultimedia().add(multimediaDto);
+      });
+    }
+
+    if (hecho.getOrigen() != null) {
+      hechoOutputDTO.setOrigen(this.origenToString(hecho.getOrigen()));
+    }
+
+    hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
+
     return hechoOutputDTO;
+  }
+
+  private String origenToString(Origen origen) {
+    return switch (origen) {
+      case MANUAL -> "MANUAL";
+      case DATASET -> "DATASET";
+      case CONTRIBUYENTE -> "CONTRIBUYENTE";
+      default -> "";
+    };
+  }
+
+  private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    return switch (tipoContenido) {
+      case VIDEO -> "Video";
+      case TEXTO -> "Texto";
+      case AUDIO -> "Audio";
+      case FOTO -> "Foto";
+      default -> null;
+    };
   }
 }

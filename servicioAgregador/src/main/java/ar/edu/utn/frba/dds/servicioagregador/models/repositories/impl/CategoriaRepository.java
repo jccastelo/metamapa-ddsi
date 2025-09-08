@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
+/*package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Categoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
@@ -45,3 +45,4 @@ public class CategoriaRepository implements ICategoriaRepository {
     this.categorias.remove(categoria);
   }
 }
+*/

@@ -2,14 +2,37 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.FuenteProxyAdapter;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Data;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
 import java.util.List;
 
-@Data
-public class FuenteProxy implements Fuente {
-  private String tipo;
+@Entity
+@DiscriminatorValue("proxy")
+@Getter
+@Setter
+public class FuenteProxy extends Fuente {
+
+  @OneToOne(cascade = CascadeType.ALL)
+  @JoinColumn(name = "proxy_id")
   private Proxy proxy;
+
+  @Transient
   private FuenteProxyAdapter adapter;
+
+  public FuenteProxy() {
+    this.tipo = "proxy";
+  }
 
   public FuenteProxy(FuenteProxyAdapter adapter) {
     this.tipo = "proxy";
@@ -20,11 +43,6 @@ public class FuenteProxy implements Fuente {
     this.tipo = "proxy";
     this.proxy = proxy;
     this.adapter = adapter;
-  }
-
-  @Override
-  public String getIdentificador() {
-    return this.proxy != null ? this.tipo + "-" + this.proxy.getNombre() : this.tipo;
   }
 
   @Override

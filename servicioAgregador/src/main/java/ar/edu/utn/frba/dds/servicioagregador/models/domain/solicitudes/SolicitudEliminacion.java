@@ -3,22 +3,57 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Administrador;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "solicitud_eliminacion")
+@NoArgsConstructor
+@AllArgsConstructor
 @Setter
 @Getter
 public class SolicitudEliminacion {
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
+
+  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) // TODO sacar cdo armemos bn esto
+  @JoinColumn(name = "solicitante_id")
   private Contribuyente solicitante;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "hecho_id")
   private Hecho hechoAEliminar;
+
+  @Embedded
   private MotivoSolicitud motivoSolicitud;
+
+  @Column(name = "fecha_solicitud")
   private LocalDateTime fechaSolicitud;
+
+  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @JoinColumn(name = "solicitud_id")
   private List<EstadoSolicitud> estadosDeSolicitud;
+
+  @Column(name = "esSpam")
   private Boolean esSpam;
 
 

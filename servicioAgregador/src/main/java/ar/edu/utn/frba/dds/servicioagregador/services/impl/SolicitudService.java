@@ -40,6 +40,9 @@ public class SolicitudService implements ISolicitudService {
   private final IHechoRepository hechoRepository;
   private final DetectorDeSpam detectorDeSpam;
 
+  @Autowired
+  private FuenteFactory fuenteFactory;
+
   public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
     this.hechoRepository = hechoRepository;
@@ -54,7 +57,7 @@ public class SolicitudService implements ISolicitudService {
             .apellido(solicitud.getContribuyente().getApellido())
             .fechaNacimiento(solicitud.getContribuyente().getFechaDeNacimiento())
             .build(),
-        this.hechoRepository.findById(solicitud.getHechoId()),
+        this.hechoRepository.findHechoById(solicitud.getHechoId()),
         new MotivoSolicitud(solicitud.getMotivo()));
 
     if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
@@ -67,13 +70,14 @@ public class SolicitudService implements ISolicitudService {
 
   @Override
   public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
-    SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findById(solicitudId);
+    SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findSolicitudById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();
     var administrador = estadoSolicitudDto.getAdministrador();
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
-      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
-      hechoEliminado.getFuente().eliminarHecho(hechoEliminado); // elimina en la fuente
+      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido())); //TODO CAMBIAR A ID
+      this.configurarAdapter(hechoEliminado.getFuente());
+      hechoEliminado.getFuente().eliminarHecho(hechoEliminado);
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
       solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
     } else {
@@ -87,13 +91,16 @@ public class SolicitudService implements ISolicitudService {
 
   @Override
   public SolicitudEliminacionOutputDto conseguirSolicitud(String id) {
-    return this.solicitudToDto(this.solicitudRepository.findById(id));
+    return this.solicitudToDto(this.solicitudRepository.findSolicitudById(id));
   }
 
   @Override
   public List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(String id) {
 
-    return this.solicitudRepository.findEstadosByIdSolicitud(id)
+
+
+    return this.solicitudRepository.findSolicitudById(id)
+        .getEstadosDeSolicitud()
         .stream()
         .map(this::estadoToDto)
         .collect(Collectors.toList());
@@ -105,7 +112,7 @@ public class SolicitudService implements ISolicitudService {
     SolicitudEliminacionOutputDto outputDto = new SolicitudEliminacionOutputDto();
     outputDto.setId(solicitud.getId());
     outputDto.setHechoId(solicitud.getHechoAEliminar().getId());
-    outputDto.setContribuyente(new ContribuyenteDto().builder()
+    outputDto.setContribuyente(new ContribuyenteDto().builder() //TODO ver el new aca tmb
         .nombre(solicitud.getSolicitante().getNombre())
         .apellido(solicitud.getSolicitante().getApellido())
         .fechaDeNacimiento(solicitud.getSolicitante().getFechaNacimiento())
@@ -121,5 +128,22 @@ public class SolicitudService implements ISolicitudService {
     outputDto.setFechaDeRevision(estadoSolicitud.getFechaDeRevision());
     outputDto.setEstado(estadoSolicitud.getPosibleEstado().name());
     return outputDto;
+  }
+
+  private void configurarAdapter(Fuente fuente) {
+
+    switch (fuente.getTipo()) {
+      case "estatica":
+        this.fuenteFactory.setearFuenteEstaticaAdapter((FuenteEstatica) fuente);
+        break;
+      case "dinamica":
+        this.fuenteFactory.setearFuenteDinamicaAdapter((FuenteDinamica) fuente);
+        break;
+      case "proxy":
+        this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+        break;
+      default:
+        throw new IllegalArgumentException("El tipo de fuente no es valido");
+    }
   }
 }

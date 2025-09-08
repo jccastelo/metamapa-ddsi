@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
+/*package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.EstadoSolicitud;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.PosibleEstado;
@@ -60,3 +60,4 @@ public class SolicitudRepository implements ISolicitudRepository {
     return UUID.randomUUID().toString().replace("-", "");
   }
 }
+*/

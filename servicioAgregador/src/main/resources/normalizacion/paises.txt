@@ -1,0 +1,5 @@
+arg=Argentina
+ar=Argentina
+uru=Uruguay
+uy=Uruguay
+br=Brasil

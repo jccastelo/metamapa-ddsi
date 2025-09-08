@@ -16,13 +16,13 @@ public class AlgoMayoriaSimple implements IAlgoritmoDeConsenso {
     List<Hecho> hechos = coleccionAConsensuar.getHechos();
     List<Hecho> consensuados = new ArrayList<>();
 
-    int totalFuentes = (int) hechos.stream().map(h -> h.getFuente().getIdentificador()).distinct().count();
+    int totalFuentes = (int) hechos.stream().map(h -> h.getFuente().getId()).distinct().count();
     int minimoConsenso = (int) Math.ceil(totalFuentes / 2.0);
 
     List<List<Hecho>> grupos = agruparPorHechosIguales(hechos);
 
     for (List<Hecho> grupo : grupos) {
-      Set<String> fuentesId = grupo.stream().map(h -> h.getFuente().getIdentificador()).collect(Collectors.toSet());
+      Set<String> fuentesId = grupo.stream().map(h -> h.getFuente().getId()).collect(Collectors.toSet());
       if (fuentesId.size() >= minimoConsenso) {
         consensuados.add(grupo.get(0));
       }
