@@ -12,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -19,6 +20,7 @@ import org.springframework.boot.autoconfigure.web.WebProperties;
 
 @Entity
 @Table(name = "fuenteProxy")
+@NoArgsConstructor
 @Getter
 @Setter
 public class FuenteProxy implements Fuente{

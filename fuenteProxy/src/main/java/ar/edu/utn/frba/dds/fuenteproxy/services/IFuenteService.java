@@ -8,9 +8,10 @@ import java.util.List;
 
 public interface IFuenteService {
 
+  public Fuente buscarPorId(Long id);
   Fuente buscarPorProxy(Proxy proxy);
 
-  List<HechoOutputDTO> importarSinEliminados(Proxy proxy);
+  List<HechoOutputDTO> importarSinEliminados(Long proxy);
 
   public Fuente buscarPorDireccion(String direccion);
 

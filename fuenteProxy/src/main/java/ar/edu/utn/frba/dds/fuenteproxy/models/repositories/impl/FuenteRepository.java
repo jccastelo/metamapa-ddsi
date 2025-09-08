@@ -9,30 +9,30 @@ import java.util.List;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class FuenteRepository implements IFuenteRepository {
+public class FuenteRepository /*implements IFuenteRepository*/ {
   private List<FuenteProxy> fuentesProxy =  new ArrayList<>();
 
   public FuenteProxy findByProxy(Proxy proxy) {
     return this.fuentesProxy.stream().filter(fuente -> fuente.getProxy().getNombre().equals(proxy.getNombre())).findFirst().orElse(null);
   }
 
-  @Override
+ // @Override
   public FuenteProxy findByDireccion(String url) {
     return this.fuentesProxy.stream().filter(unaFuente -> unaFuente.getDireccionDeLaFuente().equals(url)).findFirst().orElse(null);
   }
 
-  @Override
+  //@Override
   public FuenteProxy save(FuenteProxy fuente) {
     this.fuentesProxy.add(fuente);
     return fuente;
   }
 
-  @Override
+  //@Override
   public void delete(FuenteProxy fuente) {
     fuentesProxy.remove(fuente);
   }
 
-  @Override
+  //@Override
   public List<FuenteProxy> findAll() {
     return this.fuentesProxy;
   }

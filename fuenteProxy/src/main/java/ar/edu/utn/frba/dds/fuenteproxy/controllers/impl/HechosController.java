@@ -1,9 +1,11 @@
 package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.FuenteProxyOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaDesastresNaturales;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaMetamapa;
@@ -16,6 +18,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,7 +39,7 @@ public class HechosController {
 
   public HechosController(SeederService seederService, IFuenteService fuenteService) {
     this.seederService = seederService;
-    this.seederService.init();
+    //this.seederService.init();
     this.fuenteService = fuenteService;
   }
 
@@ -62,8 +65,15 @@ public class HechosController {
   }
 
   @GetMapping("/{proxyId}/hechos")
-  public List<HechoOutputDTO> obtenerHechoPorProxy(@PathVariable String proxyId) {
-    return this.fuenteService.importarSinEliminados(new Proxy(proxyId));
+  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoPorProxy(@PathVariable Long proxyId) {
+    List<HechoOutputDTO> hechos = fuenteService.importarSinEliminados(proxyId);
+    return ResponseEntity.ok(hechos);
+  }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<FuenteProxyOutputDTO> obtenerFuentePorId(@PathVariable Long id) {
+    Fuente fuente = fuenteService.buscarPorId(id);
+    return ResponseEntity.ok(new FuenteProxyOutputDTO(((FuenteProxy)fuente)));
   }
 
   @PostMapping("/hechosEliminados")
