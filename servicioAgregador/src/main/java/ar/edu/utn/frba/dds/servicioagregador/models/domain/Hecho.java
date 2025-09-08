@@ -131,6 +131,10 @@ public class Hecho {
         && this.getUbicacion().esIgualA(otroHecho.getUbicacion());
   }
 
+  public boolean tieneCategoria() {
+    return this.categoria != null;
+  }
+
   //Para un print
   @Override
   public String toString() {

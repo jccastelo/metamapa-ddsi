@@ -8,5 +8,5 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CriterioCategoriaDTO extends CriterioPertenenciaDTO {
-  private String categoriaId;
+  private String categoria;
 }

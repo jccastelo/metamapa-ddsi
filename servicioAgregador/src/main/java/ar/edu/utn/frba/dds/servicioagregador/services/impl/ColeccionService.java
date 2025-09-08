@@ -242,7 +242,7 @@ public class ColeccionService implements IColeccionService {
     for (ICriterioDePertenencia criterio : criterioDePertenencia.getCriterios()) {
       if (criterio instanceof CriterioCategoria criterioCat) {
         CriterioCategoriaDTO categoriaDto = new CriterioCategoriaDTO();
-        categoriaDto.setCategoriaId(criterioCat.getCategoriaId());
+        categoriaDto.setCategoria(criterioCat.getCategoria().getNombre());
         categoriaDto.setTipo("categoria");
         criteriosDto.add(categoriaDto);
       } else if (criterio instanceof CriterioFecha criterioFecha) {
@@ -348,9 +348,9 @@ public class ColeccionService implements IColeccionService {
     if (algoritmoDeConsenso == null) {
       return null;
     } else if (algoritmoDeConsenso instanceof AlgoMultiplesMenciones) {
-      return "multiples menciones";
+      return "multiples_menciones";
     } else if (algoritmoDeConsenso instanceof AlgoMayoriaSimple) {
-      return "mayoria simple";
+      return "mayoria_simple";
     } else if (algoritmoDeConsenso instanceof AlgoAbsoluta) {
       return "absoluta";
     }
@@ -388,7 +388,8 @@ public class ColeccionService implements IColeccionService {
   // INPUT DTO -> COLECCION
   private ICriterioDePertenencia mapearCriterio(CriterioPertenenciaDTO criterioDTO) {
     if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
-      return new CriterioCategoria(this.categoriaRepository.findCategoriaById(catDTO.getCategoriaId()));
+      return new CriterioCategoria(this.categoriaRepository.findByNombre(catDTO.getCategoria())
+          .orElseGet(() -> new Categoria(catDTO.getCategoria())));
     } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
       return new CriterioFecha(fechaDTO.getFechaInicial(),
           fechaDTO.getFechaFinal());
@@ -441,8 +442,8 @@ public class ColeccionService implements IColeccionService {
       return null;
     }
     return switch (consenso) {
-      case "multiples menciones" -> new AlgoMultiplesMenciones();
-      case "mayoria simple" -> new AlgoMayoriaSimple();
+      case "multiples_menciones" -> new AlgoMultiplesMenciones();
+      case "mayoria_simple" -> new AlgoMayoriaSimple();
       case "absoluta" -> new AlgoAbsoluta();
       default -> null;
     };

@@ -27,12 +27,8 @@ public class CriterioCategoria extends ICriterioDePertenencia {
     this.categoria = categoria;
   }
 
-  public String getCategoriaId() {
-    return categoria.getId();
-  }
-
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
-    return hecho.getCategoria().equals(this.categoria);
+    return hecho.tieneCategoria() && hecho.getCategoria().getNombre().equals(this.categoria.getNombre());
   }
 }
