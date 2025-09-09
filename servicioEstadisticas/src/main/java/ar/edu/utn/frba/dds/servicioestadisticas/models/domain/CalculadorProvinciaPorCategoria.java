@@ -1,0 +1,22 @@
+package ar.edu.utn.frba.dds.servicioestadisticas.models.domain;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+public class CalculadorProvincia {
+
+  public ResultadoProvincia provinciaConMasHechos(Coleccion coleccion) {
+
+    Map<String, Long> porProvincia = coleccion.getHechos().stream()
+        .collect(Collectors.groupingBy(
+            h -> h.getUbicacion().getProvincia(),
+            Collectors.counting()
+        ));
+
+    return porProvincia.entrySet().stream()
+        .max(Map.Entry.comparingByValue())
+        .map(e -> new ResultadoProvincia(coleccion, e.getKey(), LocalDateTime.now()))
+        .orElse(null);
+  }
+}
