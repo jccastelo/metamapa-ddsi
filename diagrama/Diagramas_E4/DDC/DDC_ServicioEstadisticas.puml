@@ -4,59 +4,33 @@ class Hecho {
     - id:String
     - titulo:String
     - descripcion:String
-    - categoria:List<Categoria>
-    - contenidoMultimedia:List<ContenidoMultimedia>
+    - categoria:Categoria
     - ubicacion:Ubicacion
     - fechaAcontecimiento:LocalDateTime
     - fechaDeCarga:LocalDateTime
-    - origen:Origen
     - estaEliminado:Boolean
-    - etiquetas:List<Etiqueta>
-    - contribuyente:Contribuyente
-    - archivoDeOrigen:Archivo
-    - proxy:Proxy
-    - fuente:Fuente
     --
     + contieneTexto(texto:String):Boolean
-    + agregarCategoria(categoria:String):void
-    + agregarEtiqueta(etiqueta:String):void
+    + esIgualA(otroHecho:Hecho):Boolean
 }
 
 class Coleccion {
     - id:String
     - titulo:String
     - descripcion:String
-    - criterios:CriterioDePertenencia
-    - fuente:List<Fuente>
     - hechos:List<Hecho>
-    - algoritmoDeConsenso:AlgoritmoDeConsenso
-    - hechosConsensuados:List<Hecho>
-    - ultimaModificacion:LocalDateTime
     --
-    + obtenerHechos(modoNavegacion:ModoNavegacion)
-    + filtrarPor(filtro:Filtro):List<Hecho>
-    + agregarHecho(hecho:Hecho):void
-    + agregarFuente(fuente:Fuente):void
-    + revalidarPorCriterio():void
-    + consensuarHechos():void
-    + actualizarUltimaModificacion():void
     - limpiarHechos():void
 }
 
-class SolicitudDeEliminacion {
+class SolicitudEliminacion {
     - id:String
-    - solicitante:Contribuyente
-    - hechoAEliminar:Hecho
-    - motivoSolicitud:MotivoSolicitud
-    - fechaAlta:LocalDateTime
-    - estadosDeSolicitud:List<EstadoSolicitud>
-    --
-    + aceptarSolicitud(administrador:Administrador):void
-    + rechazarSolicitud(administrador:Administrador):void
-    + rechazarPorSpam():void
-    + getEstadoSolicitudActual():PosibleEstado
-    + getFechaUltimaRevision():LocalDateTime
-    + getUltimoEstadoSolicitud():EstadoSolicitud
+    - esSpam:Boolean
+}
+
+class Categoria {
+    -id:String
+    -nombre:String
 }
 
 class CalculadorProvincia {
@@ -65,14 +39,78 @@ class CalculadorProvincia {
 }
 
 class ResultadoProvincia {
-    - coleccion:Coleccion
+    - id:String
+    - coleccionId:String
     - provincia:String
+    - timestamp:LocalDateTime
+}
+
+class CalculadorCategoria {
+    --
+    + categoriaConMasHechos(hechos:List<Hecho>):ResultadoCategoria
+}
+
+class ResultadoCategoria {
+    - id:String
+    - categoria:String
+    - timestamp:LocalDateTime
+}
+
+class CalculadorHoraPorCategoria {
+    --
+    + horaConMasHechos(hechos:List<Hecho>, categoria:String):ResultadoHoraPorCategoria
+}
+
+class ResultadoHoraPorCategoria {
+    - id:String
+    - categoria:String
+    - hora:Integer
+    - cantidad:Long
+    - timestamp:LocalDateTime
+}
+
+class CalculadorProvinciaPorCategoria {
+    --
+    + provinciaConMasHechos(hechos:List<Hecho>, categoria:String):ResultadoProvinciaPorCategoria
+}
+
+class ResultadoProvinciaPorCategoria {
+    - id:String
+    - categoria:String
+    - provincia:String
+    - cantidad:Long
+    - timestamp:LocalDateTime
+}
+
+class CalculadorSpam {
+    --
+    + calcular(solicitudes:List<SolicitudEliminacion>):ResultadoSpam
+}
+
+class ResultadoSpam {
+    - id:String
+    - cantidad:Integer
     - timestamp:LocalDateTime
 }
 
 CalculadorProvincia .. ResultadoProvincia
 CalculadorProvincia ..> Coleccion
 
-ResultadoProvincia --> Coleccion
+CalculadorCategoria .. ResultadoCategoria
+CalculadorCategoria ..> Hecho
+
+CalculadorHoraPorCategoria .. ResultadoHoraPorCategoria
+CalculadorHoraPorCategoria ..> Hecho
+
+CalculadorProvinciaPorCategoria .. ResultadoProvinciaPorCategoria
+CalculadorProvinciaPorCategoria ..> Hecho
+
+CalculadorSpam .. ResultadoSpam
+CalculadorSpam ..> SolicitudEliminacion
+
+
+ResultadoCategoria ..> Categoria
+ResultadoHoraPorCategoria ..> Categoria
+ResultadoProvinciaPorCategoria ..> Categoria
 
 @enduml
