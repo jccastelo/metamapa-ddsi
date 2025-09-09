@@ -6,14 +6,11 @@ import java.util.stream.Collectors;
 
 public class CalculadorCategoria {
 
-  public ResultadoCategoria categoriaConMasHechos(List<Hecho> hechos) {
-    Map<String, Long> porCategoria = hechos.stream()
-        .flatMap(h -> h.getCategoria().stream())
-        .collect(Collectors.groupingBy(c -> c.getNombre(), Collectors.counting()));
+  public ResultadoSpam contarSpam(List<SolicitudDeEliminacion> solicitudes) {
+    long cantidadSpam = solicitudes.stream()
+        .filter(s -> s.getUltimoEstadoSolicitud().esSpam())
+        .count();
 
-    return porCategoria.entrySet().stream()
-        .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoCategoria(null, e.getKey(), LocalDateTime.now()))
-        .orElse(null);
+    return new ResultadoSpam(cantidadSpam, LocalDateTime.now());
   }
 }

@@ -8,8 +8,11 @@ import java.time.LocalDateTime;
 //TODO -> TABLA ESTADISTICA_PROVINCIA O ALGO ASI
 @NoArgsConstructor
 @AllArgsConstructor
-public class ResultadoProvincia {
-  private Coleccion coleccion;
+@Getter
+@Setter
+public class ResultadoProvinciaPorCategoria {
+  private String categoria;
   private String provincia;
+  private Long cantidad;
   private LocalDateTime timestamp;
 }

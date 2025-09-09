@@ -6,17 +6,14 @@ import java.util.stream.Collectors;
 
 public class CalculadorProvincia {
 
-  public ResultadoProvincia provinciaConMasHechos(Coleccion coleccion) {
+  public ResultadoHoraPorCategoria horaConMasHechos(List<Hecho> hechos, String categoria) {
+    Map<Integer, Long> porHora = hechos.stream()
+        .filter(h -> h.getCategoria().stream().anyMatch(c -> c.getNombre().equals(categoria)))
+        .collect(Collectors.groupingBy(h -> h.getFechaAcontecimiento().getHour(), Collectors.counting()));
 
-    Map<String, Long> porProvincia = coleccion.getHechos().stream()
-        .collect(Collectors.groupingBy(
-            h -> h.getUbicacion().getProvincia(),
-            Collectors.counting()
-        ));
-
-    return porProvincia.entrySet().stream()
+    return porHora.entrySet().stream()
         .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoProvincia(coleccion, e.getKey(), LocalDateTime.now()))
+        .map(e -> new ResultadoHoraPorCategoria(categoria, e.getKey(), e.getValue(), LocalDateTime.now()))
         .orElse(null);
   }
 }
