@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
@@ -83,7 +84,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
           .block();
 
       if (listaDePagina != null) {
-        listaDePagina.forEach(h -> h.setProxy(proxy.getNombre()));
+        listaDePagina.forEach(h -> h.setProxy(new ProxyDto(proxy.getId(), proxy.getNombre())));
         listaCompleta.addAll(listaDePagina);
         page.incrementAndGet();
       }

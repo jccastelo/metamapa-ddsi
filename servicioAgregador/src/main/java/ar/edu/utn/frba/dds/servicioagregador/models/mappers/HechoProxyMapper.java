@@ -13,6 +13,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IArchivoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -28,8 +29,13 @@ public class HechoProxyMapper implements HechoMapper {
 
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
+
   @Autowired
   private IArchivoRepository archivoRepository;
+
+  @Autowired
+  private IProxyRepository proxyRepository;
+
 
   @Autowired
   private INormalizadorService normalizadorService;
@@ -132,7 +138,7 @@ public class HechoProxyMapper implements HechoMapper {
     }
 
     if (hechoDto.getProxy() != null) {
-      hecho.setProxy(new Proxy(hechoDto.getProxy()));
+      hecho.setProxy(this.proxyRepository.findProxyById(hechoDto.getProxy().getId()));
     }
 
     return hecho;

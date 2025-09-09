@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaDesastresNaturales;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 
 import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
@@ -22,23 +23,28 @@ public class FuenteService implements IFuenteService {
   @Autowired
   private IFuenteRepository fuenteRepository;
   @Autowired
+  private IProxyRepository proxyRepository;
+  @Autowired
   private IHechoService hechoService;
 
-  public Fuente buscarPorId(String id){
+  public Fuente buscarPorId(String id) {
     return this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));
   }
 
   @Override
   public Fuente buscarPorProxy(Proxy proxy) {
-    return this.fuenteRepository.findByProxy(proxy);
+    return this.fuenteRepository.findByProxy(proxy).orElse(null);
   }
 
   @Override
-  public List<HechoOutputDTO> importarSinEliminados(String id) {
-    FuenteProxy fuente = this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));;
+  public List<HechoOutputDTO> importarSinEliminados(String proxyId) {
+    Proxy proxy = this.proxyRepository.findById(proxyId).orElseThrow(() -> new RuntimeException("No se encontró el proxy con ID: " + proxyId));
+    FuenteProxy fuente = this.fuenteRepository.findByProxy(proxy).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
+
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n                  %s             \n\n\n\n\n\n\n\n\n\n\n", fuente.getDireccionDeLaFuente());
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n",fuente.getProxy().getNombre());
+
     List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
     Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
     List<HechoOutputDTO> hechos = fuente.importarHechos();

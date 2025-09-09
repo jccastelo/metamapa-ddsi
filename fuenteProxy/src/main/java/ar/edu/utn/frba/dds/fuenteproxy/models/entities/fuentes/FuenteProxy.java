@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
@@ -12,6 +13,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -31,8 +34,11 @@ public class FuenteProxy implements Fuente {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
-  @Embedded
+
+  @OneToOne(cascade = CascadeType.ALL)
+  @JoinColumn(name = "proxy_id")
   private Proxy proxy;
+
   @Column(name = "fuenteProxy_url")
   private String direccionDelaFuente;
 
@@ -40,7 +46,7 @@ public class FuenteProxy implements Fuente {
   @Convert(converter = EstrategiaFuenteProxyAttributeConverter.class)
   private EstrategiaImportacionProxy servicioDeImportacion;
 
-  public FuenteProxy(Proxy proxy, EstrategiaImportacionProxy unaEstrategia, String url){
+  public FuenteProxy(Proxy proxy, EstrategiaImportacionProxy unaEstrategia, String url) {
     this.proxy = proxy;
     this.servicioDeImportacion = unaEstrategia;
     this.direccionDelaFuente = url;

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,5 +17,5 @@ public interface IFuenteRepository extends JpaRepository<Fuente, String> {
 
   Optional<FuenteDinamica> findFuenteByTipo(String tipo);
 
-  Optional<FuenteProxy> findFuenteProxyById(String id);
+  Optional<FuenteProxy> findByProxy(Proxy proxy);
 }

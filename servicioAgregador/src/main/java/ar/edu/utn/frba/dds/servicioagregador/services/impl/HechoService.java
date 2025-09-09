@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
@@ -85,7 +86,10 @@ public class HechoService implements IHechoService {
     }
 
     if (hecho.getProxy() != null) {
-      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+      ProxyDto proxyDto = new ProxyDto();
+      proxyDto.setId(hecho.getProxy().getId());
+      proxyDto.setNombre(hecho.getProxy().getNombre());
+      hechoOutputDTO.setProxy(proxyDto);
     }
 
     if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {

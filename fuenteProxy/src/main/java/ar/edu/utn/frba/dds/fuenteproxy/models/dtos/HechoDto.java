@@ -19,5 +19,5 @@ public class HechoDto implements IInputDTO {
   private List<String> etiquetasId;
   private String archivoOrigen;
   private Boolean estaEliminado;
-  private String proxy;
+  private ProxyDto proxy;
 }
