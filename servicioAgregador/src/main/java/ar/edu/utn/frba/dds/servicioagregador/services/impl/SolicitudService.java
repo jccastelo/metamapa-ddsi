@@ -69,6 +69,12 @@ public class SolicitudService implements ISolicitudService {
   }
 
   @Override
+  public List<SolicitudEliminacionOutputDto> obtenerSolicitudes() {
+    List<SolicitudEliminacion> solicitudes = this.solicitudRepository.findAll();
+    return solicitudes.stream().map(this::solicitudToDto).collect(Collectors.toList());
+  }
+
+  @Override
   public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
     SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findSolicitudById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();

@@ -90,7 +90,10 @@ public class EstadisticasService implements IEstadisticaService {
       coleccion.setHechos(hechos);
 
       ResultadoProvincia resultado = calculador.provinciaConMasHechos(coleccion);
-      this.repoProvincia.save(resultado);
+
+      if (resultado != null) {
+        this.repoProvincia.save(resultado);
+      }
     });
   }
 
@@ -108,7 +111,10 @@ public class EstadisticasService implements IEstadisticaService {
     CalculadorCategoria calculador = new CalculadorCategoria();
 
     ResultadoCategoria resultado = calculador.categoriaConMasHechos(hechos);
-    this.repoCategoria.save(resultado);
+
+    if (resultado != null) {
+      this.repoCategoria.save(resultado);
+    }
   }
 
   @Override
@@ -124,7 +130,10 @@ public class EstadisticasService implements IEstadisticaService {
 
     CalculadorProvinciaPorCategoria calculador = new CalculadorProvinciaPorCategoria();
     ResultadoProvinciaPorCategoria resultado = calculador.provinciaConMasHechos(hechos, categoria);
-    this.repoProvinciaPorCategoria.save(resultado);
+
+    if (resultado != null) {
+      this.repoProvinciaPorCategoria.save(resultado);
+    }
   }
 
   @Override
@@ -140,7 +149,10 @@ public class EstadisticasService implements IEstadisticaService {
 
     CalculadorHoraPorCategoria calculador = new CalculadorHoraPorCategoria();
     ResultadoHoraPorCategoria resultado = calculador.horaConMasHechos(hechos, categoria);
-    this.repoHoraPorCategoria.save(resultado);
+
+    if (resultado != null) {
+      this.repoHoraPorCategoria.save(resultado);
+    }
   }
 
   @Override
@@ -156,7 +168,11 @@ public class EstadisticasService implements IEstadisticaService {
 
     CalculadorSpam calculador = new CalculadorSpam();
     ResultadoSpam resultado = calculador.calcular(solicitudes);
-    this.repoSpam.save(resultado);
+
+    if (resultado != null) {
+      this.repoSpam.save(resultado);
+    }
+
   }
 
 
