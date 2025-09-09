@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface ISolicitudService {
   SolicitudEliminacionOutputDto crearSolicitud(SolicitudEliminacionInputDto solicitud);
+  List<SolicitudEliminacionOutputDto> obtenerSolicitudes();
   EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitud);
   SolicitudEliminacionOutputDto conseguirSolicitud(String id);
   List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(String id);
