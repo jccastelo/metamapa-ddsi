@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -64,8 +65,15 @@ public class HechosController {
   }
 
   @PostMapping("/archivo")
-  public ArchivoDto guardarArchivo(@RequestBody ArchivoDto archivoDto){
-    return this.fuenteService.guardarArchivo(archivoDto);
+  public ResponseEntity guardarArchivo(@RequestBody ArchivoDto archivoDto) {
+    try {
+      ArchivoDto archivoGuardado = this.fuenteService.guardarArchivo(archivoDto);
+      return ResponseEntity.ok(archivoGuardado);
+    } catch (RuntimeException e) {
+      return ResponseEntity
+          .badRequest()
+          .body(Map.of("error",e.getMessage()));
+    }
   }
 
 //  @GetMapping("/{idFuente}/hechos")
