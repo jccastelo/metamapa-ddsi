@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados;
 
+import com.opencsv.bean.CsvBindByName;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,18 +25,23 @@ public class ResultadoProvinciaPorCategoria {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
+  @CsvBindByName
   private String id;
 
   @Column(name = "categoria")
+  @CsvBindByName
   private String categoria;
 
   @Column(name = "provincia")
+  @CsvBindByName
   private String provincia;
 
   @Column(name = "cantidad")
+  @CsvBindByName
   private Long cantidad;
 
   @Column(name = "timestamp")
+  @CsvBindByName
   private LocalDateTime timestamp;
 
   public ResultadoProvinciaPorCategoria(String categoria, String key, Long value, LocalDateTime now) {
