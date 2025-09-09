@@ -32,6 +32,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioFechaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
@@ -45,6 +46,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepos
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
 import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
@@ -75,6 +77,8 @@ public class ColeccionService implements IColeccionService {
   private IFuenteRepository fuenteRepository;
   @Autowired
   private IArchivoRepository archivoRepository;
+  @Autowired
+  private IProxyRepository proxyRepository;
 
 
   @Autowired
@@ -280,7 +284,10 @@ public class ColeccionService implements IColeccionService {
       archivoDto.setNombre(((FuenteEstatica) fuente).getArchivo().getNombre());
       fuenteDto.setArchivo(archivoDto);
     } else if (fuente instanceof FuenteProxy) {
-      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy().getNombre());
+      ProxyDto proxyDto = new ProxyDto();
+      proxyDto.setId(((FuenteProxy) fuente).getProxy().getId());
+      proxyDto.setNombre(((FuenteProxy) fuente).getProxy().getNombre());
+      fuenteDto.setProxy(proxyDto);
     }
     return fuenteDto;
   }
@@ -321,7 +328,10 @@ public class ColeccionService implements IColeccionService {
     }
 
     if (hecho.getProxy() != null) {
-      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+      var proxyDto = new ProxyDto();
+      proxyDto.setId(hecho.getProxy().getId());
+      proxyDto.setNombre(hecho.getProxy().getNombre());
+      hechoOutputDTO.setProxy(proxyDto);
     }
 
     if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
@@ -425,8 +435,12 @@ public class ColeccionService implements IColeccionService {
 
         return fuenteDinamica;
       case "proxy":
-        FuenteProxy fuenteProxy = this.fuenteRepository.findFuenteProxyById(dto.getId())
-            .orElseGet(() -> fuenteFactory.crearFuenteProxy(new Proxy(dto.getProxy())));
+        FuenteProxy fuenteProxy;
+        Proxy proxy = proxyRepository.findById(dto.getProxy().getId())
+            .orElseGet(() -> proxyRepository.save(new Proxy(dto.getProxy().getId(), dto.getProxy().getNombre())));
+
+        fuenteProxy = fuenteRepository.findByProxy(proxy)
+            .orElseGet(() -> fuenteFactory.crearFuenteProxy(proxy));
 
         this.fuenteFactory.setearFuenteProxyAdapter(fuenteProxy);
 

@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import lombok.Data;
 
 @Data
@@ -20,5 +21,5 @@ public class HechoOutputDTO implements IInputDTO {
   private List<String> etiquetasId;
   private String archivoOrigen;
   private Boolean estaEliminado;
-  private String proxy;
+  private ProxyDto proxy;
 }

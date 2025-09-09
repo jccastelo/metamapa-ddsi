@@ -23,7 +23,7 @@ import java.util.List;
 @Setter
 public class FuenteProxy extends Fuente {
 
-  @OneToOne(cascade = CascadeType.ALL)
+  @OneToOne
   @JoinColumn(name = "proxy_id")
   private Proxy proxy;
 

@@ -7,7 +7,7 @@ import lombok.Data;
 
 @Data
 public class FuenteProxyOutputDTO {
-  private Long id;
+  private String id;
   private String fuenteProxyUrl;
   private String accessToken;
   public FuenteProxyOutputDTO(FuenteProxy fuenteProxy) {

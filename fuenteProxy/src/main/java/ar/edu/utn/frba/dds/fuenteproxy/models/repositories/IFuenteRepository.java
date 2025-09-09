@@ -4,13 +4,15 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface IFuenteRepository  extends JpaRepository<FuenteProxy, Long> {
+public interface IFuenteRepository  extends JpaRepository<FuenteProxy, String> {
 
-  FuenteProxy findByProxy(Proxy proxy);
+  Optional<FuenteProxy> findByProxy(Proxy proxy);
 
   FuenteProxy findByDireccionDelaFuente(String url);
 

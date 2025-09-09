@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.dtos.input;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -28,5 +29,5 @@ public class HechoInputDTO {
   private List<String> etiquetasId;
   private ArchivoDto archivoOrigen;
   private Boolean estaEliminado;
-  private String proxy;
+  private ProxyDto proxy;
 }

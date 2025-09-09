@@ -17,7 +17,6 @@ import lombok.NoArgsConstructor;
 @Getter
 public class Proxy {
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   String id;
 
   @Column(name = "nombre")

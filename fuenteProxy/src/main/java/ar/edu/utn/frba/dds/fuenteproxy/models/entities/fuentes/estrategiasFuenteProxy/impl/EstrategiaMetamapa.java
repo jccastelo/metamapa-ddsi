@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Coleccion;
@@ -37,7 +38,7 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
           .block();
 
       if (listaDeHechos != null) {
-        listaDeHechos.forEach(h -> h.setProxy(proxy.getNombre()));
+        listaDeHechos.forEach(h -> h.setProxy(new ProxyDto(proxy.getId(), proxy.getNombre())));
       }
 
       return listaDeHechos;
