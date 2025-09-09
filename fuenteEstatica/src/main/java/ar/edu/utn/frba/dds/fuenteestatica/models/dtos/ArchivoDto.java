@@ -6,4 +6,5 @@ import lombok.Data;
 public class ArchivoDto {
   private String id;
   private String nombre;
+  private Integer tamanioEnBytes;
 }
