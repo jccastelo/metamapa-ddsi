@@ -24,16 +24,17 @@ public class FuenteService implements IFuenteService {
   @Autowired
   private IHechoService hechoService;
 
-  public Fuente buscarPorId(Long id){
+  public Fuente buscarPorId(String id){
     return this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));
   }
+
   @Override
   public Fuente buscarPorProxy(Proxy proxy) {
     return this.fuenteRepository.findByProxy(proxy);
   }
 
   @Override
-  public List<HechoOutputDTO> importarSinEliminados(Long id) {
+  public List<HechoOutputDTO> importarSinEliminados(String id) {
     FuenteProxy fuente = this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));;
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n                  %s             \n\n\n\n\n\n\n\n\n\n\n", fuente.getDireccionDeLaFuente());
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());

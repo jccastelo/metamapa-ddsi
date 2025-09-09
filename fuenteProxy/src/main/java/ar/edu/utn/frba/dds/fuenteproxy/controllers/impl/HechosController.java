@@ -56,13 +56,13 @@ public class HechosController {
   }
 
   @GetMapping("/{proxyId}/hechos")
-  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoPorProxy(@PathVariable Long proxyId) {
+  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoPorProxy(@PathVariable String proxyId) {
     List<HechoOutputDTO> hechos = fuenteService.importarSinEliminados(proxyId);
     return ResponseEntity.ok(hechos);
   }
 
   @GetMapping("/{id}")
-  public ResponseEntity<FuenteProxyOutputDTO> obtenerFuentePorId(@PathVariable Long id) {
+  public ResponseEntity<FuenteProxyOutputDTO> obtenerFuentePorId(@PathVariable String id) {
     Fuente fuente = fuenteService.buscarPorId(id);
     return ResponseEntity.ok(new FuenteProxyOutputDTO(((FuenteProxy)fuente)));
   }

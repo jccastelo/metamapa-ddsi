@@ -27,10 +27,10 @@ import org.springframework.boot.autoconfigure.web.WebProperties;
 @AllArgsConstructor
 @Getter
 @Setter
-public class FuenteProxy implements Fuente{
+public class FuenteProxy implements Fuente {
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private String id;
   @Embedded
   private Proxy proxy;
   @Column(name = "fuenteProxy_url")

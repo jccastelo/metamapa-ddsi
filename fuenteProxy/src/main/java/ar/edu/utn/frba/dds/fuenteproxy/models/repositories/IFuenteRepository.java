@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface IFuenteRepository  extends JpaRepository<FuenteProxy, Long> {
+public interface IFuenteRepository  extends JpaRepository<FuenteProxy, String> {
 
   FuenteProxy findByProxy(Proxy proxy);
 
