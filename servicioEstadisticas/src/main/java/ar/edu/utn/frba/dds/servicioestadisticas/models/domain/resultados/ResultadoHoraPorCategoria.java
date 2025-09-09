@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados;
 
+import com.opencsv.bean.CsvBindByName;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,18 +24,23 @@ public class ResultadoHoraPorCategoria {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
+  @CsvBindByName
   private String id;
 
   @Column(name = "categoria")
+  @CsvBindByName
   private String categoria;
 
   @Column(name = "hora")
+  @CsvBindByName
   private Integer hora;
 
   @Column(name = "cantidad")
+  @CsvBindByName
   private Long cantidad;
 
   @Column(name = "timestamp")
+  @CsvBindByName
   private LocalDateTime timestamp;
 
   public ResultadoHoraPorCategoria(String categoria, Integer hora, Long cantidad, LocalDateTime timestamp) {
