@@ -12,6 +12,7 @@ public class CalculadorCategoria {
   public ResultadoCategoria categoriaConMasHechos(List<Hecho> hechos) {
 
     Map<String, Long> conteoPorCategoria = hechos.stream()
+        .filter(h -> h.getCategoria() != null && h.getCategoria().getNombre() != null)
         .collect(Collectors.groupingBy(
             h -> h.getCategoria().getNombre(),
             Collectors.counting()

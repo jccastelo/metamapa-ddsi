@@ -80,7 +80,7 @@ public class EstadisticasService implements IEstadisticaService {
 
       List<Hecho> hechos = this.webClient
           .get()
-          .uri("/{coleccionId}/hechos", coleccion.getId())
+          .uri("/colecciones/{coleccionId}/hechos", coleccion.getId())
           .retrieve()
           .bodyToFlux(HechoInputDTO.class)
           .map(this::hechoFromDto)

@@ -66,6 +66,22 @@ public class HechoService implements IHechoService {
 
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
+
+
+    if (hecho.getUbicacion().getProvincia() != null) {
+      hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    }
+
+    if (hecho.getUbicacion().getLocalidad() != null) {
+      hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    }
+
+    if (hecho.getUbicacion().getCalle() != null && hecho.getUbicacion().getAltura() != null) {
+      hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+      hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+    }
+
+
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
 
@@ -86,7 +102,7 @@ public class HechoService implements IHechoService {
     }
 
     if (hecho.getProxy() != null) {
-      ProxyDto proxyDto = new ProxyDto();
+      var proxyDto = new ProxyDto();
       proxyDto.setId(hecho.getProxy().getId());
       proxyDto.setNombre(hecho.getProxy().getNombre());
       hechoOutputDTO.setProxy(proxyDto);

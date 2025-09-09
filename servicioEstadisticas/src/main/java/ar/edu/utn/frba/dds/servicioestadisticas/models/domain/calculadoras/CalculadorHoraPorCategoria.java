@@ -13,7 +13,10 @@ public class CalculadorHoraPorCategoria {
   public ResultadoHoraPorCategoria horaConMasHechos(List<Hecho> hechos, String categoria) {
 
     Map<Integer, Long> conteoPorHora = hechos.stream()
-        .filter(h -> h.getCategoria().getNombre().equals(categoria))
+        .filter(h -> h.getCategoria() != null
+            && h.getCategoria().getNombre() != null
+            && h.getCategoria().getNombre().equals(categoria)
+            && h.getFechaAcontecimiento() != null)
         .collect(Collectors.groupingBy(
             h -> h.getFechaAcontecimiento().getHour(),
             Collectors.counting()

@@ -13,7 +13,11 @@ public class CalculadorProvinciaPorCategoria {
   public ResultadoProvinciaPorCategoria provinciaConMasHechos(List<Hecho> hechos, String categoria) {
 
     Map<String, Long> conteoPorProvincia = hechos.stream()
-        .filter(h -> h.getCategoria().getNombre().equals(categoria))
+        .filter(h -> h.getCategoria() != null
+            && h.getCategoria().getNombre() != null
+            && h.getCategoria().getNombre().equals(categoria)
+            && h.getUbicacion() != null
+            && h.getUbicacion().getProvincia() != null)
         .collect(Collectors.groupingBy(
             h -> h.getUbicacion().getProvincia(),
             Collectors.counting()

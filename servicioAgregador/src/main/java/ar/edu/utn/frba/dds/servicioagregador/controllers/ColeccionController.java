@@ -51,7 +51,11 @@ public class ColeccionController {
   }
 
   @GetMapping("/{coleccionId}/hechos")
-  public List<HechoOutputDTO> getHechos(@PathVariable String coleccionId, @ModelAttribute FiltrosDto filtrosDto, @RequestParam String modoNavegacion) {
+  public List<HechoOutputDTO> getHechos(
+      @PathVariable String coleccionId,
+      @ModelAttribute FiltrosDto filtrosDto,
+      @RequestParam(required = false) String modoNavegacion) {
+
     List<HechoOutputDTO> hechos;
 
     boolean tieneFiltros = hayFiltros(filtrosDto);
