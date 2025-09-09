@@ -1,4 +1,7 @@
-package ar.edu.utn.frba.dds.servicioestadisticas.models.domain;
+package ar.edu.utn.frba.dds.servicioestadisticas.models.domain.calculadoras;
+
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.Coleccion;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoProvincia;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -16,7 +19,7 @@ public class CalculadorProvincia {
 
     return porProvincia.entrySet().stream()
         .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoProvincia(coleccion, e.getKey(), LocalDateTime.now()))
+        .map(e -> new ResultadoProvincia(coleccion.getId(), e.getKey(), LocalDateTime.now()))
         .orElse(null);
   }
 }

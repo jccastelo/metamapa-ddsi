@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.dds.servicioestadisticas.models.domain.ubicacion;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Setter
 @Getter
+@NoArgsConstructor
 public class Ubicacion {
   private Coordenadas coordenadas;
   private String provincia;
