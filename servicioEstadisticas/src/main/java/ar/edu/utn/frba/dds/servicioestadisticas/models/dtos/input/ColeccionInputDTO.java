@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input;
 
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
 import lombok.Data;
 
 import java.util.List;

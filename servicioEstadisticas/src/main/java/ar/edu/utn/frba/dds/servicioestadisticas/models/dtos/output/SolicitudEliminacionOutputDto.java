@@ -8,6 +8,5 @@ import java.time.LocalDateTime;
 public class SolicitudEliminacionOutputDto {
   private String id;
   private String hechoId;
-  private String motivo;
-  private LocalDateTime fechaAlta;
+  private Boolean esSpam;
 }

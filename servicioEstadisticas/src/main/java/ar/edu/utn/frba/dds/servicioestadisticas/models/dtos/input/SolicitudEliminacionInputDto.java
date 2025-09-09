@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class SolicitudEliminacionInputDto {
+  private String id;
   private String hechoId;
-  private String motivo;
+  private Boolean esSpam;
 }

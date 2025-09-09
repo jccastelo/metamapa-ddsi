@@ -21,7 +21,7 @@ public class Hecho {
   private String id;
   private String titulo;
   private String descripcion;
-  private List<Categoria> categorias;
+  private Categoria categoria;
   private Ubicacion ubicacion;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
@@ -29,7 +29,6 @@ public class Hecho {
 
   public Hecho(String titulo) {
     this.titulo = titulo;
-    this.categorias = new ArrayList<>();
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
   }
