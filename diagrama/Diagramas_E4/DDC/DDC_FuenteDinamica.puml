@@ -1,0 +1,172 @@
+@startuml
+
+interface Fuente {
+    + importarHechos():List<Hecho>
+}
+
+class FuenteDinamica {
+    - id:String
+    - hechos:List<Hecho>
+    - administrador:Administrador
+    --
+    + importarHechos():List<Hecho>
+    + agregarHecho(hecho:Hecho):void
+}
+
+' CLASES, INTERFACES Y ENUMS '
+
+class Hecho {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - categoria:Categoria
+    - contenidoMultimedia:List<ContenidoMultimedia>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDate
+    - fechaDeCarga:LocalDate
+    - origen:Origen
+    - estaEliminado:Boolean
+    - etiquetas:List<Etiqueta>
+    - contribuyente:Contribuyente
+    --
+    + contieneTexto(texto:String):Boolean
+    + agregarEtiqueta(etiqueta:String):void
+    + puedeSerEditado():Boolean
+}
+
+class HechoSnapshot {
+    - id:String
+    - titulo:String
+    - descripcion:String
+    - categoria:Categoria
+    - contenidoMultimedia:List<ContenidoMultimedia>
+    - ubicacion:Ubicacion
+    - fechaAcontecimiento:LocalDate
+    - fechaDeCarga:LocalDate
+    - origen:Origen
+    - estaEliminado:Boolean
+    - etiquetas:List<Etiqueta>
+    - contribuyente:Contribuyente
+}
+
+class Ubicacion {
+    - id:String
+    - coordenadas:Coordenadas
+    - provincia:String
+    - localidad:String
+    - calle:String
+    - altura:Integer
+    --
+    + esIgualA(otraUbicacion:Ubicacion):Boolean
+}
+
+class Coordenadas {
+    - latitud:Double
+    - longitud:Double
+    --
+    + estaCercaDe((otrasCoordenadas:Coordenadas, kmALaRedonda:Double):Boolean
+    - formulaHavershine(otrasCoordenadas:Coordenadas):Double
+}
+
+class Categoria {
+    - id:String
+    - nombre:String
+}
+
+class Etiqueta {
+    - id:String
+    - titulo:String
+}
+
+enum Origen {
+    MANUAL
+    DATASET
+    CONTRIBUYENTE
+}
+
+class ContenidoMultimedia {
+    - path:String
+    - descripcion:String
+    - tipoDeContenido:TipoDeContenido
+}
+
+enum TipoDeContenido {
+    FOTO
+    VIDEO
+    AUDIO
+    TEXTO
+}
+
+class Contribuyente {
+    - id:String
+    - nombre:String
+    - apellido:String
+    - fechaDeNacimiento:LocalDate
+    - estaRegistrado:Boolean
+    --
+    + edad:Integer
+}
+
+class Administrador {
+    - id:String
+    - nombre:String
+    - apellido:String
+}
+
+class SolicitudDeModificacion {
+    - id:String
+    - solicitante:Contribuyente
+    - hechoARevisar:Hecho
+    - hechoModificado:HechoSnapshot
+    - estadosRevision : List<EstadoRevision>
+    - fechaDeAlta : LocalDateTime
+    --
+    + aceptarRevision(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + rechazarRevision(fechaDeRevision:LocalDateTime, administrador:Administrador):void
+    + aceptarConSugerencia(fechaDeRevision:LocalDateTime, administrador:Administrador,comentario:String):void
+}
+
+class EstadoRevision {
+    - id:String
+    - quienReviso : Administrador
+    - fechaDeRevision : LocalDateTime
+    - estadoRevision: PosibleEstado
+    - comentarioSugerencia : String
+}
+
+enum PosibleEstado {
+    PENDIENTE
+    CONFIRMADA
+    CONFIRMADA_SUGERENCIA
+    RECHAZADA
+}
+
+
+' RELACIONES '
+
+Fuente ..> Hecho
+
+FuenteDinamica ..> Hecho
+
+Hecho --> Origen
+Hecho --> Ubicacion
+Ubicacion --> Coordenadas
+Hecho --> Contribuyente
+Hecho --> ContenidoMultimedia
+Hecho --> Categoria
+Hecho --> Etiqueta
+ContenidoMultimedia --> TipoDeContenido
+
+FuenteDinamica ..|> Fuente
+
+SolicitudDeModificacion --> EstadoRevision
+SolicitudDeModificacion --> Contribuyente
+SolicitudDeModificacion --> Hecho
+SolicitudDeModificacion --> HechoSnapshot
+EstadoRevision-->Administrador
+EstadoRevision--> PosibleEstado
+
+
+
+
+@enduml
