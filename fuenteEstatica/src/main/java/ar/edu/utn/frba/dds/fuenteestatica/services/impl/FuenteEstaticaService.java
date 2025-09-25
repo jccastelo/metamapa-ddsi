@@ -15,14 +15,19 @@ public class FuenteEstaticaService implements IFuenteEstaticaService {
   private IFuenteEstaticaRepository repositorioDeFuentes;
   @Autowired
   private IArchivoRepository repositorioDeArchivos;
-  public Fuente buscarPorID(Long id){
+
+  public Fuente buscarPorID(Long id) {
     return repositorioDeFuentes.findById(id);
   }
-  public ArchivoDto guardarArchivo(ArchivoDto archivo){
-    Archivo archivoPersistible = new Archivo(archivo.getNombre(),archivo.getTamanioEnBytes());
-    if(!archivoPersistible.getNombre().contains(".csv")){
+
+  public ArchivoDto guardarArchivo(ArchivoDto archivo) {
+    Archivo archivoPersistible = new Archivo(archivo.getNombre(), archivo.getTamanioEnBytes());
+
+    if (!archivoPersistible.getNombre().contains(".csv")) {
       throw new RuntimeException("Tipo de archivo es invalido");
-    } else repositorioDeArchivos.save(archivoPersistible);
+    } else {
+      repositorioDeArchivos.save(archivoPersistible);
+    }
 
     return archivo;
   }

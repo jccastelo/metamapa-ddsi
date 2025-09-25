@@ -14,6 +14,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -23,20 +25,16 @@ import java.util.List;
 @Getter
 @Setter
 @AllArgsConstructor
-public class EstrategiaCSV implements EstrategiaImportacionEstatica{
+public class EstrategiaCSV implements EstrategiaImportacionEstatica {
 
   private Archivo archivo;
   private Integer limiteDeRegistrosImportables;
   @Override
-  public List<Hecho> leerArchivo(String rutaFuente) {
+  public List<Hecho> leerArchivo(InputStream input) {
     List<Hecho> hechosImportados = new ArrayList<>();
-    String rutaCompleta = rutaFuente + "/" + archivo.getNombre();
-    try (var input = getClass().getClassLoader().getResourceAsStream(rutaCompleta)) {
-      if (input == null) {
-        //throw new ErrorImportacionCSVException("No se encontró el archivo en el classpath: " + rutaCompleta);
-      }
 
-      var reader = new java.io.InputStreamReader(input);
+
+    try (var reader = new java.io.InputStreamReader(input)) {
       CsvToBean<HechoFormatoOriginal> csvToBean = new CsvToBeanBuilder<HechoFormatoOriginal>(reader)
           .withType(HechoFormatoOriginal.class)
           .withIgnoreLeadingWhiteSpace(true)
@@ -52,9 +50,8 @@ public class EstrategiaCSV implements EstrategiaImportacionEstatica{
         contador++;
         if (limiteDeRegistrosImportables > 0 && contador >= limiteDeRegistrosImportables) break;
       }
-
-    } catch (Exception e) {
-      throw new ErrorImportacionCSVException(e);
+    } catch (IOException e) {
+      throw new RuntimeException("Error leyendo el archivo CSV", e);
     }
 
     return hechosImportados;

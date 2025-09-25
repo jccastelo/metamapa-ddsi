@@ -18,27 +18,23 @@ public class SeederService {
   @Autowired
   IArchivoRepository repositorioDeArchivos;
 
-  public void init(){
+  public void init() {
     Archivo archivoNuevo = new Archivo("desastres_sanitarios_contaminacion_argentina.csv", 1024);
     repositorioDeArchivos.save(archivoNuevo);
     EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
     FuenteEstatica miFuente = new FuenteEstatica("static", miEstrategia);
     //repositorioDeFuentes.save(miFuente);
 
-    for (Hecho hechoImportado : miFuente.importarHechos()) {
-      repositorioDeHechos.save(hechoImportado);
-    }
+    repositorioDeHechos.saveAll(miFuente.importarHechos());
   }
 
-  public void init2(){
+  public void init2() {
     Archivo archivoNuevo = new Archivo("desastres_naturales_argentina.csv", 1024);
     repositorioDeArchivos.save(archivoNuevo);
-    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo ,20);
+    EstrategiaCSV miEstrategia = new EstrategiaCSV(archivoNuevo, 20);
     FuenteEstatica miFuente = new FuenteEstatica("static", miEstrategia);
     //repositorioDeFuentes.save(miFuente);
 
-    for (Hecho hechoImportado : miFuente.importarHechos()) {
-      repositorioDeHechos.save(hechoImportado);
-    }
+    repositorioDeHechos.saveAll(miFuente.importarHechos());
   }
 }

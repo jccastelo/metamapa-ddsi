@@ -2,9 +2,10 @@ package ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.estrategiasFuen
 
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
 
+import java.io.InputStream;
 import java.util.List;
 
 public interface EstrategiaImportacionEstatica {
 
-  List<Hecho> leerArchivo(String rutaFuente);
+  List<Hecho> leerArchivo(InputStream input);
 }

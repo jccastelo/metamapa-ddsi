@@ -88,7 +88,7 @@ public class Hecho {
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "archivo_id")
-  private Archivo archivoOrigen;
+  private Archivo archivoOrigen; //todo doble
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "proxy_id")

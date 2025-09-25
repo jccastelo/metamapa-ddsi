@@ -9,11 +9,13 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "archivo")
 @NoArgsConstructor
 @AllArgsConstructor
+@Setter
 @Getter
 public class Archivo {
   @Id

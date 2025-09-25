@@ -22,7 +22,8 @@ public class FuenteEstatica implements Fuente {
   }
   @Override
   public List<Hecho> importarHechos() {
-    return estartegiaDeImportacion.leerArchivo(this.rutaFuente);
+    return null;
+    //return estartegiaDeImportacion.leerArchivo(this.rutaFuente);
   }
 
   @Override
