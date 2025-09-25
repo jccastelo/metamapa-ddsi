@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.fuenteestatica.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.ubicacion.Ubicacion;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -44,8 +45,7 @@ public class Hecho {
   @Column(name = "descripcion", columnDefinition = "Text")
   private String descripcion;
 
-  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinColumn(name = "categoria_id")
+  @Embedded
   private Categoria categoria;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})

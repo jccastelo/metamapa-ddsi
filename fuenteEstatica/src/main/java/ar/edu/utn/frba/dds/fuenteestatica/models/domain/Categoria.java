@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteestatica.models.domain;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,17 +11,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Entity
-@Table(name = "categoria")
+@Embeddable
 @NoArgsConstructor
-@AllArgsConstructor
 @Getter
 public class Categoria {
-  @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
-  private String id;
 
-  @Column(nullable = false, name = "nombre")
+  @Column(nullable = false, name = "categoria")
   private String nombre;
 
   public Categoria(String nombre) {
