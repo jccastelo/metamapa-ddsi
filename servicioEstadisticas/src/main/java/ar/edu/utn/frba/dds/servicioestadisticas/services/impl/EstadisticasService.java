@@ -9,6 +9,8 @@ import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.calculadoras.CalculadorProvinciaPorCategoria;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.calculadoras.CalculadorSpam;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorCategoria;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ExportadorDeResultados;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoCategoria;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoHoraPorCategoria;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoProvincia;
@@ -27,6 +29,7 @@ import ar.edu.utn.frba.dds.servicioestadisticas.models.repositories.IResultadoPr
 import ar.edu.utn.frba.dds.servicioestadisticas.models.repositories.IResultadoSpamRepository;
 import ar.edu.utn.frba.dds.servicioestadisticas.services.IEstadisticaService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -172,6 +175,22 @@ public class EstadisticasService implements IEstadisticaService {
     if (resultado != null) {
       this.repoSpam.save(resultado);
     }
+
+  }
+
+
+  // EXPORTAR
+
+  @Override
+  public byte[] crearCsvCategoria(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
+
+    List<ResultadoCategoria> resultados = this.repoCategoria.findResultadoCategoriasByTimestampBetween(fechaInicial, fechaFinal);
+
+    ExportadorCategoria exportador = new ExportadorCategoria();
+
+    byte[] csvBytes = exportador.exportar(resultados);
+
+    return csvBytes;
 
   }
 

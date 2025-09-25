@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.EstadisticaProvincia
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input.SolicitudEliminacionInputDto;
+import org.springframework.core.io.ByteArrayResource;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -31,5 +32,7 @@ public interface IEstadisticaService {
   public void generarEstadisticasHoraPorCategoria(String categoria);
 
   public void generarEstadisticasSpam();
+
+  byte[] crearCsvCategoria(LocalDateTime fechaInicial, LocalDateTime fechaFinal);
 
 }
