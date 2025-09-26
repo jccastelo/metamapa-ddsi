@@ -11,8 +11,10 @@ import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IArchivoReposit
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
+import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import reactor.core.scheduler.Schedulers;
 
 import java.util.Objects;
 import java.util.stream.Collectors;
