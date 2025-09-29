@@ -24,7 +24,7 @@ public class CalculadorHoraPorCategoria {
 
     return conteoPorHora.entrySet().stream()
         .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoHoraPorCategoria(categoria, e.getKey(), e.getValue(), LocalDateTime.now()))
+        .map(e -> new ResultadoHoraPorCategoria(categoria, e.getKey(), e.getValue()))
         .orElse(null);
   }
 }

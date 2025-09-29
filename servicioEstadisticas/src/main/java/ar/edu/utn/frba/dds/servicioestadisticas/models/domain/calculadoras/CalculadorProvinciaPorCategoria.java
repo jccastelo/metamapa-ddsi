@@ -28,8 +28,7 @@ public class CalculadorProvinciaPorCategoria {
         .map(e -> new ResultadoProvinciaPorCategoria(
             categoria,
             e.getKey(),
-            e.getValue(),
-            LocalDateTime.now()
+            e.getValue()
         ))
         .orElse(null);
   }

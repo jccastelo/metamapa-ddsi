@@ -39,10 +39,10 @@ public class ResultadoProvincia {
   @CsvBindByName
   private LocalDateTime timestamp;
 
-  public ResultadoProvincia(String coleccionId, String provincia, Long cantidad, LocalDateTime timestamp) {
+  public ResultadoProvincia(String coleccionId, String provincia, Long cantidad) {
     this.coleccionId = coleccionId;
     this.provincia = provincia;
     this.cantidad = cantidad;
-    this.timestamp = timestamp;
+    this.timestamp = LocalDateTime.now();
   }
 }

@@ -44,6 +44,10 @@ public class ResultadoProvinciaPorCategoria {
   @CsvBindByName
   private LocalDateTime timestamp;
 
-  public ResultadoProvinciaPorCategoria(String categoria, String key, Long value, LocalDateTime now) {
+  public ResultadoProvinciaPorCategoria(String categoria, String provincia, Long cantidad) {
+    this.categoria = categoria;
+    this.provincia = provincia;
+    this.cantidad = cantidad;
+    this.timestamp = LocalDateTime.now();
   }
 }

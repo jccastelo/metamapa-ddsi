@@ -43,10 +43,10 @@ public class ResultadoHoraPorCategoria {
   @CsvBindByName
   private LocalDateTime timestamp;
 
-  public ResultadoHoraPorCategoria(String categoria, Integer hora, Long cantidad, LocalDateTime timestamp) {
+  public ResultadoHoraPorCategoria(String categoria, Integer hora, Long cantidad) {
     this.categoria = categoria;
     this.hora = hora;
     this.cantidad = cantidad;
-    this.timestamp = timestamp;
+    this.timestamp = LocalDateTime.now();
   }
 }
