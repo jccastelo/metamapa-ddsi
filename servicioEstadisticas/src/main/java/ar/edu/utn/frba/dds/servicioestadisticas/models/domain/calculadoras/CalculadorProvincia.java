@@ -20,7 +20,7 @@ public class CalculadorProvincia {
 
     return porProvincia.entrySet().stream()
         .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoProvincia(coleccion.getId(), e.getKey(), LocalDateTime.now()))
+        .map(e -> new ResultadoProvincia(coleccion.getId(), e.getKey(), e.getValue(), LocalDateTime.now()))
         .orElse(null);
   }
 }

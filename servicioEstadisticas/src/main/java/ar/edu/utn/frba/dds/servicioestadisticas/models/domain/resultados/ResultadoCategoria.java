@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Getter
 @Setter
-public class ResultadoCategoria{
+public class ResultadoCategoria {
 
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
@@ -31,12 +31,17 @@ public class ResultadoCategoria{
   @CsvBindByName
   private String categoria;
 
+  @Column(name = "cantidad")
+  @CsvBindByName
+  private Long cantidad;
+
   @Column(name = "timestamp")
   @CsvBindByName
   private LocalDateTime timestamp;
 
-  public ResultadoCategoria(String categoria) {
+  public ResultadoCategoria(String categoria, Long cantidad) {
     this.categoria = categoria;
+    this.cantidad = cantidad;
     this.timestamp = LocalDateTime.now();
   }
 

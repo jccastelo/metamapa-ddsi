@@ -31,13 +31,18 @@ public class ResultadoProvincia {
   @CsvBindByName
   private String provincia;
 
+  @Column(name = "cantidad")
+  @CsvBindByName
+  private Long cantidad;
+
   @Column(name = "timestamp")
   @CsvBindByName
   private LocalDateTime timestamp;
 
-  public ResultadoProvincia(String coleccionId, String provincia, LocalDateTime timestamp) {
+  public ResultadoProvincia(String coleccionId, String provincia, Long cantidad, LocalDateTime timestamp) {
     this.coleccionId = coleccionId;
     this.provincia = provincia;
+    this.cantidad = cantidad;
     this.timestamp = timestamp;
   }
 }

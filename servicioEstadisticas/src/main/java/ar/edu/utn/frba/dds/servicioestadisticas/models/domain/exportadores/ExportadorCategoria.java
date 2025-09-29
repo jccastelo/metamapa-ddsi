@@ -9,10 +9,11 @@ public class ExportadorCategoria {
 
   public byte[] exportar(List<ResultadoCategoria> resultados) {
     StringBuilder sb = new StringBuilder();
-    sb.append("Categoria,Fecha\n");
+    sb.append("Categoria,Cantidad,Fecha\n");
 
     for (ResultadoCategoria r : resultados) {
       sb.append(r.getCategoria()).append(",");
+      sb.append(r.getCantidad()).append(",");
       sb.append(r.getTimestamp()).append("\n");
     }
 

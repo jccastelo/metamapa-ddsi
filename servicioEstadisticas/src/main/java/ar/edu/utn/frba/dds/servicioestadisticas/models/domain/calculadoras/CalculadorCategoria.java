@@ -20,7 +20,7 @@ public class CalculadorCategoria {
 
     return conteoPorCategoria.entrySet().stream()
         .max(Map.Entry.comparingByValue())
-        .map(e -> new ResultadoCategoria(e.getKey()))
+        .map(e -> new ResultadoCategoria(e.getKey(), e.getValue()))
         .orElse(null);
   }
 }
