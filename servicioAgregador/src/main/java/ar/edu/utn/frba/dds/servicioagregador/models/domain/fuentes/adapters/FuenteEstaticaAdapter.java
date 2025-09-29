@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
+import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.Coordenada;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,8 +42,6 @@ public class FuenteEstaticaAdapter {
   }
 
   public List<Hecho> importarHechos(Archivo archivo, Fuente fuenteEstatica) {
-    List<Hecho> hechosImportados;
-
     Flux<Hecho> hechoFlux;
     if (archivo != null) {
       hechoFlux = webClient
@@ -59,25 +59,16 @@ public class FuenteEstaticaAdapter {
           .map(this.mapper::mapearHecho);
     }
 
-    hechosImportados = hechoFlux
-        .flatMap(hecho -> {
-          hecho.setFuente(fuenteEstatica);
-          Ubicacion ubi = hecho.getUbicacion();
+    List<Hecho> hechosImportados = hechoFlux.collectList().block();
 
-          if (ubi != null && ubi.getProvincia() == null && ubi.getCoordenadas() != null) {
+    // seteo fuentes
+    hechosImportados.forEach(h -> h.setFuente(fuenteEstatica));
 
-            return conversorCoordenadas
-                .cordToProvincia(ubi.getCoordenadas().getLatitud(), ubi.getCoordenadas().getLongitud())
-                .doOnNext(ubi::setProvincia)
-                .thenReturn(hecho);
-          } else {
-            return Mono.just(hecho);
-          }
-        }, 500) // le puse un limite de 20 para que no explote la api de georef jaja
-        .collectList()
-        .block();
+    // seteo provincias
+    this.setearProvincias(hechosImportados);
 
     return hechosImportados;
+
 
   }
 
@@ -116,5 +107,41 @@ public class FuenteEstaticaAdapter {
         .toBodilessEntity()
         .block();
   }
+
+
+  private List<Hecho> setearProvincias(List<Hecho> hechos) {
+
+    // filtro para ponerles provincia
+    List<Hecho> hechosConCoords = hechos.stream()
+        .filter(h -> h.getUbicacion() != null
+            && h.getUbicacion().getProvincia() == null
+            && h.getUbicacion().getCoordenadas() != null)
+        .toList();
+
+    if (!hechosConCoords.isEmpty()) {
+      List<Coordenada> coords = hechosConCoords.stream()
+          .map(h -> new Coordenada(
+              h.getUbicacion().getCoordenadas().getLatitud(),
+              h.getUbicacion().getCoordenadas().getLongitud()
+          ))
+          .toList();
+
+      List<String> provincias = conversorCoordenadas.coordsToProvincias(coords).defaultIfEmpty(Collections.emptyList()).block();
+
+      if (provincias != null) {
+        for (int i = 0; i < hechosConCoords.size() && i < provincias.size(); i++) {
+          String provincia = provincias.get(i);
+          if (provincia != null) {
+            hechosConCoords.get(i).getUbicacion().setProvincia(provincia);
+          }
+        }
+      }
+
+    }
+
+    return hechos;
+
+  }
+
 
 }
