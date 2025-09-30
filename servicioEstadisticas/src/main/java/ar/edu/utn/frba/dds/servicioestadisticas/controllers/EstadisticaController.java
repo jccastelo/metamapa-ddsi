@@ -56,4 +56,71 @@ public class EstadisticaController {
         .contentLength(bytes.length)
         .body(resource);
   }
+
+  @GetMapping("/estadisticasProvincia")
+  public ResponseEntity<Resource> exportarEstadisticaProvincia(@RequestParam LocalDateTime fechaInicial,
+                                                               @RequestParam LocalDateTime fechaFinal) {
+
+    var bytes = this.estadisticaService.crearCsvProvincia(fechaInicial, fechaFinal);
+
+    ByteArrayResource resource = new ByteArrayResource(bytes);
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticasProvincia.csv")
+        .contentType(MediaType.parseMediaType("text/csv"))
+        .contentLength(bytes.length)
+        .body(resource);
+
+  }
+
+  @GetMapping("/estadisticasSpam")
+  public ResponseEntity<Resource> exportarEstadisticaSpam(@RequestParam LocalDateTime fechaInicial,
+                                                          @RequestParam LocalDateTime fechaFinal) {
+
+    var bytes = this.estadisticaService.crearCsvSpam(fechaInicial, fechaFinal);
+
+    ByteArrayResource resource = new ByteArrayResource(bytes);
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticasSpam.csv")
+        .contentType(MediaType.parseMediaType("text/csv"))
+        .contentLength(bytes.length)
+        .body(resource);
+
+  }
+
+  @GetMapping("/estadisticasProvinciaCategoria")
+  public ResponseEntity<Resource> exportarEstadisticaProvinciaPorCategoria(@RequestParam String categoria,
+                                                                          @RequestParam LocalDateTime fechaInicial,
+                                                                          @RequestParam LocalDateTime fechaFinal) {
+
+    var bytes = this.estadisticaService.crearCsvProvinciaPorCategoria(categoria, fechaInicial, fechaFinal);
+
+    ByteArrayResource resource = new ByteArrayResource(bytes);
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticasProvincia" + categoria + ".csv")
+        .contentType(MediaType.parseMediaType("text/csv"))
+        .contentLength(bytes.length)
+        .body(resource);
+
+  }
+
+  @GetMapping("/estadisticasHora")
+  public ResponseEntity<Resource> exportarEstadisticaHoraPorCategoria(@RequestParam String categoria,
+                                                                     @RequestParam LocalDateTime fechaInicial,
+                                                                     @RequestParam LocalDateTime fechaFinal) {
+
+    var bytes = this.estadisticaService.crearCsvHoraPorCategoria(categoria, fechaInicial, fechaFinal);
+
+    ByteArrayResource resource = new ByteArrayResource(bytes);
+
+    return ResponseEntity.ok()
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=estadisticasHora" + categoria + ".csv")
+        .contentType(MediaType.parseMediaType("text/csv"))
+        .contentLength(bytes.length)
+        .body(resource);
+
+  }
+
 }

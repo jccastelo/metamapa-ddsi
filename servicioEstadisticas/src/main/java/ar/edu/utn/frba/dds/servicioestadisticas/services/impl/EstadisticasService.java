@@ -10,6 +10,10 @@ import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.calculadoras.CalculadorProvinciaPorCategoria;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.calculadoras.CalculadorSpam;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorCategoria;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorHoraPorCategoria;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorProvincia;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorProvinciaPorCategoria;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.exportadores.ExportadorSpam;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ExportadorDeResultados;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoCategoria;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoHoraPorCategoria;
@@ -194,6 +198,57 @@ public class EstadisticasService implements IEstadisticaService {
 
   }
 
+  @Override
+  public byte[] crearCsvProvincia(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
+
+    List<ResultadoProvincia> resultados = this.repoProvincia.findResultadoProvinciasByTimestampBetween(fechaInicial, fechaFinal);
+
+    ExportadorProvincia exportador = new ExportadorProvincia();
+
+    byte[] csvBytes = exportador.exportar(resultados);
+
+    return csvBytes;
+
+  }
+
+  @Override
+  public byte[] crearCsvSpam(LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
+
+    List<ResultadoSpam> resultados = this.repoSpam.findResultadoSpamsByTimestampBetween(fechaInicial, fechaFinal);
+
+    ExportadorSpam exportador = new ExportadorSpam();
+
+    byte[] csvBytes = exportador.exportar(resultados);
+
+    return csvBytes;
+
+  }
+
+  @Override
+  public byte[] crearCsvProvinciaPorCategoria(String categoria, LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
+
+    List<ResultadoProvinciaPorCategoria> resultados = this.repoProvinciaPorCategoria.findResultadoProvinciaPorCategoriasByCategoriaAndTimestampBetween(categoria, fechaInicial, fechaFinal);
+
+    ExportadorProvinciaPorCategoria exportador = new ExportadorProvinciaPorCategoria();
+
+    byte[] csvBytes = exportador.exportar(resultados);
+
+    return csvBytes;
+
+  }
+
+  @Override
+  public byte[] crearCsvHoraPorCategoria(String categoria, LocalDateTime fechaInicial, LocalDateTime fechaFinal) {
+
+    List<ResultadoHoraPorCategoria> resultados = this.repoHoraPorCategoria.findResultadoHoraPorCategoriasByCategoriaAndTimestampBetween(categoria, fechaInicial, fechaFinal);
+
+    ExportadorHoraPorCategoria exportador = new ExportadorHoraPorCategoria();
+
+    byte[] csvBytes = exportador.exportar(resultados);
+
+    return csvBytes;
+
+  }
 
 
   // DTO CONVERTER / TRANSFORMER

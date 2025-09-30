@@ -35,4 +35,12 @@ public interface IEstadisticaService {
 
   byte[] crearCsvCategoria(LocalDateTime fechaInicial, LocalDateTime fechaFinal);
 
+  byte[] crearCsvProvincia(LocalDateTime fechaInicial, LocalDateTime fechaFinal);
+
+  byte[] crearCsvSpam(LocalDateTime fechaInicial, LocalDateTime fechaFinal);
+
+  byte[] crearCsvProvinciaPorCategoria(String categoria, LocalDateTime fechaInicial, LocalDateTime fechaFinal);
+
+  byte[] crearCsvHoraPorCategoria(String categoria, LocalDateTime fechaInicial, LocalDateTime fechaFinal);
+
 }
