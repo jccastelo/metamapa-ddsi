@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.services.impl.ColeccionService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@RestController
+@Controller
 @RequestMapping("/servicioAgregacion/colecciones")
 @CrossOrigin(origins = "http://localhost:8083")
 public class ColeccionController {
@@ -30,12 +32,17 @@ public class ColeccionController {
     this.coleccionService = coleccionService;
   }
 
+  @GetMapping
+  public String visualizarhechos(Model model){
+    model.addAttribute("colecciones", this.getColecciones());
+    return "visualizarHechos";
+  }
   @PostMapping
   public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionDTO) {
     return this.coleccionService.crearColeccion(coleccionDTO);
   }
 
-  @GetMapping
+  //@GetMapping
   public List<ColeccionOutputDTO> getColecciones() {
     return this.coleccionService.obtenerTodasLasColecciones();
   }

@@ -7,7 +7,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class LandingController {
   @GetMapping("/")
   public String landingPage() {
-    return "diseño";
+
+    return "landing page";
   }
+
 
 }
