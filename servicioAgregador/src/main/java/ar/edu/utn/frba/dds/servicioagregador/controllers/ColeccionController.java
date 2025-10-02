@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Controller
+@RestController
 @RequestMapping("/servicioAgregacion/colecciones")
 @CrossOrigin(origins = "http://localhost:8083")
 public class ColeccionController {
@@ -37,25 +37,12 @@ public class ColeccionController {
     this.coleccionService = coleccionService;
   }
 
-  @GetMapping
-  public String visualizarhechos(Model model){
-    /*List<ColeccionOutputDTO> colecciones = new ArrayList<>();
-    ColeccionOutputDTO coleccion_prueba = new ColeccionOutputDTO();
-    coleccion_prueba.setNombre("epiquisima");
-    ColeccionOutputDTO coleccion_prueba1 = new ColeccionOutputDTO();
-    coleccion_prueba1.setNombre("epiquisima1");
-    colecciones.add(coleccion_prueba);
-    colecciones.add(coleccion_prueba1);
-    model.addAttribute("colecciones", colecciones);*/
-    model.addAttribute("colecciones", this.getColecciones());
-    return "visualizarHechos";
-  }
   @PostMapping
   public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionDTO) {
     return this.coleccionService.crearColeccion(coleccionDTO);
   }
 
-  //@GetMapping
+  @GetMapping
   public List<ColeccionOutputDTO> getColecciones() {
     return this.coleccionService.obtenerTodasLasColecciones();
   }
