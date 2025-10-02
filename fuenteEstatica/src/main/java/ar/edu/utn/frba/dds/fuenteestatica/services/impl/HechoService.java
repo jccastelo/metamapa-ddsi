@@ -3,6 +3,8 @@ package ar.edu.utn.frba.dds.fuenteestatica.services.impl;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuenteestatica.models.domain.origen.Origen;
+import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteestatica.models.repositories.IHechoRepository;
@@ -26,8 +28,8 @@ public class HechoService implements IHechoService {
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String nombrearchivo) {
-    return this.hechosToDto(this.hechoRepository.filtrarPorArchivo(nombrearchivo));
+  public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String idArchivo) {
+    return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Id(idArchivo));
   }
 
   @Override
@@ -37,12 +39,17 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha) {
-    return this.hechosToDto(this.hechoRepository.findDesdeFecha(fecha));
+    return this.hechosToDto(this.hechoRepository
+        .findHechosByFechaDeCargaAfter(fecha));
   }
 
   @Override
   public HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado) {
-    var hecho = this.hechoRepository.findById(hechoId);
+    var hechoOpt = this.hechoRepository.findById(hechoId);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + hechoId));
+
     hecho.setEstaEliminado(estaEliminado);
     this.hechoRepository.save(hecho);
     return this.hechoToDto(hecho);
@@ -57,14 +64,27 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setId(hecho.getId());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
-    hechoOutputDTO.setCategoriasId(hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList()));
+    hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
+    hechoOutputDTO.setOrigen(this.origenToDto(hecho.getOrigen()));
     hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
-    hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+    var archivoDto = new ArchivoDto();
+    archivoDto.setId(hecho.getArchivoOrigen().getId());
+    archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
+    hechoOutputDTO.setArchivoOrigen(archivoDto);
     return hechoOutputDTO;
+  }
+
+  private String origenToDto(Origen origen) {
+    return switch (origen) {
+      case DATASET -> "DATASET";
+      case MANUAL -> "MANUAL";
+      case CONTRIBUYENTE ->  "CONTRIBUYENTE";
+      default -> null;
+    };
   }
 }

@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
+/*package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
@@ -79,3 +79,4 @@ public class ColeccionRepository implements IColeccionRepository {
     return UUID.randomUUID().toString().replace("-", "");
   }
 }
+*/

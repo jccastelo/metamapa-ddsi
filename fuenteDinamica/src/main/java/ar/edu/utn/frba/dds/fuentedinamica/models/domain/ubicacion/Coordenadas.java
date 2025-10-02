@@ -1,10 +1,18 @@
 package ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Embeddable
+@NoArgsConstructor
 @Getter
 public class Coordenadas {
+  @Column(name = "latitud", nullable = false)
   private double latitud;
+
+  @Column(name = "longitud", nullable = false)
   private double longitud;
 
   public Coordenadas(double latitud, double longitud) {

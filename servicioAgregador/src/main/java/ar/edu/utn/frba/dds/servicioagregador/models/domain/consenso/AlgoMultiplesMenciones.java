@@ -23,7 +23,7 @@ public class AlgoMultiplesMenciones implements IAlgoritmoDeConsenso {
       List<Hecho> hechosConMismoTitulo = entry.getValue();
 
       Set<String> fuentesIdentificador = hechosConMismoTitulo.stream()
-          .map(h -> h.getFuente().getIdentificador())
+          .map(h -> h.getFuente().getId())
           .collect(Collectors.toSet());
 
       if (fuentesIdentificador.size() >= 2) {

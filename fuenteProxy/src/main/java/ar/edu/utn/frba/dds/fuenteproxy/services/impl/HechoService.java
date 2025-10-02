@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 import java.util.List;
 
@@ -19,6 +20,8 @@ public class HechoService implements IHechoService {
   IHechoRepository hechoRepository;
   @Autowired
   IFuenteRepository fuenteRepository;
+  @Autowired
+  IProxyRepository proxyRepository;
 
   @Override
   public List<Hecho> buscarTodosLosEliminados() {
@@ -31,7 +34,8 @@ public class HechoService implements IHechoService {
     Hecho hechoEliminado = new Hecho(hechoDto.getTitulo());
     hechoEliminado.setId(hechoDto.getId());
     hechoEliminado.setEstaEliminado(true);
-    hechoEliminado.setProxy(new Proxy(hechoDto.getProxy()));
+    Proxy proxy = this.proxyRepository.findProxyByNombre(hechoDto.getProxy().getNombre());
+    hechoEliminado.setProxy(proxy);
 
     hechoRepository.save(hechoEliminado);
     hechoDto.setEstaEliminado(true);
@@ -42,4 +46,6 @@ public class HechoService implements IHechoService {
   public List<Hecho> buscarPorProxy(Proxy proxy) {
     return this.hechoRepository.findByProxy(proxy);
   }
+
+  public Hecho buscarPorId(String id){return this.hechoRepository.findById(id).orElse(null);}
 }

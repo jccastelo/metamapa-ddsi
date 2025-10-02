@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
+/*package ar.edu.utn.frba.dds.servicioagregador.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
@@ -32,3 +32,4 @@ public class EtiquetaRepository implements IEtiquetaRepository {
 
   }
 }
+*/

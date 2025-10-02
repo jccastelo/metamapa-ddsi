@@ -32,7 +32,7 @@ public class FuenteProxyAdapter {
     List<Hecho> hechos;
     hechos = webClient
         .get()
-        .uri("/{proxyId}/hechos", proxy.getNombre())
+        .uri("/{proxyId}/hechos", proxy.getId())
         .retrieve()
         .bodyToFlux(HechoInputDTO.class)
         .map(hechoDto -> this.mapper.mapearHecho(hechoDto))

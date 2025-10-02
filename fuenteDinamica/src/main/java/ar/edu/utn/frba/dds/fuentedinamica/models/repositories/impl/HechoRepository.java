@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
+/* package ar.edu.utn.frba.dds.fuentedinamica.models.repositories.impl;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Hecho;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
@@ -55,3 +55,5 @@ public class HechoRepository implements IHechoRepository {
     this.hechos.remove(hecho);
   }
 }
+
+ */

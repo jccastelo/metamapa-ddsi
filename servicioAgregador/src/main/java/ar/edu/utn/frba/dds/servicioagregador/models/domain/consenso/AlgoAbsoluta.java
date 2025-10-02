@@ -15,7 +15,7 @@ public class AlgoAbsoluta implements  IAlgoritmoDeConsenso {
   @Override
   public List<Hecho> consensuarListaDeHechos(Coleccion coleccionAConsensuar) {
     List<Hecho> hechos = coleccionAConsensuar.getHechos();
-    Set<String> fuentesId = coleccionAConsensuar.getFuentes().stream().map(Fuente::getIdentificador).collect(Collectors.toSet());
+    Set<String> fuentesId = coleccionAConsensuar.getFuentes().stream().map(Fuente::getId).collect(Collectors.toSet());
 
     List<Hecho> consensuados = new ArrayList<>();
     Set<Hecho> yaEvaluados = new HashSet<>();
@@ -28,7 +28,7 @@ public class AlgoAbsoluta implements  IAlgoritmoDeConsenso {
 
       Set<String> fuentesIdQueLoContienen = hechos.stream()
           .filter(e -> e.esIgualA(h))
-          .map(hecho -> hecho.getFuente().getIdentificador())
+          .map(hecho -> hecho.getFuente().getId())
           .collect(Collectors.toSet());
 
       if (fuentesIdQueLoContienen.equals(fuentesId)) {

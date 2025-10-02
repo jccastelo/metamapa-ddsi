@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoAbsoluta
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMayoriaSimple;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoMultiplesMenciones;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioCategoria;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioFecha;
@@ -22,12 +23,16 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatic
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.rangoFechas.RangoFechas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioFechaDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
@@ -35,10 +40,13 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IArchivoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IColeccionRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
 import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
@@ -66,6 +74,14 @@ public class ColeccionService implements IColeccionService {
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
   @Autowired
+  private IFuenteRepository fuenteRepository;
+  @Autowired
+  private IArchivoRepository archivoRepository;
+  @Autowired
+  private IProxyRepository proxyRepository;
+
+
+  @Autowired
   private FuenteFactory fuenteFactory;
 
   private final Filtrador filtrador = new Filtrador();
@@ -87,13 +103,16 @@ public class ColeccionService implements IColeccionService {
     coleccionDTO.getFuentes()
         .stream()
         .map(this::mapearFuente)
-        .forEach(coleccionCreada::agregarFuente);
+        .forEach(f -> {
+          this.fuenteRepository.save(f);
+          coleccionCreada.agregarFuente(f);
+        });
 
     // Carga los hechos de las fuentes
     coleccionCreada.agregarHechosDeFuente();
 
     // Guarda en sus repos y retorna el dto
-    coleccionCreada.getHechos().forEach(hechoRepository::save);
+    hechoRepository.saveAll(coleccionCreada.getHechos());
 
     coleccionCreada.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
 
@@ -103,13 +122,13 @@ public class ColeccionService implements IColeccionService {
 
   @Override
   public ColeccionOutputDTO obtenerColeccionPorId(String id) {
-    return this.coleccionOutputDto(this.coleccionRepository.findById(id));
+    return this.coleccionOutputDto(this.coleccionRepository.findColeccionById(id));
   }
 
   @Override
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id) {
     return this.coleccionRepository
-        .findById(id)
+        .findColeccionById(id)
         .getHechos()
         .stream()
         .map(this::hechoToDto)
@@ -120,7 +139,7 @@ public class ColeccionService implements IColeccionService {
     ModoDeNavegacion modo = this.mapearModoNavegacion(modoNavegacion);
 
     return this.coleccionRepository
-        .findById(id)
+        .findColeccionById(id)
         .obtenerHechos(modo)
         .stream()
         .map(this::hechoToDto)
@@ -136,11 +155,11 @@ public class ColeccionService implements IColeccionService {
   }
 
   public void borrarColeccion(String coleccionId) {
-    this.coleccionRepository.deleteById(coleccionId);
+    this.coleccionRepository.deleteColeccionById(coleccionId);
   }
 
   public ColeccionOutputDTO editarColeccion(String id, ColeccionInputDTO coleccionDTO) {
-    var coleccion = this.coleccionRepository.findById(id);
+    var coleccion = this.coleccionRepository.findColeccionById(id);
 
     coleccion.setTitulo(coleccionDTO.getNombre());
     coleccion.setDescripcion(coleccionDTO.getDescripcion());
@@ -157,19 +176,21 @@ public class ColeccionService implements IColeccionService {
 
     coleccion.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
 
-    this.coleccionRepository.save(coleccion); //TODO AGREGAR LOS HECHOS Y CUANDO
+    coleccion.actualizarUltimaModificacion(); //todo revisar si todo ok esta linea
+
+    this.coleccionRepository.save(coleccion);
     return coleccionOutputDto(coleccion);
   }
 
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto) {
-    var coleccion = this.coleccionRepository.findById(coleccionId);
+    var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
     return this.hechosToDto(hechosFiltrados);
   }
 
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltradosPorModo(String coleccionId, FiltrosDto filtrosDto, String modoNavegacion) {
-    var coleccion = this.coleccionRepository.findById(coleccionId);
+    var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     var modo = this.mapearModoNavegacion(modoNavegacion);
     List<Hecho> hechos = coleccion.obtenerHechos(modo);
@@ -180,22 +201,19 @@ public class ColeccionService implements IColeccionService {
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
 
-    if (filtrosDto.getCategoriasId() != null) {
-      filtrosDto.getCategoriasId().forEach(categoriaId -> {
-        var categoria = this.categoriaRepository.findById(categoriaId);
-        filtro.agregarCategoria(categoria);
-      });
+    if (filtrosDto.getCategoria() != null) {
+      filtro.setCategoria(this.categoriaRepository.findCategoriaByNombre(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
     }
 
     if (filtrosDto.getEtiquetasId() != null) {
       filtrosDto.getEtiquetasId().forEach(etiquetaId -> {
-        var etiqueta = this.etiquetaRepository.findById(etiquetaId);
+        var etiqueta = this.etiquetaRepository.findEtiquetaById(etiquetaId);
         filtro.agregarEtiqueta(etiqueta);
       });
     }
 
 
-    if ((filtrosDto.getLongitud() != 0.0) && (filtrosDto.getLatitud() != 0.0)) {
+    if ((filtrosDto.getLongitud() != null) && (filtrosDto.getLatitud() != null)) {
       filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
     }
 
@@ -228,7 +246,7 @@ public class ColeccionService implements IColeccionService {
     for (ICriterioDePertenencia criterio : criterioDePertenencia.getCriterios()) {
       if (criterio instanceof CriterioCategoria criterioCat) {
         CriterioCategoriaDTO categoriaDto = new CriterioCategoriaDTO();
-        categoriaDto.setCategoriaId(criterioCat.getCategoriaId());
+        categoriaDto.setCategoria(criterioCat.getCategoria().getNombre());
         categoriaDto.setTipo("categoria");
         criteriosDto.add(categoriaDto);
       } else if (criterio instanceof CriterioFecha criterioFecha) {
@@ -261,9 +279,15 @@ public class ColeccionService implements IColeccionService {
     FuenteDTO fuenteDto = new FuenteDTO();
     fuenteDto.setTipo(fuente.getTipo());
     if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
-      fuenteDto.setArchivo(((FuenteEstatica) fuente).getArchivo().getNombre());
+      var archivoDto = new ArchivoDto();
+      archivoDto.setId(((FuenteEstatica) fuente).getArchivo().getId());
+      archivoDto.setNombre(((FuenteEstatica) fuente).getArchivo().getNombre());
+      fuenteDto.setArchivo(archivoDto);
     } else if (fuente instanceof FuenteProxy) {
-      fuenteDto.setProxy(((FuenteProxy) fuente).getProxy().getNombre());
+      ProxyDto proxyDto = new ProxyDto();
+      proxyDto.setId(((FuenteProxy) fuente).getProxy().getId());
+      proxyDto.setNombre(((FuenteProxy) fuente).getProxy().getNombre());
+      fuenteDto.setProxy(proxyDto);
     }
     return fuenteDto;
   }
@@ -278,21 +302,38 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
 
-    if (hecho.getCategorias() != null) {
-      hechoOutputDTO.setCategoriasId((hecho.getCategorias().stream().map(Categoria::getId).collect(Collectors.toList())));
+    if (hecho.getCategoria() != null) {
+      hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     }
 
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
+
+    if (hecho.getUbicacion().getProvincia() != null) {
+      hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    }
+
+    if (hecho.getUbicacion().getLocalidad() != null) {
+      hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    }
+
+    if (hecho.getUbicacion().getCalle() != null && hecho.getUbicacion().getAltura() != null) {
+      hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+      hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+    }
+
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
 
-    if (hecho.getCategorias() != null) {
+    if (hecho.getEtiquetas() != null) {
       hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     }
 
     if (hecho.getArchivoOrigen() != null) {
-      hechoOutputDTO.setArchivoOrigen(hecho.getArchivoOrigen().getNombre());
+      var archivoDto = new ArchivoDto();
+      archivoDto.setId(hecho.getArchivoOrigen().getId());
+      archivoDto.setNombre(hecho.getArchivoOrigen().getNombre());
+      hechoOutputDTO.setArchivoOrigen(archivoDto);
     }
 
     if (hecho.getContribuyente() != null) {
@@ -301,7 +342,25 @@ public class ColeccionService implements IColeccionService {
     }
 
     if (hecho.getProxy() != null) {
-      hechoOutputDTO.setProxy(hecho.getProxy().getNombre());
+      var proxyDto = new ProxyDto();
+      proxyDto.setId(hecho.getProxy().getId());
+      proxyDto.setNombre(hecho.getProxy().getNombre());
+      hechoOutputDTO.setProxy(proxyDto);
+    }
+
+    if (hecho.getContenidoMultimedia() != null && !hecho.getContenidoMultimedia().isEmpty()) {
+      hechoOutputDTO.setContenidoMultimedia(new ArrayList<>());
+      hecho.getContenidoMultimedia().forEach(contenidoMultimedia -> {
+        var multimediaDto = new ContenidoMultimediaDto();
+        multimediaDto.setPath(contenidoMultimedia.getPath());
+        multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
+        multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
+        hechoOutputDTO.getContenidoMultimedia().add(multimediaDto);
+      });
+    }
+
+    if (hecho.getOrigen() != null) {
+      hechoOutputDTO.setOrigen(this.origenToString(hecho.getOrigen()));
     }
 
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
@@ -313,13 +372,32 @@ public class ColeccionService implements IColeccionService {
     if (algoritmoDeConsenso == null) {
       return null;
     } else if (algoritmoDeConsenso instanceof AlgoMultiplesMenciones) {
-      return "multiples menciones";
+      return "multiples_menciones";
     } else if (algoritmoDeConsenso instanceof AlgoMayoriaSimple) {
-      return "mayoria simple";
+      return "mayoria_simple";
     } else if (algoritmoDeConsenso instanceof AlgoAbsoluta) {
       return "absoluta";
     }
     return null;
+  }
+
+  private String origenToString(Origen origen) {
+    return switch (origen) {
+      case MANUAL -> "MANUAL";
+      case DATASET -> "DATASET";
+      case CONTRIBUYENTE -> "CONTRIBUYENTE";
+      default -> "";
+    };
+  }
+
+  private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    return switch (tipoContenido) {
+      case VIDEO -> "Video";
+      case TEXTO -> "Texto";
+      case AUDIO -> "Audio";
+      case FOTO -> "Foto";
+      default -> null;
+    };
   }
 
   private ModoDeNavegacion mapearModoNavegacion(String modo) {
@@ -334,7 +412,8 @@ public class ColeccionService implements IColeccionService {
   // INPUT DTO -> COLECCION
   private ICriterioDePertenencia mapearCriterio(CriterioPertenenciaDTO criterioDTO) {
     if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
-      return new CriterioCategoria(this.categoriaRepository.findById(catDTO.getCategoriaId()));
+      return new CriterioCategoria(this.categoriaRepository.findByNombre(catDTO.getCategoria())
+          .orElseGet(() -> new Categoria(catDTO.getCategoria())));
     } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
       return new CriterioFecha(fechaDTO.getFechaInicial(),
           fechaDTO.getFechaFinal());
@@ -348,17 +427,39 @@ public class ColeccionService implements IColeccionService {
   private Fuente mapearFuente(FuenteDTO dto) {
     switch (dto.getTipo()) {
       case "estatica":
-        Fuente fuenteEstatica;
+        FuenteEstatica fuenteEstatica;
         if (dto.getArchivo() != null) {
-          fuenteEstatica = fuenteFactory.crearFuenteEstatica(new Archivo(dto.getArchivo()));
+          Archivo archivo = archivoRepository.findById(dto.getArchivo().getId())
+              .orElseGet(() -> archivoRepository.save(new Archivo(dto.getArchivo().getId(), dto.getArchivo().getNombre())));
+
+          fuenteEstatica = fuenteRepository.findByArchivo(archivo)
+              .orElseGet(() -> fuenteFactory.crearFuenteEstatica(archivo));
+
+          this.fuenteFactory.setearFuenteEstaticaAdapter(fuenteEstatica);
+
         } else {
           fuenteEstatica = fuenteFactory.crearFuenteEstatica();
         }
         return fuenteEstatica;
       case "dinamica":
-        return fuenteFactory.crearFuenteDinamica();
+        FuenteDinamica fuenteDinamica = this.fuenteRepository.findFuenteByTipo("dinamica")
+            .orElseGet(() -> fuenteFactory.crearFuenteDinamica());
+
+        this.fuenteFactory.setearFuenteDinamicaAdapter(fuenteDinamica);
+
+        return fuenteDinamica;
       case "proxy":
-        return fuenteFactory.crearFuenteProxy(new Proxy(dto.getProxy()));
+        FuenteProxy fuenteProxy;
+        Proxy proxy = proxyRepository.findById(dto.getProxy().getId())
+            .orElseGet(() -> proxyRepository.save(new Proxy(dto.getProxy().getId(), dto.getProxy().getNombre())));
+
+        fuenteProxy = fuenteRepository.findByProxy(proxy)
+            .orElseGet(() -> fuenteFactory.crearFuenteProxy(proxy));
+
+        this.fuenteFactory.setearFuenteProxyAdapter(fuenteProxy);
+
+        return fuenteProxy;
+
       default:
         throw new IllegalArgumentException("Tipo de fuente invalido");
     }
@@ -369,8 +470,8 @@ public class ColeccionService implements IColeccionService {
       return null;
     }
     return switch (consenso) {
-      case "multiples menciones" -> new AlgoMultiplesMenciones();
-      case "mayoria simple" -> new AlgoMayoriaSimple();
+      case "multiples_menciones" -> new AlgoMultiplesMenciones();
+      case "mayoria_simple" -> new AlgoMayoriaSimple();
       case "absoluta" -> new AlgoAbsoluta();
       default -> null;
     };
@@ -393,8 +494,8 @@ public class ColeccionService implements IColeccionService {
 
   private void refrescarEn(Fuente fuente) {
     List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente);
-    this.hechoRepository.saveVarios(hechosActualizados);
-    this.coleccionRepository.findByFuente(fuente)
+    this.hechoRepository.saveAll(hechosActualizados);
+    this.coleccionRepository.findColeccionsByFuentesContains(List.of(fuente)) //TODO capaz se puede mejorar(ojala)
         .forEach(coleccion -> {
           if (hechosActualizados != null) {
             hechosActualizados.forEach(coleccion::agregarHecho);
@@ -405,21 +506,23 @@ public class ColeccionService implements IColeccionService {
   }
 
   private void refrescarPorCriterios() {
-    this.coleccionRepository.findByCambioCriterio().forEach(coleccion -> {
-      coleccion.revalidarPorCriterio();
-      coleccion.actualizarUltimaModificacion();
-      this.coleccionRepository.save(coleccion);
-    });
+    this.coleccionRepository.findColeccionsByCriterioDePertenencia_FueModificado(true)
+        .forEach(coleccion -> {
+          coleccion.revalidarPorCriterio();
+          coleccion.actualizarUltimaModificacion();
+          this.coleccionRepository.save(coleccion);
+        });
   }
 
 
   // CONSENSUAR COLECCIONES CADA CIERTAS HS
   @Override
   public void consensuarColecciones(LocalDateTime fecha) {
-    this.coleccionRepository.findUpdated(fecha).forEach(coleccion -> {
-      coleccion.consensuarHechos();
-      this.coleccionRepository.save(coleccion);
-    });
+    this.coleccionRepository.findColeccionsByUltimaModificacionIsAfter(fecha)
+        .forEach(coleccion -> {
+          coleccion.consensuarHechos();
+          this.coleccionRepository.save(coleccion);
+        });
   }
 
 }

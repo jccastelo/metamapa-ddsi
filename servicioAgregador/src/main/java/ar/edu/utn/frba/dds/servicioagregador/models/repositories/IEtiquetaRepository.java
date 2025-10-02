@@ -1,12 +1,11 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.repositories;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 
-public interface IEtiquetaRepository {
+public interface IEtiquetaRepository extends JpaRepository<Etiqueta, String> {
 
-  Etiqueta save(Etiqueta etiqueta);
-  List<Etiqueta> findAll();
-  Etiqueta findById(String id);
-  void delete(Etiqueta etiqueta);
+  Etiqueta findEtiquetaById(String etiquetaId);
 }

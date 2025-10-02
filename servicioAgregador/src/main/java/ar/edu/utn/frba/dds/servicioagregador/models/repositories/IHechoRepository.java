@@ -1,12 +1,12 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.repositories;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 import java.util.Optional;
 
-public interface IHechoRepository {
-  Hecho save (Hecho hecho);
-  List<Hecho> saveVarios(List<Hecho> hechos);
-  List<Hecho> findAll();
-  Hecho findById(String id);
+public interface IHechoRepository extends JpaRepository<Hecho, String> {
+
+  Hecho findHechoById(String id);
 }

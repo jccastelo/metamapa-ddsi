@@ -1,19 +1,16 @@
 package ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Coleccion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
-
 
 public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
   private WebClient webClient;
@@ -41,7 +38,7 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
           .block();
 
       if (listaDeHechos != null) {
-        listaDeHechos.forEach(h -> h.setProxy(proxy.getNombre()));
+        listaDeHechos.forEach(h -> h.setProxy(new ProxyDto(proxy.getId(), proxy.getNombre())));
       }
 
       return listaDeHechos;

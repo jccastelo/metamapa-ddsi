@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioagregador.services.hechoBuilder.builders;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.ContenidoMultimedia;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteDinamica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
@@ -35,17 +36,14 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
         .map(hechoDto -> Hecho.builder()
             .titulo(hechoDto.getTitulo())
             .descripcion(hechoDto.getDescripcion())
-            .categorias(hechoDto.getCategoriasId()
-                .stream()
-                .map(this.categoriaRepository::findById)
-                .collect(Collectors.toList()))
+            .categoria(this.categoriaRepository.findCategoriaByNombre(hechoDto.getCategoria()))
             .ubicacion(new Ubicacion(new Coordenadas(hechoDto.getLatitud(), hechoDto.getLongitud())))
             .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
             .fechaDeCarga(hechoDto.getFechaDeCarga())
             .origen(this.matchearOrigen(hechoDto.getOrigen()))
             .etiquetas(hechoDto.getEtiquetasId()
                 .stream()
-                .map(this.etiquetaRepository::findById)
+                .map(this.etiquetaRepository::findEtiquetaById)
                 .collect(Collectors.toList()))
             .contribuyente(Contribuyente.builder()
                 .nombre(hechoDto
@@ -58,10 +56,15 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
                     .getContribuyente()
                     .getFechaDeNacimiento())
                 .build())
-            .contenidoMultimedia(ContenidoMultimedia.builder()
-                .path(hechoDto.getContenidoMultimedia().getPath())
-                .descripcion(hechoDto.getContenidoMultimedia().getDescripcion())
-                .build())
+            .contenidoMultimedia(
+                hechoDto.getContenidoMultimedia().stream()
+                    .map(dto -> ContenidoMultimedia.builder()
+                        .path(dto.getPath())
+                        .descripcion(dto.getDescripcion())
+                        .tipoContenido(this.tipoContenidoFromDto(dto.getTipoContenido()))
+                        .build()
+                    )
+                    .collect(Collectors.toList()))
             .build())
         .collect(Collectors.toList());
   }
@@ -76,6 +79,16 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
       case "MANUAL" -> Origen.MANUAL;
       case "DATASET" -> Origen.DATASET;
       case "CONTRIBUYENTE" -> Origen.CONTRIBUYENTE;
+      default -> null;
+    };
+  }
+
+  private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    return switch (tipoContenido) {
+      case "Video" -> TipoContenido.VIDEO;
+      case "Texto" -> TipoContenido.TEXTO;
+      case "Audio" -> TipoContenido.AUDIO;
+      case "Foto" -> TipoContenido.FOTO;
       default -> null;
     };
   }
