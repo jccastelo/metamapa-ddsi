@@ -562,11 +562,11 @@
             
          <div class="filters-panel">
     <label for="colecciones1">Colecciones</label>
-     <select id="colecciones1" name="coleccion">
+     <select id="colecciones1" name="coleccion1">
          <option value="" disabled selected>-- Selecciona una colección --</option>
          <option th:each="coleccion : ${colecciones}"
-                 th:value="${coleccion.titulo}"
-                 th:text="${coleccion.titulo}">
+                 th:value="${coleccion.nombre}"
+                 th:text="${coleccion.nombre}">
          </option>
      </select>
 

@@ -1,10 +1,15 @@
 package ar.edu.utn.frba.dds.servicioagregador.controllers;
 
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.AlgoAbsoluta;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.services.impl.ColeccionService;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -34,6 +39,14 @@ public class ColeccionController {
 
   @GetMapping
   public String visualizarhechos(Model model){
+    /*List<ColeccionOutputDTO> colecciones = new ArrayList<>();
+    ColeccionOutputDTO coleccion_prueba = new ColeccionOutputDTO();
+    coleccion_prueba.setNombre("epiquisima");
+    ColeccionOutputDTO coleccion_prueba1 = new ColeccionOutputDTO();
+    coleccion_prueba1.setNombre("epiquisima1");
+    colecciones.add(coleccion_prueba);
+    colecciones.add(coleccion_prueba1);
+    model.addAttribute("colecciones", colecciones);*/
     model.addAttribute("colecciones", this.getColecciones());
     return "visualizarHechos";
   }
