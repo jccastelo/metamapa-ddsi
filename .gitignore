@@ -32,5 +32,5 @@ target/**
 #MAC
 .DS_Store
 
-# SPRING
-**/aplication.properties
+# Ignorar application.properties en cualquier módulo
+*/src/main/resources/application.properties
