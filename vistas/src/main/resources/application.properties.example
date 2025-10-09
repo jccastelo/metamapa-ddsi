@@ -1,0 +1,6 @@
+spring.application.name=vistas
+server.port=8085
+url.fuente.estatica=http://localhost:8080/fuenteEstatica
+url.fuente.dinamica=http://localhost:8081/fuenteDinamica
+url.fuente.proxy=http://localhost:8082/fuenteProxy
+url.servicioAgregador=http://localhost:8083/servicioAgregacion
