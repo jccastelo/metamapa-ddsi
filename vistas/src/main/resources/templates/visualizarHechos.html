@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -570,15 +570,18 @@
                         </option>
                     </select>
                 </form>-->
-             <select id="colecciones1" name="coleccion1">
-                <option value="" disabled selected>-- Selecciona una colección --</option>
-                <option th:each="coleccion : ${colecciones}"
-                        th:value="${coleccion.id}"
-                        th:text="${coleccion.nombre}">
-                    th:href
-                </option>
-            </select>
+                <form th:action="@{/hechos}" method="get">
+                    <label for="colecciones">Colecciones</label>
+                     <select id="colecciones" name="coleccionId" onchange="this.form.submit()">
+                         <option value="" disabled
+                                 th:selected="${coleccionId == null}">-- Selecciona una colección --</option>
 
+                         <option th:each="coleccion : ${colecciones}"
+                                th:value="${coleccion.id}"
+                                th:text="${coleccion.nombre}">
+                        </option>
+                    </select>
+                </form>
 
            <label for="filtros-hechos">Filtros Hechos</label>
            <select id="filtros-hechos">

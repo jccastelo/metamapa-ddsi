@@ -28,17 +28,19 @@ public class HomeController {
   public String visualizarhechos(@RequestParam(required = false) String coleccionId, Model model){
 
     List<ColeccionInputDTO> colecciones = this.coleccionService.obtenerColecciones();
+
     if(!colecciones.isEmpty()){
       System.out.println("HAY COLECCIONES");
-      colecciones.forEach(c -> System.out.println("coleccion: " + c.getClass().getName()));
+      colecciones.forEach(c -> System.out.println("coleccion: " + c.getClass().getName() + c.getId()));
       //colecciones.forEach(c -> System.out.println("Colección: id=" + c.getId() + ", nombre=" + c.getNombre()));
     }
     else System.out.println("NO HAY COLECCIONES");
 
     model.addAttribute("colecciones", colecciones);
-    /*if(coleccionId != null){
+    if(coleccionId != null){
+      model.addAttribute("coleccionId", coleccionId);
       model.addAttribute("hechos", this.coleccionService.obtenerHechosDeColeccion(coleccionId));
-    }*/
+    }
     return "visualizarHechos";
   }
 }
