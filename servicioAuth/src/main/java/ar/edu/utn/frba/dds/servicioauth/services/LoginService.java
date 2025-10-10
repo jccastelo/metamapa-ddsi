@@ -1,9 +1,12 @@
 package ar.edu.utn.frba.dds.servicioauth.services;
 
 import ar.edu.utn.frba.dds.servicioauth.exceptions.NotFoundException;
+import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
+import ar.edu.utn.frba.dds.servicioauth.models.entities.Pais;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Usuario;
 import ar.edu.utn.frba.dds.servicioauth.models.repositories.UsuarioRepository;
 import ar.edu.utn.frba.dds.servicioauth.utils.JwtUtil;
+import com.fasterxml.jackson.databind.ser.std.StdKeySerializers;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -45,19 +48,41 @@ public class LoginService {
     return JwtUtil.generarRefreshToken(username);
   }
 
-  public void crearUsuario(String username, String password) {
-    if (this.usuarioRepository.existsByUsername(username)) {
+  public void crearUsuario(RegisterDto request) {
+    if (this.usuarioRepository.existsByUsername(request.getUsername())) {
       throw new RuntimeException("El usuario ya existe");
     }
 
-    String hashedPassword = passwordEncoder.encode(password);
+    String hashedPassword = passwordEncoder.encode(request.getPassword());
 
     Usuario usuario = Usuario.builder()
-        .username(username)
+        .username(request.getUsername())
         .contrasenia(hashedPassword)
+        .nombre(request.getNombre())
+        .apellido(request.getApellido())
+        .correo(request.getEmail())
+        .telefono(request.getTelefono())
+        .pais(this.paisFromStr(request.getPais()))
         .build();
 
     this.usuarioRepository.save(usuario);
+  }
+
+  private Pais paisFromStr(String paisStr) {
+    return switch (paisStr) {
+      case "AR" -> Pais.ARGENTINA;
+      case "BR" -> Pais.BRASIL;
+      case "CL" -> Pais.CHILE;
+      case "CO" -> Pais.COLOMBIA;
+      case "MX" -> Pais.MEXICO;
+      case "PE" -> Pais.PERU;
+      case "UY" -> Pais.URUGUAY;
+      case "VE" -> Pais.VENEZUELA;
+      case "ES" -> Pais.ESPANIA;
+      case "US" -> Pais.ESTADOS_UNIDOS;
+      case "OTHER" -> Pais.OTRO;
+      default -> null;
+    };
   }
 
 }

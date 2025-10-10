@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.servicioauth.controllers;
 import ar.edu.utn.frba.dds.servicioauth.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.AuthResponseDTO;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.RefreshRequest;
+import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.TokenResponse;
 import ar.edu.utn.frba.dds.servicioauth.services.LoginService;
 import ar.edu.utn.frba.dds.servicioauth.utils.JwtUtil;
@@ -85,16 +86,22 @@ public class AuthController {
   }
 
   @PostMapping("/register")
-  public ResponseEntity<String> register(@RequestBody Map<String, String> credentials) {
-    String username = credentials.get("username");
-    String password = credentials.get("password");
+  public ResponseEntity<String> register(@RequestBody RegisterDto request) {
 
-    if (username == null || password == null) {
+    if (request.getUsername() == null || request.getPassword() == null) {
       return ResponseEntity.badRequest().body("Faltan credenciales");
     }
 
+    if (request.getNombre() == null
+        || request.getApellido() == null
+        || request.getPais() == null
+        || request.getEmail() == null
+        || request.getTelefono() == null) {
+      return ResponseEntity.badRequest().body("Faltan campos de contribuyente");
+    }
+
     try {
-      loginService.crearUsuario(username, password);
+      loginService.crearUsuario(request);
       return ResponseEntity.ok("Usuario creado correctamente");
     } catch (Exception e) {
       return ResponseEntity.badRequest().body(e.getMessage());

@@ -22,14 +22,6 @@ public class HomeController {
 
   @GetMapping("/hechos")
   public String visualizarhechos(Model model){
-    /*List<ColeccionOutputDTO> colecciones = new ArrayList<>();
-    ColeccionOutputDTO coleccion_prueba = new ColeccionOutputDTO();
-    coleccion_prueba.setNombre("epiquisima");
-    ColeccionOutputDTO coleccion_prueba1 = new ColeccionOutputDTO();
-    coleccion_prueba1.setNombre("epiquisima1");
-    colecciones.add(coleccion_prueba);
-    colecciones.add(coleccion_prueba1);
-    model.addAttribute("colecciones", colecciones);*/
     model.addAttribute("colecciones", this.coleccionService.obtenerColecciones());
     return "visualizarHechos";
   }
