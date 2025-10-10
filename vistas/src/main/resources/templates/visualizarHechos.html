@@ -559,26 +559,36 @@
         
         <!-- Filters Panel -->
         <div class="filters-panel">
-            
-         <div class="filters-panel">
-    <label for="colecciones1">Colecciones</label>
-     <select id="colecciones1" name="coleccion1">
-         <option value="" disabled selected>-- Selecciona una colección --</option>
-         <option th:each="coleccion : ${colecciones}"
-                 th:value="${coleccion.nombre}"
-                 th:text="${coleccion.nombre}">
-         </option>
-     </select>
+            <div class="filters-panel">
+                <!--<form method="get" th:action="@{/hechos}">
+                    <label for="colecciones1">Colecciones</label>
+                    <select id="colecciones1" name="coleccionId" onchange="this.form.submit()">
+                        <option value="-- Selecciona una colección --" disabled selected></option>
+                        <option th:each="coleccion : ${colecciones}"
+                                th:value="${coleccion.id}"
+                                th:text="${coleccion.nombre}">
+                        </option>
+                    </select>
+                </form>-->
+             <select id="colecciones1" name="coleccion1">
+                <option value="" disabled selected>-- Selecciona una colección --</option>
+                <option th:each="coleccion : ${colecciones}"
+                        th:value="${coleccion.id}"
+                        th:text="${coleccion.nombre}">
+                    th:href
+                </option>
+            </select>
 
-    <label for="filtros-hechos">Filtros Hechos</label>
-    <select id="filtros-hechos">
-        <option>Filtro 1</option>
-        <option>Filtro 2</option>
-    </select>
-</div>
 
-            
-            <!-- Collection Filters -->
+           <label for="filtros-hechos">Filtros Hechos</label>
+           <select id="filtros-hechos">
+               <option>Filtro 1</option>
+               <option>Filtro 2</option>
+           </select>
+       </div>
+
+
+                   <!-- Collection Filters -->
             <div class="filter-section" id="collection-filters">
                 <h3>Filtros de colección</h3>
                 <div class="filter-content">
@@ -661,58 +671,20 @@
             <!-- Facts List -->
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
-                
-                <div class="fact-item" onclick="focusOnMap(-34.6118, -58.3960)">
-                    <h4>Prev. Hecho1</h4>
-                    <p>Descripción del primer hecho ocurrido en Buenos Aires. Este evento tuvo lugar en el centro de la ciudad y es relevante para el análisis histórico.</p>
-                    <div class="fact-meta">
-                        <span>Fecha: 15/01/2025</span>
-                        <span>Categoría: Política</span>
-                    </div>
+
+                <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
+                    <p>No hay hechos para mostrar. Selecciona una colección.</p>
                 </div>
 
-                <div class="fact-item" onclick="focusOnMap(-34.6037, -58.3816)">
-                    <h4>Prev. Hecho2</h4>
-                    <p>Segundo evento importante registrado en el área metropolitana. Se relaciona con desarrollos urbanos significativos.</p>
-                    <div class="fact-meta">
-                        <span>Fecha: 12/01/2025</span>
-                        <span>Categoría: Urbano</span>
-                    </div>
-                </div>
+                <div th:each="hecho : ${hechos}" class="fact-item"
+                     th:onclick="'focusOnMap(' + ${hecho.latitud} + ',' + ${hecho.longitud} + ')'">
 
-                <div class="fact-item" onclick="focusOnMap(-34.6158, -58.3731)">
-                    <h4>Prev. Hecho3</h4>
-                    <p>Tercer hecho documentado en la zona portuaria. Impacto económico considerable en la región.</p>
-                    <div class="fact-meta">
-                        <span>Fecha: 10/01/2025</span>
-                        <span>Categoría: Económico</span>
-                    </div>
-                </div>
+                    <h4 th:text="${hecho.titulo}"></h4>
+                    <p th:text="${hecho.descripcion}"> </p>
 
-                <div class="fact-item" onclick="focusOnMap(-34.6092, -58.3732)">
-                    <h4>Prev. Hecho4</h4>
-                    <p>Cuarto evento registrado en el barrio histórico. Relevancia cultural y patrimonial destacada.</p>
                     <div class="fact-meta">
-                        <span>Fecha: 08/01/2025</span>
-                        <span>Categoría: Cultural</span>
-                    </div>
-                </div>
-
-                <div class="fact-item" onclick="focusOnMap(-34.6144, -58.3960)">
-                    <h4>Prev. Hecho5</h4>
-                    <p>Quinto hecho importante en la zona comercial. Impacto en el desarrollo del sector servicios.</p>
-                    <div class="fact-meta">
-                        <span>Fecha: 05/01/2025</span>
-                        <span>Categoría: Comercial</span>
-                    </div>
-                </div>
-
-                <div class="fact-item" onclick="focusOnMap(-34.6083, -58.3712)">
-                    <h4>Prev. Hecho6</h4>
-                    <p>Sexto evento documentado cerca del río. Consideraciones ambientales y de infraestructura.</p>
-                    <div class="fact-meta">
-                        <span>Fecha: 03/01/2025</span>
-                        <span>Categoría: Ambiental</span>
+                        <span th:text="'Fecha: ' + ${hecho.fecha}"></span>
+                        <span th:text="'Categoría: ' + ${hecho.categoria}"></span>
                     </div>
                 </div>
             </div>

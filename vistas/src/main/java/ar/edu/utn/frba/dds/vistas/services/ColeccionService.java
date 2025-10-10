@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.vistas.services;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,10 +10,13 @@ import org.springframework.stereotype.Service;
 public class ColeccionService {
 
   @Autowired
-  private ColeccionApiService coleccionApiService;
+  private AgregadorApiService agregadorApiService;
 
   public List<ColeccionInputDTO> obtenerColecciones(){
-    return this.coleccionApiService.obtenerColecciones();
+    return this.agregadorApiService.obtenerColecciones();
   }
 
+  public List<HechoInputDTO> obtenerHechosDeColeccion(String coleccionId){
+   return this.agregadorApiService.obtenerHechosDeColeccion(coleccionId);
+  }
 }
