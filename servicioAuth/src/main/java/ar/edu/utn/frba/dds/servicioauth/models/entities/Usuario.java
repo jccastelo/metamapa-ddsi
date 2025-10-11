@@ -1,17 +1,25 @@
 package ar.edu.utn.frba.dds.servicioauth.models.entities;
 
+import ar.edu.utn.frba.dds.servicioauth.models.entities.usuario.Permiso;
+import ar.edu.utn.frba.dds.servicioauth.models.entities.usuario.Rol;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.util.Set;
 
 @Entity
 @Table(name = "usuario")
@@ -45,4 +53,14 @@ public class Usuario {
   @Enumerated(EnumType.STRING)
   @Column(name = "pais")
   private Pais pais;
+
+  @Enumerated(EnumType.STRING)
+  @Column(name = "rol")
+  private Rol rol;
+
+  @ElementCollection(targetClass = Permiso.class, fetch = FetchType.EAGER)
+  @Enumerated(EnumType.STRING)
+  @CollectionTable(name = "usuario_permisos", joinColumns = @JoinColumn(name = "usuario_id"))
+  @Column(name = "permiso")
+  private Set<Permiso> permisos;
 }
