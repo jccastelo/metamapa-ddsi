@@ -75,6 +75,15 @@ public class WebApiCallerService {
     );
   }
 
+  public <T> T getWithoutAuth(String url, Class<T> responseType) {
+    return webClient
+            .get()
+            .uri(url)
+            .retrieve()
+            .bodyToMono(responseType)
+            .block();
+  }
+
   /**
    * Ejecuta una llamada HTTP GET que retorna una lista
    */
@@ -89,6 +98,16 @@ public class WebApiCallerService {
             .collectList()
             .block()
     );
+  }
+
+  public <T> java.util.List<T> getListWithoutAuth(String url, Class<T> responseType) {
+    return webClient
+            .get()
+            .uri(url)
+            .retrieve()
+            .bodyToFlux(responseType)
+            .collectList()
+            .block();
   }
 
   /**

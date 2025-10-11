@@ -26,10 +26,10 @@ public class AgregadorApiService {
   }
 
   public List<ColeccionInputDTO> obtenerColecciones() {
-    return this.webApiCallerService.getList(urlAgregador + "/colecciones",  ColeccionInputDTO.class);
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones",  ColeccionInputDTO.class);
   }
 
   public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
-    return this.webApiCallerService.getList(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
   }
 }
