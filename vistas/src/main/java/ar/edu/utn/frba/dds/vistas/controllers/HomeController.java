@@ -16,7 +16,12 @@ public class HomeController {
   }
 
   @GetMapping("/home")
-  public String landingPage(){
+  public String home() {
+    return "landing page";
+  }
+
+  @GetMapping("/")
+  public String landingPage() {
     return "landing page";
   }
 

@@ -29,7 +29,7 @@ public class SecurityConfig {
         )
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
-            .requestMatchers("/login", "/register", "/css/**", "/js/**", "/images/**", "/home").permitAll()
+            .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**", "/home").permitAll()
             .requestMatchers("/visualizarHechos").authenticated()
             // Ejemplo: Acceso a alumnos: ADMIN y DOCENTE
             //.requestMatchers("/alumnos/**").hasAnyRole("ADMIN", "DOCENTE")
