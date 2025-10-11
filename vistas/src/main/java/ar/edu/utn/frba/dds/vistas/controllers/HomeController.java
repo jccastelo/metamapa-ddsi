@@ -1,11 +1,15 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
+import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 
 @Controller
 public class HomeController {
@@ -26,10 +30,24 @@ public class HomeController {
     return "landing page";
   }
 
-  //@PreAuthorize("hasAnyRole('ADMINISTRADOR', 'CONTRIBUYENTE') and hasAnyAuthority('CREAR_COLECCION')")
+
   @GetMapping("/hechos")
-  public String visualizarhechos(Model model) {
-    model.addAttribute("colecciones", this.coleccionService.obtenerColecciones());
+  public String visualizarhechos(@RequestParam(required = false) String coleccionId, Model model){
+
+    List<ColeccionInputDTO> colecciones = this.coleccionService.obtenerColecciones();
+
+    if(!colecciones.isEmpty()){
+      System.out.println("HAY COLECCIONES");
+      colecciones.forEach(c -> System.out.println("coleccion: " + c.getClass().getName() + c.getId()));
+      //colecciones.forEach(c -> System.out.println("Colección: id=" + c.getId() + ", nombre=" + c.getNombre()));
+    }
+    else System.out.println("NO HAY COLECCIONES");
+
+    model.addAttribute("colecciones", colecciones);
+    if(coleccionId != null){
+      model.addAttribute("coleccionId", coleccionId);
+      model.addAttribute("hechos", this.coleccionService.obtenerHechosDeColeccion(coleccionId));
+    }
     return "visualizarHechos";
   }
 }
