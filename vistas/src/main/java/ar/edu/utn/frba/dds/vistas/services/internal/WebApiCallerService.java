@@ -6,9 +6,13 @@ import ar.edu.utn.frba.dds.vistas.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -137,6 +141,22 @@ public class WebApiCallerService {
             .uri(url)
             .header("Authorization", "Bearer " + accessToken)
             .bodyValue(body)
+            .retrieve()
+            .bodyToMono(responseType)
+            .block()
+    );
+  }
+
+  public <T> T postMultipart(String url, MultipartFile archivo, Class<T> responseType) {
+    MultipartBodyBuilder builder = new MultipartBodyBuilder();
+    builder.part("archivo", archivo.getResource());
+
+    return executeWithTokenRetry(accessToken ->
+        webClient.post()
+            .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(BodyInserters.fromMultipartData(builder.build()))
             .retrieve()
             .bodyToMono(responseType)
             .block()

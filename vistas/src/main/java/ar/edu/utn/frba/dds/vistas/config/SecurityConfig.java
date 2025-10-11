@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.vistas.config;
 
+import ar.edu.utn.frba.dds.vistas.dtos.auth.usuario.Permiso;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.usuario.Rol;
 import ar.edu.utn.frba.dds.vistas.providers.CustomAuthProvider;
 import org.springframework.context.annotation.Bean;
@@ -8,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 
 @EnableMethodSecurity(prePostEnabled = true)
@@ -26,7 +28,7 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
         .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/register") //puse esto para q deje registrar
+            .ignoringRequestMatchers("/register", "/admin/archivo") //puse esto para q deje registrar
         )
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
@@ -36,7 +38,7 @@ public class SecurityConfig {
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES
-            //.requestMatchers("/menuAdmin").hasAnyRole(Rol.ADMINISTRADOR.name())
+            .requestMatchers("/admin/archivo").hasRole(Rol.ADMINISTRADOR.name())
             // Lo demás requiere autenticación
             .anyRequest().authenticated()
         )

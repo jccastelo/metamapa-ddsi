@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.vistas.services;
+package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 

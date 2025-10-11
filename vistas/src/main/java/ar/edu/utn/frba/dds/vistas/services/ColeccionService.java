@@ -4,7 +4,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import java.util.List;
 
-import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
