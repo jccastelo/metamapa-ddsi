@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.vistas.providers;
 
 import ar.edu.utn.frba.dds.vistas.dtos.auth.AuthResponseDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.auth.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.vistas.services.LoginService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -46,8 +47,8 @@ public class CustomAuthProvider implements AuthenticationProvider {
       request.getSession().setAttribute("refreshToken", authResponse.getRefreshToken());
       request.getSession().setAttribute("username", username);
 
-      /*
-      RolesPermisosDTO rolesPermisos = externalAuthService.getRolesPermisos(authResponse.getAccessToken());
+
+      UserRolesPermissionsDTO rolesPermisos = externalAuthService.getRolesPermisos(authResponse.getAccessToken());
 
       request.getSession().setAttribute("rol", rolesPermisos.getRol());
       request.getSession().setAttribute("permisos", rolesPermisos.getPermisos());
@@ -57,12 +58,6 @@ public class CustomAuthProvider implements AuthenticationProvider {
         authorities.add(new SimpleGrantedAuthority(permiso.name()));
       });
       authorities.add(new SimpleGrantedAuthority("ROLE_" + rolesPermisos.getRol().name()));
-       */
-
-      //todo -> authorities
-
-      List<GrantedAuthority> authorities = new ArrayList<>();
-      authorities.add(new SimpleGrantedAuthority("ROLE_USUARIO"));
 
       return new UsernamePasswordAuthenticationToken(username, password, authorities);
 

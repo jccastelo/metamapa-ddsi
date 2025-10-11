@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Pais;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Usuario;
+import ar.edu.utn.frba.dds.servicioauth.models.entities.usuario.Rol;
 import ar.edu.utn.frba.dds.servicioauth.models.repositories.UsuarioRepository;
 import ar.edu.utn.frba.dds.servicioauth.utils.JwtUtil;
 import com.fasterxml.jackson.databind.ser.std.StdKeySerializers;
@@ -64,6 +65,7 @@ public class LoginService {
         .correo(request.getEmail())
         .telefono(request.getTelefono())
         .pais(this.paisFromStr(request.getPais()))
+        .rol(Rol.CONTRIBUYENTE)
         .build();
 
     this.usuarioRepository.save(usuario);

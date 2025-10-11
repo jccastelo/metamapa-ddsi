@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.vistas.config;
 
+import ar.edu.utn.frba.dds.vistas.dtos.auth.usuario.Rol;
 import ar.edu.utn.frba.dds.vistas.providers.CustomAuthProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,10 +30,13 @@ public class SecurityConfig {
         )
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
-            .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**", "/home").permitAll()
-            .requestMatchers("/visualizarHechos").authenticated()
-            // Ejemplo: Acceso a alumnos: ADMIN y DOCENTE
-            //.requestMatchers("/alumnos/**").hasAnyRole("ADMIN", "DOCENTE")
+            .requestMatchers("/", "/home", "/login", "/register",
+                "/css/**", "/js/**", "/images/**",
+                "/visualizarHechos").permitAll()
+            //Recursos solamente con autenticacion
+            //.requestMatchers("/visualizarHechos").authenticated()
+            // ROLES
+            //.requestMatchers("/visualizarHechos").hasAnyRole(Rol.ADMINISTRADOR.name())
             // Lo demás requiere autenticación
             .anyRequest().authenticated()
         )
