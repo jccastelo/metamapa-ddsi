@@ -522,7 +522,7 @@
 
         <div class="login-section">
             <p class="login-text">¿Ya tienes cuenta?</p>
-            <a href="#" class="login-link" id="loginLink">Iniciar sesión</a>
+            <a href="/login" class="login-link" id="loginLink">Iniciar sesión</a>
         </div>
     </div>
 
@@ -669,12 +669,6 @@
         document.getElementById('googleRegister').addEventListener('click', function() {
             alert('Redirigiendo a autenticación con Google...');
             // Here you would integrate with Google OAuth
-        });
-
-        // Login link
-        document.getElementById('loginLink').addEventListener('click', function(e) {
-            e.preventDefault();
-            alert('Redirección a página de inicio de sesión');
         });
 
         // Focus effects
