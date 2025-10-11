@@ -516,7 +516,7 @@
     <!-- Header -->
     <header class="header">
         <div class="nav-container">
-            <a href="#" class="logo">Metamapa</a>
+            <a href="/home" class="logo">Metamapa</a>
             <ul class="nav-menu">
                 <li><a href="#visualizar" class="active">Visualizar Hechos</a></li>
                 <li><a href="#legales">Legales</a></li>
@@ -570,7 +570,7 @@
                         </option>
                     </select>
                 </form>-->
-                <form th:action="@{/hechos}" method="get">
+                <form th:action="@{/visualizarHechos}" method="get">
                     <label for="colecciones">Colecciones</label>
                      <select id="colecciones" name="coleccionId" onchange="this.form.submit()">
                          <option value="" disabled
@@ -686,7 +686,7 @@
                     <p th:text="${hecho.descripcion}"> </p>
 
                     <div class="fact-meta">
-                        <span th:text="'Fecha: ' + ${hecho.fecha}"></span>
+                        <span th:text="'Fecha: ' + ${hecho.fechaAcontecimiento}"></span>
                         <span th:text="'Categoría: ' + ${hecho.categoria}"></span>
                     </div>
                 </div>
@@ -715,7 +715,13 @@
         </div>
     </footer>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const facts = [[${hechos}]];
+        /*]]>*/
+    </script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
             crossorigin=""></script>
     <script>
@@ -741,92 +747,22 @@
                     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 }).addTo(map);
 
-                // Sample facts with coordinates
-                const facts = [
-                    {
-                        id: 1,
-                        title: "Prev. Hecho1",
-                        description: "Primer hecho ocurrido en Buenos Aires",
-                        lat: -34.6118,
-                        lng: -58.3960,
-                        category: "Política",
-                        date: "15/01/2025"
-                    },
-                    {
-                        id: 2,
-                        title: "Prev. Hecho2",
-                        description: "Segundo evento importante registrado",
-                        lat: -34.6037,
-                        lng: -58.3816,
-                        category: "Urbano",
-                        date: "12/01/2025"
-                    },
-                    {
-                        id: 3,
-                        title: "Prev. Hecho3",
-                        description: "Tercer hecho documentado en la zona portuaria",
-                        lat: -34.6158,
-                        lng: -58.3731,
-                        category: "Económico",
-                        date: "10/01/2025"
-                    },
-                    {
-                        id: 4,
-                        title: "Prev. Hecho4",
-                        description: "Cuarto evento registrado en el barrio histórico",
-                        lat: -34.6092,
-                        lng: -58.3732,
-                        category: "Cultural",
-                        date: "08/01/2025"
-                    },
-                    {
-                        id: 5,
-                        title: "Prev. Hecho5",
-                        description: "Quinto hecho importante en la zona comercial",
-                        lat: -34.6144,
-                        lng: -58.3960,
-                        category: "Comercial",
-                        date: "05/01/2025"
-                    },
-                    {
-                        id: 6,
-                        title: "Prev. Hecho6",
-                        description: "Sexto evento documentado cerca del río",
-                        lat: -34.6083,
-                        lng: -58.3712,
-                        category: "Ambiental",
-                        date: "03/01/2025"
-                    }
-                ];
 
-                // Add markers for each fact
-                facts.forEach(fact => {
-                    const marker = L.marker([fact.lat, fact.lng])
-                        .addTo(map)
-                        .bindPopup(`
-                            <div class="custom-popup">
-                                <h4>${fact.title}</h4>
-                                <p><strong>Descripción:</strong> ${fact.description}</p>
-                                <p><strong>Categoría:</strong> ${fact.category}</p>
-                                <p><strong>Fecha:</strong> ${fact.date}</p>
-                            </div>
-                        `);
-                    markers.push(marker);
-                });
-
-                // Add a sample route (pink line)
-                const routeCoordinates = [
-                    [-34.6200, -58.3900],
-                    [-34.6150, -58.3850],
-                    [-34.6100, -58.3800],
-                    [-34.6050, -58.3750]
-                ];
-
-                const polyline = L.polyline(routeCoordinates, {
-                    color: '#e91e63',
-                    weight: 4,
-                    opacity: 0.8
-                }).addTo(map);
+                if (facts && facts.length > 0) {
+                    facts.forEach(fact => {
+                        const marker = L.marker([fact.latitud, fact.longitud])
+                            .addTo(map)
+                            .bindPopup(`
+                                <div class="custom-popup">
+                                    <h4>${fact.titulo}</h4>
+                                    <p><strong>Descripción:</strong> ${fact.descripcion}</p>
+                                    <p><strong>Categoría:</strong> ${fact.categoria}</p>
+                                    <p><strong>Fecha:</strong> ${fact.fechaAcontecimiento}</p>
+                                </div>
+                            `);
+                        markers.push(marker);
+                    });
+            }
 
                 console.log('Mapa cargado exitosamente');
 

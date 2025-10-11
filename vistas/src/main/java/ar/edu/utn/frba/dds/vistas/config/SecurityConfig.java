@@ -26,17 +26,17 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
         .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/register")
+            .ignoringRequestMatchers("/register") //puse esto para q deje registrar
         )
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
             .requestMatchers("/", "/home", "/login", "/register",
                 "/css/**", "/js/**", "/images/**",
-                "/visualizarHechos").permitAll()
+                "/hechos", "/hechos/**", "/visualizarHechos", "/visualizarHechos/**").permitAll()
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES
-            //.requestMatchers("/visualizarHechos").hasAnyRole(Rol.ADMINISTRADOR.name())
+            //.requestMatchers("/menuAdmin").hasAnyRole(Rol.ADMINISTRADOR.name())
             // Lo demás requiere autenticación
             .anyRequest().authenticated()
         )

@@ -26,20 +26,10 @@ public class AgregadorApiService {
   }
 
   public List<ColeccionInputDTO> obtenerColecciones() {
-    return this.webClient.get()
-        .uri(this.urlAgregador + "/colecciones")
-        .retrieve()
-        .bodyToFlux(ColeccionInputDTO.class)
-        .collectList()
-        .block();
+    return this.webApiCallerService.getList(urlAgregador + "/colecciones",  ColeccionInputDTO.class);
   }
 
   public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
-    return this.webClient.get()
-        .uri(this.urlAgregador + "/" + idColeccion +"/hechos")
-        .retrieve()
-        .bodyToFlux(HechoInputDTO.class)
-        .collectList()
-        .block();
+    return this.webApiCallerService.getList(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
   }
 }
