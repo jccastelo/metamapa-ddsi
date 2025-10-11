@@ -231,14 +231,19 @@ public class ColeccionService implements IColeccionService {
 
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
-    ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
-    coleccionOutputDTO.setId(coleccion.getId());
-    coleccionOutputDTO.setNombre(coleccion.getTitulo());
-    coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
-    coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
-    coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
-    coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
-    return coleccionOutputDTO;
+    try{
+      ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
+      coleccionOutputDTO.setId(coleccion.getId());
+      coleccionOutputDTO.setNombre(coleccion.getTitulo());
+      coleccionOutputDTO.setDescripcion(coleccion.getDescripcion());
+      coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
+      coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
+      coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
+      return coleccionOutputDTO;
+    }
+    catch (Exception e){
+      throw new RuntimeException("Error obteniendo coleccion");
+    }
   }
 
   private List<CriterioPertenenciaDTO> criteriosToDto(CriterioDePertenencia criterioDePertenencia) {

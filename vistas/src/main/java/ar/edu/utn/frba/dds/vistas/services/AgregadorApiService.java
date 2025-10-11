@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.dds.vistas.services;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
+
 import java.util.List;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -20,6 +22,7 @@ public class AgregadorApiService {
     this.urlAgregador= urlAgregador;
     this.webClient = WebClient.builder().build();
     this.webApiCallerService = webApiCallerService;
+
   }
 
   public List<ColeccionInputDTO> obtenerColecciones() {
@@ -39,6 +42,4 @@ public class AgregadorApiService {
         .collectList()
         .block();
   }
-
-
 }
