@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioauth.models.dtos.AuthResponseDTO;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.RefreshRequest;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.TokenResponse;
+import ar.edu.utn.frba.dds.servicioauth.models.dtos.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.servicioauth.services.LoginService;
 import ar.edu.utn.frba.dds.servicioauth.utils.JwtUtil;
 import io.jsonwebtoken.Claims;
@@ -12,7 +13,9 @@ import io.jsonwebtoken.Jwts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -105,6 +108,19 @@ public class AuthController {
       return ResponseEntity.ok("Usuario creado correctamente");
     } catch (Exception e) {
       return ResponseEntity.badRequest().body(e.getMessage());
+    }
+  }
+
+  @GetMapping("/user/roles-permisos")
+  public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
+    try {
+      String username = authentication.getName();
+      UserRolesPermissionsDTO response = this.loginService.obtenerRolesYPermisosUsuario(username);
+      return ResponseEntity.ok(response);
+    } catch (NotFoundException e) {
+      return ResponseEntity.notFound().build();
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
     }
   }
 

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.servicioauth.services;
 
 import ar.edu.utn.frba.dds.servicioauth.exceptions.NotFoundException;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
+import ar.edu.utn.frba.dds.servicioauth.models.dtos.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Pais;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Usuario;
 import ar.edu.utn.frba.dds.servicioauth.models.repositories.UsuarioRepository;
@@ -66,6 +67,22 @@ public class LoginService {
         .build();
 
     this.usuarioRepository.save(usuario);
+  }
+
+  public UserRolesPermissionsDTO obtenerRolesYPermisosUsuario(String username) {
+    Optional<Usuario> usuarioOpt = this.usuarioRepository.findUsuarioByUsername(username);
+
+    if (usuarioOpt.isEmpty()) {
+      throw new NotFoundException("Usuario", username);
+    }
+
+    Usuario usuario = usuarioOpt.get();
+
+    return UserRolesPermissionsDTO.builder()
+        .username(usuario.getUsername())
+        .rol(usuario.getRol())
+        .permisos(usuario.getPermisos())
+        .build();
   }
 
   private Pais paisFromStr(String paisStr) {

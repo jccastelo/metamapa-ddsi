@@ -19,7 +19,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.util.Set;
+import java.util.List;
 
 @Entity
 @Table(name = "usuario")
@@ -62,5 +62,5 @@ public class Usuario {
   @Enumerated(EnumType.STRING)
   @CollectionTable(name = "usuario_permisos", joinColumns = @JoinColumn(name = "usuario_id"))
   @Column(name = "permiso")
-  private Set<Permiso> permisos;
+  private List<Permiso> permisos;
 }
