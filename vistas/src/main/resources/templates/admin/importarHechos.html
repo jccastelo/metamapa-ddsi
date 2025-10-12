@@ -30,219 +30,28 @@
                 <div class="form-container">
                     <div class="form-card">
                         <h2>Importar Archivo</h2>
-                    
+
                         <div id="alertContainer"></div>
-                    
+
                         <div class="upload-limit">Máximo 10000 entradas</div>
-                    
-                        <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()"
-                              ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
-                            <div class="upload-text" id="uploadText">Arrastrar archivo CSV aquí o hacer clic para seleccionar</div>
-                            <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
-                        </div>
-                    
-                        <div class="file-info" id="fileInfo">
-                            <div class="file-name" id="fileName"></div>
-                            <div class="file-details" id="fileDetails"></div>
-                        </div>
-                    
-                        <div class="progress-container" id="progressContainer">
-                            <div class="progress-bar">
-                                <div class="progress-fill" id="progressFill"></div>
-                            </div>
-                            <div class="progress-text" id="progressText">Cargando...</div>
-                        </div>
-                    
-                        <div class="form-actions">
-                            <button class="btn btn-primary" id="uploadBtn" disabled onclick="uploadFile()">Cargar CSV</button>
-                        </div>
+
+                        <!-- Formulario simple para subir CSV -->
+                        <form action="/admin/archivo" method="POST" enctype="multipart/form-data" style="text-align: center;">
+                            <input type="file" name="file" accept=".csv" required style="margin-bottom: 1rem;">
+                            <br>
+                            <button type="submit" class="btn btn-primary">Subir archivo</button>
+                        </form>
+
+                        <!-- Mensajes de éxito o error -->
+                        <p th:if="${success}" th:text="${success}" style="color:green; margin-top:1rem;"></p>
+                        <p th:if="${error}" th:text="${error}" style="color:red; margin-top:1rem;"></p>
+
                     </div>
                 </div>
             </main>
+
         </div>
 
         <div th:replace="fragments/footer :: footer"></div>
-
-        <script>
-            let selectedFile = null;
-
-            // Función para cambiar secciones del menú
-            document.querySelectorAll('.menu-item')?.forEach(item => {
-                item.addEventListener('click', function(e) {
-                    e.preventDefault();
-                
-                    // Remover clase active de todos los items
-                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-                
-                    // Agregar clase active al item clickeado
-                    this.classList.add('active');
-                });
-            });
-
-            // Manejar drag over
-            function handleDragOver(event) {
-                event.preventDefault();
-                const uploadArea = document.getElementById('uploadArea');
-                if (uploadArea) uploadArea.classList.add('drag-over');
-            }
-
-            // Manejar drag leave
-            document.addEventListener('DOMContentLoaded', () => {
-                const uploadArea = document.getElementById('uploadArea');
-                if (uploadArea) {
-                    uploadArea.addEventListener('dragleave', function(event) {
-                        event.preventDefault();
-                        this.classList.remove('drag-over');
-                    });
-                }
-            });
-
-            // Manejar drop
-            function handleDrop(event) {
-                event.preventDefault();
-                const uploadArea = document.getElementById('uploadArea');
-                if (uploadArea) uploadArea.classList.remove('drag-over');
-            
-                const files = event.dataTransfer?.files;
-                if (files && files.length > 0) {
-                    processFile(files[0]);
-                }
-            }
-
-            // Manejar selección de archivo
-            function handleFileSelect(event) {
-                const file = event.target.files[0];
-                if (file) {
-                    processFile(file);
-                }
-            }
-
-            // Procesar archivo seleccionado
-            function processFile(file) {
-                // Validar tipo de archivo
-                if (!file.name.toLowerCase().endsWith('.csv')) {
-                    showAlert('Por favor, selecciona un archivo CSV válido.', 'error');
-                    return;
-                }
-
-                // Validar tamaño (ejemplo: máximo 50MB)
-                const maxSize = 50 * 1024 * 1024; // 50MB
-                if (file.size > maxSize) {
-                    showAlert('El archivo es demasiado grande. Tamaño máximo: 50MB.', 'error');
-                    return;
-                }
-
-                selectedFile = file;
-            
-                // Actualizar UI
-                const uploadArea = document.getElementById('uploadArea');
-                const uploadText = document.getElementById('uploadText');
-                const fileInfo = document.getElementById('fileInfo');
-                const fileName = document.getElementById('fileName');
-                const fileDetails = document.getElementById('fileDetails');
-                const uploadBtn = document.getElementById('uploadBtn');
-
-                if (uploadArea) uploadArea.classList.add('file-selected');
-                if (uploadText) uploadText.textContent = '✓ Archivo seleccionado';
-            
-                if (fileName) fileName.textContent = file.name;
-                if (fileDetails) fileDetails.textContent = `Tamaño: ${formatFileSize(file.size)} | Modificado: ${new Date(file.lastModified).toLocaleDateString()}`;
-            
-                if (fileInfo) fileInfo.classList.add('show');
-                if (uploadBtn) uploadBtn.disabled = false;
-
-                hideAlert();
-            }
-
-            // Formatear tamaño de archivo
-            function formatFileSize(bytes) {
-                if (bytes === 0) return '0 Bytes';
-                const k = 1024;
-                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-                const i = Math.floor(Math.log(bytes) / Math.log(k));
-                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-            }
-
-            // Función para subir archivo
-            function uploadFile() {
-                if (!selectedFile) {
-                    showAlert('Por favor, selecciona un archivo primero.', 'error');
-                    return;
-                }
-
-                const progressContainer = document.getElementById('progressContainer');
-                const progressFill = document.getElementById('progressFill');
-                const progressText = document.getElementById('progressText');
-                const uploadBtn = document.getElementById('uploadBtn');
-
-                // Mostrar progreso
-                if (progressContainer) progressContainer.classList.add('show');
-                if (uploadBtn) uploadBtn.disabled = true;
-
-                // Simular carga de archivo
-                let progress = 0;
-                const interval = setInterval(() => {
-                    progress += Math.random() * 15;
-                    if (progress > 100) progress = 100;
-
-                    if (progressFill) progressFill.style.width = progress + '%';
-                    if (progressText) progressText.textContent = `Procesando... ${Math.round(progress)}%`;
-
-                    if (progress >= 100) {
-                        clearInterval(interval);
-                        setTimeout(() => {
-                            showAlert('Archivo cargado exitosamente. Se procesaron los datos correctamente.', 'success');
-                            resetForm();
-                        }, 500);
-                    }
-                }, 200);
-            }
-
-            // Resetear formulario
-            function resetForm() {
-                selectedFile = null;
-                const uploadArea = document.getElementById('uploadArea');
-                const uploadText = document.getElementById('uploadText');
-                const fileInfo = document.getElementById('fileInfo');
-                const progressContainer = document.getElementById('progressContainer');
-                const uploadBtn = document.getElementById('uploadBtn');
-                const fileInput = document.getElementById('fileInput');
-
-                if (uploadArea) uploadArea.classList.remove('file-selected');
-                if (uploadText) uploadText.textContent = 'Arrastrar archivo CSV aquí o hacer clic para seleccionar';
-                if (fileInfo) fileInfo.classList.remove('show');
-                if (progressContainer) progressContainer.classList.remove('show');
-                if (uploadBtn) uploadBtn.disabled = true;
-                if (fileInput) fileInput.value = '';
-
-                const pf = document.getElementById('progressFill');
-                const pt = document.getElementById('progressText');
-                if (pf) pf.style.width = '0%';
-                if (pt) pt.textContent = 'Cargando...';
-            }
-
-            // Mostrar alertas
-            function showAlert(message, type) {
-                const alertContainer = document.getElementById('alertContainer');
-                const alert = document.createElement('div');
-                alert.className = `alert alert-${type} show`;
-                alert.textContent = message;
-            
-                if (alertContainer) {
-                    alertContainer.innerHTML = '';
-                    alertContainer.appendChild(alert);
-                }
-
-                if (type === 'success') {
-                    setTimeout(hideAlert, 5000);
-                }
-            }
-
-            // Ocultar alertas
-            function hideAlert() {
-                const alertContainer = document.getElementById('alertContainer');
-                if (alertContainer) alertContainer.innerHTML = '';
-            }
-        </script>
     </body>
     </html>

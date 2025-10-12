@@ -144,13 +144,6 @@
     <div th:replace="fragments/footer :: footer"></div>
 
     <script>
-        // Menu navigation
-        document.querySelectorAll('.menu-item').forEach(item => {
-            item.addEventListener('click', function() {
-                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
 
         // Button functionality
         document.querySelectorAll('.btn').forEach(button => {

@@ -28,7 +28,7 @@
 
                 <!-- 🔨 Botón visible solo para ADMINISTRADOR -->
                 <a th:if="${#authorization.expression('hasRole(''ADMINISTRADOR'')')}"
-                   th:href="@{/admin/archivo}"
+                   th:href="@{/admin}"
                    title="Panel de Administración"
                    style="
                            display: flex;

@@ -72,18 +72,6 @@
     <div th:replace="fragments/footer :: footer"></div>
 
     <script>
-        // Función para cambiar secciones del menú
-        document.querySelectorAll('.menu-item').forEach(item => {
-            item.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Remover clase active de todos los items
-                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-                
-                // Agregar clase active al item clickeado
-                this.classList.add('active');
-            });
-        });
 
         // Funcionalidad básica para los botones
         document.querySelector('.btn-primary').addEventListener('click', function() {

@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class ArchivoService implements IArchivoService {
@@ -46,6 +47,14 @@ public class ArchivoService implements IArchivoService {
 
     return this.archivoToDto(archivo);
 
+  }
+
+  @Override
+  public List<ArchivoDto> obtenerArchivos() {
+    return this.archivoRepository.findAll()
+        .stream()
+        .map(this::archivoToDto)
+        .collect(Collectors.toList());
   }
 
   private ArchivoDto archivoToDto(Archivo archivo) {

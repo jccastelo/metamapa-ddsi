@@ -1,20 +1,32 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
+import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
+import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.services.AdminService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @Controller
 public class AdminController {
 
   @Autowired
   private AdminService adminService;
+
+  @GetMapping("/admin")
+  public String admin() {
+    return "admin";
+  }
 
   @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/archivo")
@@ -38,8 +50,32 @@ public class AdminController {
   }
 
   @GetMapping("/admin/crearColeccion")
-  public String crearColeccion() {
-    return "";
+  public String crearColeccion(Model model) {
+
+    List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+    List<ProxyDto> proxies = this.adminService.obtenerProxies();
+    List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
+
+    model.addAttribute("archivos", archivos);
+    model.addAttribute("proxies", proxies);
+    model.addAttribute("categorias", categorias);
+
+    ColeccionOutputDTO coleccion = new ColeccionOutputDTO();
+    model.addAttribute("coleccion", coleccion);
+
+    return "admin/crearColeccion";
+  }
+
+  @PostMapping("admin/crearColeccion")
+  public String enviarColeccionCreada(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+    try {
+      this.adminService.crearColeccion(coleccion);
+      return "redirect:/admin/crearColeccion";
+    } catch (Exception e) {
+      model.addAttribute("error", e.getMessage());
+      model.addAttribute("coleccion", coleccion);
+      return "admin/crearColeccion";
+    }
   }
 
   @GetMapping("/admin/editarColeccion")

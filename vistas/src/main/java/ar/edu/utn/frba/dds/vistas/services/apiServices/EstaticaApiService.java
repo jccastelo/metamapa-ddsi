@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Service
 public class EstaticaApiService {
 
@@ -20,6 +22,10 @@ public class EstaticaApiService {
 
   public ArchivoDto postArchivo(MultipartFile archivo) {
     return this.webApiCallerService.postMultipart(this.urlestatica + "/archivos", archivo, ArchivoDto.class);
+  }
+
+  public List<ArchivoDto> obtenerArchivos() {
+    return this.webApiCallerService.getList(this.urlestatica + "/archivos", ArchivoDto.class);
   }
 
 }

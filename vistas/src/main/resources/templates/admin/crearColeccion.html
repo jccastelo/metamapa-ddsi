@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Metamapa</title>
+    <link th:href="@{/css/crearColeccion.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+</head>
+<body>
+     <!-- Header -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+
+            <!-- Formulario de Creación de Colección -->
+            <div class="form-container" id="crearColeccion">
+                <div class="form-card">
+                    <h2>Creación de colección</h2>
+
+                    <form th:action="@{/admin/crearColeccion}" th:object="${coleccion}" method="post" id="createCollectionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nombre</label>
+                                <input type="text" th:field="*{nombre}" class="form-input" placeholder="Nombre de la colección" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Descripción</label>
+                                <input type="text" th:field="*{descripcion}" class="textarea" placeholder="Descripción de la colección" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Algoritmo de consenso</label>
+                                <select th:field="*{algoritmoConsenso}" class="form-select" required>
+                                    <option value="">Algoritmo de consenso</option>
+                                    <option value="absoluta">Consenso absoluta</option>
+                                    <option value="multiples_menciones">Consenso multiples menciones</option>
+                                    <option value="mayoria_simple">Consenso mayoría simple</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Criterios -->
+                        <div class="list-section">
+                            <div class="list-header">
+                                <span class="list-title">Lista de criterios de pertenencia</span>
+                                <span class="list-count" id="criteriaCount">(0)</span>
+                            </div>
+                            <div class="list-container" id="criteriaList">
+                                <div class="empty-list">No hay criterios agregados</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-small" onclick="showAddCriteriaModal()">Agregar criterio</button>
+                        </div>
+
+                        <!-- Fuentes -->
+                        <div class="list-section">
+                            <div class="list-header">
+                                <span class="list-title">Lista de fuentes</span>
+                                <span class="list-count" id="sourcesCount">(0)</span>
+                            </div>
+                            <div class="list-container" id="sourcesList">
+                                <div class="empty-list">No hay fuentes agregadas</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-small" onclick="showAddSourceModal()">Agregar fuente</button>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-primary" onclick="submitForm()">Crear colección</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+       <!-- Footer fragment -->
+    <div th:replace="fragments/footer :: footer"></div>
+
+     <!-- Selects ocultos llenos por Thymeleaf -->
+     <select id="archivoSelectHidden" class="hidden">
+         <option value="">Seleccione un archivo</option>
+         <option th:each="archivo : ${archivos}" th:value="${archivo.id}" th:text="${archivo.nombre}"></option>
+     </select>
+
+     <select id="proxySelectHidden" class="hidden">
+         <option value="">Seleccione un proxy</option>
+         <option th:each="proxy : ${proxys}" th:value="${proxy.id}" th:text="${proxy.nombre}"></option>
+     </select>
+
+     <select id="categoriaSelectHidden" class="hidden">
+         <option value="">Seleccione una categoria</option>
+         <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}"></option>
+     </select>
+
+    <!-- Modales -->
+    <div id="criteriaModal" class="modal-overlay hidden" onclick="closeModal('criteriaModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3>Agregar Criterio de Pertenencia</h3>
+            <div class="form-group">
+                <label>Tipo de criterio</label>
+                <select id="criteriaType" class="form-select" onchange="showCriteriaFields()">
+                    <option value="">Seleccionar tipo</option>
+                    <option value="fecha">Criterio fecha</option>
+                    <option value="ubicacion">Criterio ubicacion</option>
+                    <option value="categoria">Criterio categoria</option>
+                </select>
+            </div>
+            <div id="criteriaFields" class="dynamic-fields">
+                Seleccione un tipo de criterio para ver los campos específicos
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="addCriteria()">Agregar</button>
+                <button class="btn btn-secondary" onclick="closeModal('criteriaModal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+     <div id="sourceModal" class="modal-overlay hidden" onclick="closeModal('sourceModal')">
+         <div class="modal" onclick="event.stopPropagation()">
+             <h3>Agregar Fuente</h3>
+
+             <div class="form-group">
+                 <label>Tipo de fuente</label>
+                 <select id="sourceType" class="form-select" onchange="showSourceFields()">
+                     <option value="">Seleccionar tipo</option>
+                     <option value="estatica">Fuente estática</option>
+                     <option value="dinamica">Fuente dinámica</option>
+                     <option value="proxy">Fuente proxy</option>
+                 </select>
+             </div>
+
+             <div id="sourceFields" class="dynamic-fields">
+                 <!-- Contenido dinámico según tipo -->
+             </div>
+
+             <div class="btn-group">
+                 <button class="btn btn-primary" onclick="addSource()">Agregar</button>
+                 <button class="btn btn-secondary" onclick="closeModal('sourceModal')">Cancelar</button>
+             </div>
+         </div>
+     </div>
+
+    <script>
+        // Variables globales
+        let criteriaList = [];
+        let sourcesList = [];
+
+        // Función para mostrar secciones
+        function showSection(sectionId, evt) {
+            // Ocultar todas las secciones
+            const sections = document.querySelectorAll('.form-container');
+            sections.forEach(section => section.classList.add('hidden'));
+
+            // Mostrar la sección seleccionada
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // Actualizar menú activo
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            // evt may be an event or an element passed as `this` from onclick
+            if (evt) {
+                const el = evt.currentTarget || evt;
+                if (el && el.classList) el.classList.add('active');
+            }
+        }
+
+        // Funciones para modales
+        function showAddCriteriaModal() {
+            document.getElementById('criteriaModal').classList.remove('hidden');
+        }
+
+        function showAddSourceModal() {
+            document.getElementById('sourceModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            // Limpiar formularios
+            if (modalId === 'criteriaModal') {
+                document.getElementById('criteriaType').value = '';
+                document.getElementById('criteriaFields').innerHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+            } else if (modalId === 'sourceModal') {
+                document.getElementById('sourceType').value = '';
+                document.getElementById('sourceFields').innerHTML = 'Seleccione un tipo de fuente para ver los campos específicos';
+            }
+        }
+
+        // Mostrar campos dinámicos para criterios
+        function showCriteriaFields() {
+            const type = document.getElementById('criteriaType').value;
+            const fieldsContainer = document.getElementById('criteriaFields');
+            
+            let fieldsHTML = '';
+            
+            switch(type) {
+                case 'fecha':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Fecha inicio</label>
+                            <input type="date" class="form-input" id="fechaInicial">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha fin</label>
+                            <input type="date" class="form-input" id="fechaFinal">
+                        </div>
+                    `;
+                    break;
+                case 'ubicacion':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>País</label>
+                            <input type="text" class="form-input" id="pais" placeholder="Ej: Argentina">
+                        </div>
+                        <div class="form-group">
+                            <label>Provincia</label>
+                            <input type="text" class="form-input" id="provincia" placeholder="Ej: Buenos Aires">
+                        </div>
+                        <div class="form-group">
+                            <label>Localidad</label>
+                            <input type="text" class="form-input" id="localidad" placeholder="Ej: Lanús">
+                        </div>
+                    `;
+                    break;
+                case 'categoria':
+                    const categoriasHidden = document.getElementById('categoriaSelectHidden').innerHTML;
+                    fieldsHTML = `
+                            <label>Categoría</label>
+                            <select id="categoriaSelect" class="form-select">
+                                ${categoriasHidden}
+                            </select>
+                        `;
+                    break;
+                default:
+                    fieldsHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+            }
+            
+            fieldsContainer.innerHTML = fieldsHTML;
+        }
+
+        function showSourceFields() {
+            const type = document.getElementById('sourceType').value;
+            const container = document.getElementById('sourceFields');
+
+            let html = '';
+
+            switch(type) {
+                case 'estatica':
+                    const archivosHidden = document.getElementById('archivoSelectHidden').innerHTML;
+                    html = `
+                <label>Archivo</label>
+                <select id="archivoSelect" class="form-select">
+                    ${archivosHidden}
+                </select>
+            `;
+                    break;
+
+                case 'proxy':
+                    const proxysHidden = document.getElementById('proxySelectHidden').innerHTML;
+                    html = `
+                <label>Proxy</label>
+                <select id="proxySelect" class="form-select">
+                    ${proxysHidden}
+                </select>
+            `;
+                    break;
+
+                case 'dinamica':
+                    html = `<label>Fuente dinámica</label><span>Se agregará como fuente dinámica</span>`;
+                    break;
+
+                default:
+                    html = 'Seleccione un tipo de fuente para ver los campos específicos';
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Agregar criterio
+        function addCriteria() {
+            const type = document.getElementById('criteriaType').value;
+            if (!type) {
+                alert('Por favor seleccione un tipo de criterio');
+                return;
+            }
+
+            // Build a simple label depending on available fields
+            let title = type.charAt(0).toUpperCase() + type.slice(1);
+            if (type === 'fecha') {
+                const startDate = document.getElementById('fechaInicial')?.value;
+                const endDate = document.getElementById('fechaFinal')?.value;
+                if (!startDate || !endDate) { alert('Por favor complete las fechas'); return; }
+
+                const startDateTime = startDate + "T00:00:00";
+                const endDateTime = endDate + "T23:59:59";
+
+                title = `fecha: ${startDate} - ${endDate}`;
+
+                valor1 = startDateTime;
+                valor2 = endDateTime;
+            } else if (type === 'ubicacion') {
+                const pais = document.getElementById('pais')?.value || '';
+                title = `ubicacion: ${pais}`;
+            } else if (type === 'categoria') {
+            const select = document.getElementById('categoriaSelect');
+            const cat = select.options[select.selectedIndex]?.text || '';
+            title = `categoría: ${cat}`;
+        }
+
+            const container = document.getElementById('criteriaList');
+            // remove 'empty-list' placeholder if present
+            const empty = container.querySelector('.empty-list');
+            if (empty) empty.remove();
+
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-content">
+                    <div class="list-item-title">${title}</div>
+                </div>
+                <div class="list-item-actions">
+                    <button class="btn-icon" title="Editar">✏</button>
+                    <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+                </div>
+            `;
+            container.appendChild(item);
+            updateListCounts();
+            closeModal('criteriaModal');
+        }
+        
+    </script>
+
+<script>
+    function addSource() {
+        const type = document.getElementById('sourceType').value;
+        let title = '';
+        let id = '';
+
+        if(type === 'estatica') {
+            const select = document.getElementById('archivoSelect');
+            id = select.value;
+            title = select.options[select.selectedIndex].text;
+            if(!id) { alert('Seleccione un archivo'); return; }
+        } else if(type === 'proxy') {
+            const select = document.getElementById('proxySelect');
+            id = select.value;
+            title = select.options[select.selectedIndex].text;
+            if(!id) { alert('Seleccione un proxy'); return; }
+        } else if(type === 'dinamica') {
+            title = 'Fuente dinámica';
+        } else {
+            alert('Seleccione un tipo de fuente');
+            return;
+        }
+
+        const container = document.getElementById('sourcesList');
+        const empty = container.querySelector('.empty-list');
+        if(empty) empty.remove();
+
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.dataset.tipo = type;
+        item.innerHTML = `
+            <div class="list-item-content">
+                <div class="list-item-title">${title}</div>
+                <div class="list-item-description">${id}</div>
+            </div>
+            <div class="list-item-actions">
+                <button class="btn-icon" title="Editar">✏</button>
+                <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+            </div>
+        `;
+        container.appendChild(item);
+        updateListCounts();
+        closeModal('sourceModal');
+    }
+
+        function updateListCounts() {
+            const criteriaCount = document.getElementById('criteriaCount');
+            const sourcesCount = document.getElementById('sourcesCount');
+            const c = document.querySelectorAll('#criteriaList .list-item').length;
+            const s = document.querySelectorAll('#sourcesList .list-item').length;
+            if (criteriaCount) criteriaCount.textContent = `(${c})`;
+            if (sourcesCount) sourcesCount.textContent = `(${s})`;
+        }
+    </script>
+
+     <script>
+         function submitForm() {
+             const form = document.getElementById('createCollectionForm');
+
+             // Limpiar inputs ocultos anteriores
+             document.querySelectorAll('#createCollectionForm .dynamic-input').forEach(el => el.remove());
+
+             // --- Criterios (igual que antes) ---
+             document.querySelectorAll('#criteriaList .list-item').forEach((item, index) => {
+                 const text = item.querySelector('.list-item-title').innerText;
+                 let tipo = '', valor1 = '', valor2 = '';
+                 if (text.startsWith('fecha')) {
+                     tipo = 'fecha';
+                     const [_, rango] = text.split(':');
+                     const [inicio, fin] = rango.split('-').map(x => x.trim());
+                     valor1 = inicio;
+                     valor2 = fin;
+                 } else if (text.startsWith('categoría')) {
+                     tipo = 'categoria';
+                     valor1 = text.split(':')[1].trim();
+                 } else if (text.startsWith('ubicacion')) {
+                     tipo = 'ubicacion';
+                     valor1 = text.split(':')[1].trim();
+                 }
+
+                 const inputTipo = document.createElement('input');
+                 inputTipo.type = 'hidden';
+                 inputTipo.name = `criterios[${index}].tipo`;
+                 inputTipo.value = tipo;
+                 inputTipo.classList.add('dynamic-input');
+                 form.appendChild(inputTipo);
+
+                 if (valor1) {
+                     const input1 = document.createElement('input');
+                     input1.type = 'hidden';
+                     input1.name = `criterios[${index}].valor1`;
+                     input1.value = valor1;
+                     input1.classList.add('dynamic-input');
+                     form.appendChild(input1);
+                 }
+
+                 if (valor2) {
+                     const input2 = document.createElement('input');
+                     input2.type = 'hidden';
+                     input2.name = `criterios[${index}].valor2`;
+                     input2.value = valor2;
+                     input2.classList.add('dynamic-input');
+                     form.appendChild(input2);
+                 }
+             });
+
+             // --- Fuentes ---
+             document.querySelectorAll('#sourcesList .list-item').forEach((item, index) => {
+                 const tipo = item.dataset.tipo;
+                 const nombre = item.querySelector('.list-item-title').innerText;
+                 const id = item.querySelector('.list-item-description')?.innerText || '';
+
+                 // input tipo
+                 const inputTipo = document.createElement('input');
+                 inputTipo.type = 'hidden';
+                 inputTipo.name = `fuentes[${index}].tipo`;
+                 inputTipo.value = tipo;
+                 inputTipo.classList.add('dynamic-input');
+                 form.appendChild(inputTipo);
+
+                 if (tipo === 'estatica') {
+                     // archivo
+                     const inputArchivoId = document.createElement('input');
+                     inputArchivoId.type = 'hidden';
+                     inputArchivoId.name = `fuentes[${index}].archivo.id`;
+                     inputArchivoId.value = id;
+                     inputArchivoId.classList.add('dynamic-input');
+                     form.appendChild(inputArchivoId);
+
+                     const inputArchivoNombre = document.createElement('input');
+                     inputArchivoNombre.type = 'hidden';
+                     inputArchivoNombre.name = `fuentes[${index}].archivo.nombre`;
+                     inputArchivoNombre.value = nombre;
+                     inputArchivoNombre.classList.add('dynamic-input');
+                     form.appendChild(inputArchivoNombre);
+                 } else if (tipo === 'proxy') {
+                     // proxy
+                     const inputProxyId = document.createElement('input');
+                     inputProxyId.type = 'hidden';
+                     inputProxyId.name = `fuentes[${index}].proxy.id`;
+                     inputProxyId.value = id;
+                     inputProxyId.classList.add('dynamic-input');
+                     form.appendChild(inputProxyId);
+
+                     const inputProxyNombre = document.createElement('input');
+                     inputProxyNombre.type = 'hidden';
+                     inputProxyNombre.name = `fuentes[${index}].proxy.nombre`;
+                     inputProxyNombre.value = nombre;
+                     inputProxyNombre.classList.add('dynamic-input');
+                     form.appendChild(inputProxyNombre);
+                 }
+                 // dinámica: solo tipo, ya está agregado
+             });
+
+             form.submit();
+         }
+     </script>

@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
+import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 
 import java.util.List;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -31,5 +33,13 @@ public class AgregadorApiService {
 
   public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
     return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
+  }
+
+  public List<CategoriaDto> obtenerCategorias() {
+    return this.webApiCallerService.getList(urlAgregador + "/categorias", CategoriaDto.class);
+  }
+
+  public ColeccionOutputDTO crearColeccion(ColeccionOutputDTO coleccion) {
+    return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionOutputDTO.class);
   }
 }

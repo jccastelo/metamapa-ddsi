@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
@@ -37,6 +38,11 @@ public class FuenteService implements IFuenteService {
   }
 
   @Override
+  public List<ProxyDto> obtenerTodosLosProxies() {
+    return this.proxyRepository.findAll().stream().map(this::proxyToDto).collect(Collectors.toList());
+  }
+
+  @Override
   public List<HechoOutputDTO> importarSinEliminados(String proxyId) {
     Proxy proxy = this.proxyRepository.findById(proxyId).orElseThrow(() -> new RuntimeException("No se encontró el proxy con ID: " + proxyId));
     FuenteProxy fuente = this.fuenteRepository.findByProxy(proxy).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
@@ -57,5 +63,12 @@ public class FuenteService implements IFuenteService {
   @Override
   public Fuente buscarPorDireccion(String direccion) {
     return this.fuenteRepository.findByDireccionDelaFuente(direccion);
+  }
+
+  private ProxyDto proxyToDto(Proxy proxy) {
+    ProxyDto proxyDto = new ProxyDto();
+    proxyDto.setId(proxy.getId());
+    proxyDto.setNombre(proxy.getNombre());
+    return proxyDto;
   }
 }

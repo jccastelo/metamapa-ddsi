@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.FuenteProxyOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
@@ -65,6 +66,11 @@ public class HechosController {
   public ResponseEntity<FuenteProxyOutputDTO> obtenerFuentePorId(@PathVariable String id) {
     Fuente fuente = fuenteService.buscarPorId(id);
     return ResponseEntity.ok(new FuenteProxyOutputDTO(((FuenteProxy)fuente)));
+  }
+
+  @GetMapping("/proxys")
+  public List<ProxyDto> obtenerProxies() {
+    return this.fuenteService.obtenerTodosLosProxies();
   }
 
   @PostMapping("/hechosEliminados")
