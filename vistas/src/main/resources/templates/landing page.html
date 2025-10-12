@@ -428,6 +428,30 @@
                 <div th:if="${#authorization.expression('isAuthenticated()')}"
                      style="display: flex; align-items: center; gap: 12px;">
 
+
+                    <!-- 🔨 Botón visible solo para ADMINISTRADOR -->
+                    <a th:if="${#authorization.expression('hasRole(''ADMINISTRADOR'')')}"
+                       th:href="@{/admin/archivo}"
+                       title="Panel de Administración"
+                       style="
+                               display: flex;
+                               align-items: center;
+                               justify-content: center;
+                               width: 35px;
+                               height: 35px;
+                               border-radius: 50%;
+                               background: rgba(255,255,255,0.2);
+                               color: white;
+                               font-size: 1.2rem;
+                               text-decoration: none;
+                               transition: all 0.3s ease;
+       "
+                       onmouseover="this.style.backgroundColor='rgba(255,255,255,0.3)';"
+                       onmouseout="this.style.backgroundColor='rgba(255,255,255,0.2)';">
+                        🔨
+                    </a>
+
+
                 <span th:text="${#authentication.name}"
                       style="font-weight: 500; color: #f0f0f0;"></span>
 

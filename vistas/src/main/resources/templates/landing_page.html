@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Landing</title>
+    <link th:href="@{/css/landing.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Título</h1>
+        <p>Propósito de la página</p>
+        <a href="#" class="cta-button">Navegar</a>
+    </div>
+</section>
+
+<!-- Main Content -->
+<main class="main-content">
+    <!-- Destacados Section -->
+    <section class="section">
+        <h2>Destacados</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="destacados">
+                <div class="card">
+                    <div class="card-placeholder">Imagen destacada 1</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Imagen destacada 2</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Imagen destacada 3</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+
+    <!-- Colecciones Section -->
+    <section class="section">
+        <h2>Colecciones</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="colecciones">
+                <div class="card">
+                    <div class="card-placeholder">Colección 1</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Colección 2</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Colección 3</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+
+    <!-- Hechos Section -->
+    <section class="section">
+        <h2>Hechos</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="hechos">
+                <div class="card">
+                    <div class="card-placeholder">Hecho 1</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Hecho 2</div>
+                </div>
+                <div class="card">
+                    <div class="card-placeholder">Hecho 3</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+</main>
+
+<!-- Include footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    // Funcionalidad básica para las flechas de navegación
+    document.querySelectorAll('.nav-arrow').forEach(arrow => {
+        arrow.addEventListener('click', function() {
+            const isNext = this.classList.contains('next');
+            const section = this.parentElement;
+            const grid = section.querySelector('.grid');
+
+            // agregar la lógica para el carousel
+            console.log(isNext ? 'Siguiente' : 'Anterior');
+        });
+    });
+
+    // Funcionalidad del buscador
+    const searchInput = document.querySelector('.search-input');
+    if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                console.log('Búsqueda:', this.value);
+            }
+        });
+    }
+
+    const searchButton = document.querySelector('.search-icon');
+    if (searchButton) {
+        searchButton.addEventListener('click', function() {
+            const input = document.querySelector('.search-input');
+            const searchValue = input ? input.value : '';
+            console.log('Búsqueda:', searchValue);
+        });
+    }
+</script>
+
+</body>
+</html>

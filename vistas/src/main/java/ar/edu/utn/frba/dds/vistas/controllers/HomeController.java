@@ -26,12 +26,12 @@ public class HomeController {
 
   @GetMapping("/home")
   public String home() {
-    return "landing page";
+    return "landing_page";
   }
 
   @GetMapping("/")
   public String landingPage() {
-    return "landing page";
+    return "landing_page";
   }
 
   //@PreAuthorize("hasAnyRole('ADMINISTRADOR', 'CONTRIBUYENTE') and hasAnyAuthority('CREAR_COLECCION')")
