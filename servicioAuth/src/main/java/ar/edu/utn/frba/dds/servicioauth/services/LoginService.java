@@ -87,6 +87,22 @@ public class LoginService {
         .build();
   }
 
+  public RegisterDto conseguirDatosUsuario(String username) {
+    Optional<Usuario> usuarioOpt = this.usuarioRepository.findUsuarioByUsername(username);
+
+    if (usuarioOpt.isEmpty()) {
+      throw new NotFoundException("Usuario", username);
+    }
+
+    Usuario usuario = usuarioOpt.get();
+
+    RegisterDto registerDto = new RegisterDto();
+    registerDto.setUsername(usuario.getUsername());
+    registerDto.setNombre(usuario.getNombre());
+    registerDto.setApellido(usuario.getApellido());
+    return registerDto;
+  }
+
   private Pais paisFromStr(String paisStr) {
     return switch (paisStr) {
       case "AR" -> Pais.ARGENTINA;

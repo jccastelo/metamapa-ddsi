@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -117,6 +118,18 @@ public class AuthController {
       String username = authentication.getName();
       UserRolesPermissionsDTO response = this.loginService.obtenerRolesYPermisosUsuario(username);
       return ResponseEntity.ok(response);
+    } catch (NotFoundException e) {
+      return ResponseEntity.notFound().build();
+    } catch (Exception e) {
+      return ResponseEntity.badRequest().build();
+    }
+  }
+
+  @GetMapping("/user/nombre-apellido/{username}")
+  public ResponseEntity<RegisterDto> getUserInfo(@PathVariable String username) {
+    try {
+      RegisterDto datos = this.loginService.conseguirDatosUsuario(username);
+      return ResponseEntity.ok(datos);
     } catch (NotFoundException e) {
       return ResponseEntity.notFound().build();
     } catch (Exception e) {

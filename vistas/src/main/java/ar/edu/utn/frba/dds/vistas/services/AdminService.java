@@ -1,10 +1,15 @@
 package ar.edu.utn.frba.dds.vistas.services;
 
+import ar.edu.utn.frba.dds.vistas.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
+import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.output.EstadoSolicitudOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
+import ar.edu.utn.frba.dds.vistas.services.apiServices.AuthApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.EstaticaApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.ProxyApiService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +31,9 @@ public class AdminService {
   @Autowired
   private AgregadorApiService agregadorApiService;
 
+  @Autowired
+  private AuthApiService  authApiService;
+
   public ArchivoDto subirArchivo(MultipartFile file) {
     return this.estaticaApiService.postArchivo(file);
   }
@@ -45,5 +53,38 @@ public class AdminService {
   public ColeccionOutputDTO crearColeccion(ColeccionOutputDTO coleccion) {
     return this.agregadorApiService.crearColeccion(coleccion);
   }
+
+  public List<SolicitudEliminacionInputDto> obtenerSolicitudesPendientes() {
+    return this.agregadorApiService.obtenerSolicitudesEliminacionPendientes();
+  }
+
+  public void confirmarSolicitudEliminacion(String solicitudId, String adminUser) {
+    EstadoSolicitudOutputDto estado = new EstadoSolicitudOutputDto();
+
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    estado.setEstado("CONFIRMADA");
+    estado.setAdministrador(administrador);
+    this.agregadorApiService.actualizarEstadoSolicitud(solicitudId, estado);
+  }
+
+  public void rechazarSolicitudEliminacion(String solicitudId, String adminUser) {
+    EstadoSolicitudOutputDto estado = new EstadoSolicitudOutputDto();
+
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    estado.setEstado("RECHAZADA");
+    estado.setAdministrador(administrador);
+    this.agregadorApiService.actualizarEstadoSolicitud(solicitudId, estado);
+  }
+
 
 }

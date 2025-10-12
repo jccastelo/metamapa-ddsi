@@ -25,79 +25,86 @@
             <div class="form-card">
                 <h2>Gestión de solicitudes de eliminación</h2>
 
-                <!-- Lista de solicitudes -->
-                <div class="form-group">
-                    <label for="listaSolicitudes">Lista de solicitudes pendientes</label>
-                    <select id="listaSolicitudes" class="form-select">
-                        <option value="">Seleccione una solicitud</option>
-                        <option value="1">Solicitud #1 - Hecho ambiental</option>
-                        <option value="2">Solicitud #2 - Contaminación río</option>
-                        <option value="3">Solicitud #3 - Incidente urbano</option>
-                    </select>
-                </div>
-
-                <!-- Datos del hecho -->
-                <div id="datosHecho" class="hidden">
+                <form th:action="@{/admin/gestionEliminacion}" method="post">
+                    <!-- Lista de solicitudes -->
                     <div class="form-group">
-                        <label>ID del hecho</label>
-                        <input type="text" id="hechoId" class="form-input" readonly placeholder="ID del hecho seleccionado">
+                        <label for="listaSolicitudes">Lista de solicitudes pendientes</label>
+                        <select id="listaSolicitudes" class="form-select">
+                            <option value="">Seleccione una solicitud</option>
+                            <option th:each="solicitud : ${solicitudes}"
+                                    th:value="${solicitud.id}"
+                                    th:text="'Hecho ' + ${solicitud.hechoId} + ' - ' + ${solicitud.contribuyente.nombre} + ' (' + ${#temporals.format(solicitud.fechaAlta, 'dd/MM/yyyy HH:mm')} + ')'">
+                            </option>
+                        </select>
+
+                        <input type="hidden" name="id" id="solicitudId">
+
                     </div>
 
-                    <div class="form-group">
-                        <label>Nombre del hecho</label>
-                        <input type="text" id="hechoNombre" class="form-input" readonly placeholder="Nombre del hecho seleccionado">
-                    </div>
+                    <!-- Datos del hecho -->
+                    <div id="datosHecho" class="hidden">
 
-                    <div class="form-group">
-                        <label>Motivo de la solicitud</label>
-                        <textarea id="motivoEliminacion" class="textarea" readonly placeholder="Motivo de la solicitud"></textarea>
-                    </div>
+                        <div class="form-group">
+                            <label>ID del hecho</label>
+                            <input type="text" id="hechoId" class="form-input" readonly>
+                        </div>
 
-                    <div class="form-actions">
-                        <button class="btn btn-primary" id="btnConfirmar">Confirmar eliminación</button>
-                        <button class="btn btn-secondary" id="btnRechazar">Rechazar solicitud</button>
+                        <div class="form-group">
+                            <label>Usuario solicitante</label>
+                            <input type="text" id="usuarioSolicitante" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Fecha de alta</label>
+                            <input type="text" id="fechaAlta" class="form-input" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Motivo de la solicitud</label>
+                            <textarea id="motivoEliminacion" class="textarea" readonly></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" name="accion" value="confirmar" class="btn btn-primary">Confirmar eliminación</button>
+                            <button type="submit" name="accion" value="rechazar" class="btn btn-secondary">Rechazar solicitud</button>
+                        </div>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
     </main>
 </div>
 
-<!-- Footer fragment -->
+<!-- Footer -->
 <div th:replace="fragments/footer :: footer"></div>
 
-<script>
-    // Simulación básica para mostrar los datos al seleccionar una solicitud
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const solicitudes = /*[[${solicitudes}]]*/ [];
+
     const lista = document.getElementById("listaSolicitudes");
     const datosHecho = document.getElementById("datosHecho");
     const hechoId = document.getElementById("hechoId");
-    const hechoNombre = document.getElementById("hechoNombre");
+    const usuarioSolicitante = document.getElementById("usuarioSolicitante");
+    const fechaAlta = document.getElementById("fechaAlta");
     const motivo = document.getElementById("motivoEliminacion");
 
     lista.addEventListener("change", function() {
-        if (this.value) {
-            datosHecho.classList.remove("hidden");
-
-            // Simulación de carga de datos
-            if (this.value === "1") {
-                hechoId.value = "H001";
-                hechoNombre.value = "Contaminación en zona industrial";
-                motivo.value = "El hecho fue duplicado por error en otra fuente.";
-            } else if (this.value === "2") {
-                hechoId.value = "H002";
-                hechoNombre.value = "Derrame químico en el río";
-                motivo.value = "Información verificada como incorrecta.";
-            } else if (this.value === "3") {
-                hechoId.value = "H003";
-                hechoNombre.value = "Incendio urbano";
-                motivo.value = "Registro mal clasificado, pertenece a otro municipio.";
+        if (this.value !== "") {
+            const solicitud = solicitudes.find(s => s.id === this.value); // buscar por ID real
+            if (solicitud) {
+                solicitudId.value = solicitud.id; // hidden input con la id real
+                hechoId.value = solicitud.hechoId;
+                usuarioSolicitante.value = solicitud.contribuyente?.nombre ?? "Desconocido";
+                fechaAlta.value = solicitud.fechaAlta.replace("T", " ").substring(0, 16);
+                motivo.value = solicitud.motivo;
+                datosHecho.classList.remove("hidden");
             }
         } else {
             datosHecho.classList.add("hidden");
         }
     });
 
-    // Botones de acción
     document.getElementById("btnConfirmar").addEventListener("click", () => {
         alert("Solicitud confirmada: el hecho será eliminado.");
     });
@@ -105,6 +112,7 @@
     document.getElementById("btnRechazar").addEventListener("click", () => {
         alert("Solicitud rechazada: el hecho se mantiene en la base de datos.");
     });
+    /*]]>*/
 </script>
 
 </body>

@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters.Fuen
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.TipoFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.EstadoSolicitud;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.MotivoSolicitud;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.PosibleEstado;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.solicitudes.SolicitudEliminacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
@@ -64,6 +65,8 @@ public class SolicitudService implements ISolicitudService {
       solicitudEliminacion.rechazarPorSpam();
     }
 
+    solicitudEliminacion.agregarEstadoPendiente();
+
     this.solicitudRepository.save(solicitudEliminacion);
     return this.solicitudToDto(solicitudEliminacion);
   }
@@ -112,6 +115,14 @@ public class SolicitudService implements ISolicitudService {
         .collect(Collectors.toList());
   }
 
+  public List<SolicitudEliminacionOutputDto> obtenerSolicitudesPendientes() {
+    return this.solicitudRepository.findAll()
+        .stream()
+        .filter(s -> PosibleEstado.PENDIENTE.equals(s.getEstadoSolicitudActual()))
+        .map(this::solicitudToDto)
+        .collect(Collectors.toList());
+  }
+
 
   // -> TO DTOS
   private SolicitudEliminacionOutputDto solicitudToDto(SolicitudEliminacion solicitud) {
@@ -130,8 +141,16 @@ public class SolicitudService implements ISolicitudService {
 
   private EstadoSolicitudOutputDto estadoToDto(EstadoSolicitud estadoSolicitud) {
     EstadoSolicitudOutputDto outputDto = new EstadoSolicitudOutputDto();
-    outputDto.setAdministrador(new AdministradorDto(estadoSolicitud.getAdministrador().getNombre(), estadoSolicitud.getAdministrador().getApellido()));
-    outputDto.setFechaDeRevision(estadoSolicitud.getFechaDeRevision());
+
+    if (outputDto.getAdministrador() != null) {
+      outputDto.setAdministrador(new AdministradorDto(estadoSolicitud.getAdministrador().getNombre(), estadoSolicitud.getAdministrador().getApellido()));
+
+    }
+
+    if (outputDto.getFechaDeRevision() != null) {
+      outputDto.setFechaDeRevision(estadoSolicitud.getFechaDeRevision());
+    }
+
     outputDto.setEstado(estadoSolicitud.getPosibleEstado().name());
     return outputDto;
   }

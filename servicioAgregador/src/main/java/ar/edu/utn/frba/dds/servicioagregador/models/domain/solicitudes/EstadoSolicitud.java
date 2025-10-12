@@ -41,6 +41,7 @@ public class EstadoSolicitud {
 
   public EstadoSolicitud() {
     this.posibleEstado = PosibleEstado.PENDIENTE;
+    this.fechaDeRevision = LocalDateTime.now();
   }
 
   public EstadoSolicitud(PosibleEstado posibleEstado, Administrador administrador) {

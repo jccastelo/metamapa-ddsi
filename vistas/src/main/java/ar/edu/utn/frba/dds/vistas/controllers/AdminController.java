@@ -3,10 +3,13 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.services.AdminService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -94,8 +97,29 @@ public class AdminController {
   }
 
   @GetMapping("/admin/gestionEliminacion")
-  public String gestionEliminacion() {
+  public String gestionEliminacion(Model model) {
+
+    List<SolicitudEliminacionInputDto> solicitudes = this.adminService.obtenerSolicitudesPendientes();
+
+    model.addAttribute("solicitudes", solicitudes);
+
     return "admin/eliminacionDeHechos";
+  }
+
+  @PostMapping("/admin/gestionEliminacion")
+  public String procesarEliminacion(@ModelAttribute SolicitudEliminacionInputDto solicitud,
+                                    Authentication authentication,
+                                    @RequestParam String accion) {
+
+    String adminUser = authentication.getName();
+
+    if (accion.equals("confirmar")) {
+      this.adminService.confirmarSolicitudEliminacion(solicitud.getId(), adminUser);
+    } else if (accion.equals("rechazar")) {
+      this.adminService.rechazarSolicitudEliminacion(solicitud.getId(), adminUser);
+    }
+
+    return "redirect:/admin/gestionEliminacion";
   }
 
 }

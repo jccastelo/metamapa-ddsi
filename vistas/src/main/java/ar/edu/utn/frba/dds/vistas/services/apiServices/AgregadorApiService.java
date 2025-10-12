@@ -6,7 +6,9 @@ import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import java.util.List;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.output.EstadoSolicitudOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -41,5 +43,13 @@ public class AgregadorApiService {
 
   public ColeccionOutputDTO crearColeccion(ColeccionOutputDTO coleccion) {
     return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionOutputDTO.class);
+  }
+
+  public List<SolicitudEliminacionInputDto> obtenerSolicitudesEliminacionPendientes() {
+    return this.webApiCallerService.getList(urlAgregador + "/solicitudes?pendiente=true", SolicitudEliminacionInputDto.class);
+  }
+
+  public void actualizarEstadoSolicitud(String solicitudId, EstadoSolicitudOutputDto estado) {
+    this.webApiCallerService.post(urlAgregador + "/solicitudes/" + solicitudId + "/estados", estado, EstadoSolicitudOutputDto.class);
   }
 }
