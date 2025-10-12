@@ -1,0 +1,24 @@
+<aside th:fragment="sidebar" class="sidebar">
+    <h3>Panel de Administración</h3>
+    
+    <div class="menu-section">
+        <h4>Gestión Hechos</h4>
+        <a href="#" class="menu-item" onclick="showSection('gestionHechos', this)">Solicitudes de alta</a>
+        <a href="#" class="menu-item" onclick="showSection('solicitudesEdicion', this)">Solicitudes de edición</a>
+        <a href="#" class="menu-item" onclick="showSection('solicitudesEliminacion', this)">Solicitudes de eliminación</a>
+        <a href="#" class="menu-item" onclick="showSection('importarArchivo', this)">Importar archivo</a>
+    </div>
+
+    <div class="menu-section">
+        <h4>Gestión Colecciones</h4>
+        <a href="#" class="menu-item" onclick="showSection('crearColeccion', this)">Crear colección</a>
+        <a href="#" class="menu-item" onclick="showSection('editarColeccion', this)">Editar colección</a>
+        <a href="#" class="menu-item" onclick="showSection('eliminarColeccion', this)">Eliminar colección</a>
+    </div>
+
+    <div class="menu-section">
+        <h4>Gestión Fuentes</h4>
+        <a href="#" class="menu-item" onclick="showSection('crearFuente', this)">Crear fuente</a>
+        <a href="#" class="menu-item" onclick="showSection('editarFuente', this)">Editar fuente</a>
+    </div>
+</aside>

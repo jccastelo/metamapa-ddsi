@@ -37,4 +37,19 @@ public class AdminController {
     return "admin/importarHechos";
   }
 
+  @GetMapping("/admin/crearColeccion")
+  public String crearColeccion() {
+    return "";
+  }
+
+  @GetMapping("/admin/editarColeccion")
+  public String editarColeccion() {
+    return "admin/editarColecciones";
+  }
+
+  @GetMapping("/admin/gestionEliminacion")
+  public String gestionEliminacion() {
+    return "admin/eliminacionDeHechos";
+  }
+
 }

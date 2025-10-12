@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Metamapa</title>
+    <link th:href="@{/css/administrador2.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+</head>
+<body>
+     <!-- Header -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div th:replace="fragments/sidebar :: sidebar"></div>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Gestión de Hechos -->
+            <div class="form-container hidden" id="gestionHechos">
+                <div class="form-card">
+                    <h2>Menu administrador/Gestión de Hechos</h2>
+                    
+                    <div class="form-group">
+                        <label for="listaHechos">Lista de hechos</label>
+                        <select id="listaHechos" class="form-select">
+                            <option value="">Hecho1</option>
+                            <option value="hecho2">Hecho2</option>
+                            <option value="hecho3">Hecho3</option>
+                            <option value="hecho4">Hecho4</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Campos del hecho</label>
+                        <textarea class="textarea" placeholder="Campos del hecho seleccionado"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Datos del autor</label>
+                        <textarea class="textarea" placeholder="Información del autor"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Aceptar</button>
+                        <button class="btn btn-secondary">Rechazar</button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Importar Archivo -->
+            <div class="form-container hidden" id="importarArchivo">
+                <div class="form-card">
+                    <h2>Importar Archivo</h2>
+                    
+                    <div class="upload-limit">Máximo 10000 entradas</div>
+                    <div class="upload-area" onclick="document.getElementById('fileInput').click()" 
+                         ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+                        <div class="upload-text">Arrastrar archivo CSV aquí o hacer clic para seleccionar</div>
+                        <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Cargar CSV</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Creación de Colección -->
+            <div class="form-container" id="crearColeccion">
+                <div class="form-card">
+                    <h2>Creación de colección</h2>
+                    
+                    <form id="createCollectionForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="collectionName">Nombre</label>
+                                <input type="text" id="collectionName" class="form-input" placeholder="Nombre de la colección" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="collectionDescription">Descripción nombre</label>
+                                <textarea id="collectionDescription" class="textarea" placeholder="Descripción de la colección" required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="consensusAlgorithm">Algoritmo de consenso</label>
+                                <select id="consensusAlgorithm" class="form-select" required>
+                                    <option value="">Algoritmo de consenso</option>
+                                    <option value="simple">Consenso simple</option>
+                                    <option value="weighted">Consenso ponderado</option>
+                                    <option value="majority">Consenso por mayoría</option>
+                                    <option value="unanimous">Consenso unánime</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="criteria-sources-section">
+                            <div class="criteria-list">
+                                <div class="list-section">
+                                    <div class="list-header">
+                                        <span class="list-title">Lista de criterios de pertenencia</span>
+                                        <span class="list-count" id="criteriaCount">(0)</span>
+                                    </div>
+                                    <div class="list-container" id="criteriaList">
+                                        <div class="empty-list">No hay criterios agregados</div>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-small" onclick="showAddCriteriaModal()">Agregar criterio</button>
+                                </div>
+
+                                <div class="list-section">
+                                    <div class="list-header">
+                                        <span class="list-title">Lista de fuentes</span>
+                                        <span class="list-count" id="sourcesCount">(0)</span>
+                                    </div>
+                                    <div class="list-container" id="sourcesList">
+                                        <div class="empty-list">No hay fuentes agregadas</div>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-small" onclick="showAddSourceModal()">Agregar fuente</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Crear colección</button>
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Editar Colección -->
+            <div class="form-container hidden" id="editarColeccion">
+                <div class="form-card">
+                    <h2>Menu administrador/Editar colección</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lista de colecciones</label>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <select class="form-select" style="flex: 1;">
+                                    <option>Colección1</option>
+                                    <option>Colección2</option>
+                                    <option>Colección3</option>
+                                    <option>Colección4</option>
+                                </select>
+                                <input type="text" class="form-input" placeholder="Búsqueda por nombre" style="width: 200px;">
+                                <button class="btn btn-secondary btn-small">🔍</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" class="form-input" placeholder="nombre random textbox editable">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" placeholder="nombre random textbox editable"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Algoritmo de consenso</label>
+                            <select class="form-select">
+                                <option>Algoritmo de consenso</option>
+                                <option>Consenso simple</option>
+                                <option>Consenso ponderado</option>
+                                <option>Consenso por mayoría</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="criteria-sources-section">
+                        <div class="criteria-list">
+                            <div class="list-section">
+                                <div class="list-header">
+                                    <span class="list-title">Lista de criterios de pertenencia</span>
+                                    <span class="list-count">(III)</span>
+                                </div>
+                                <div class="list-container">
+                                    <div class="empty-list">Lista de criterios existentes</div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-small">Agregar criterio</button>
+                            </div>
+
+                            <div class="list-section">
+                                <div class="list-header">
+                                    <span class="list-title">Lista de fuentes</span>
+                                    <span class="list-count">(III)</span>
+                                </div>
+                                <div class="list-container">
+                                    <div class="empty-list">Lista de fuentes existentes</div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-small">Agregar fuente</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <p><strong>Agregar criterio abre un desplegable, dependiendo de la opción seleccionada aparece un emergente con campos a completar para asignarle un criterio a la colección.</strong></p>
+                        <p><strong>Agregar fuente idem agregar criterio</strong></p>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Aplicar cambios</button>
+                    </div>
+
+                    <div class="form-row" style="margin-top: 2rem;">
+                        <div class="form-group">
+                            <select class="form-select">
+                                <option>Sol4</option>
+                                <option>Sol5</option>
+                                <option>Sol6</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eliminar Colección -->
+            <div class="form-container hidden" id="eliminarColeccion">
+                <div class="form-card">
+                    <h2>Menu administrador/Eliminar colección</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lista de colecciones</label>
+                            <select class="form-select">
+                                <option>Colección1</option>
+                                <option>Colección2</option>
+                                <option>Colección3</option>
+                                <option>Colección4</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Datos de la colección</label>
+                        <textarea class="textarea" placeholder="Información detallada de la colección seleccionada" readonly></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" style="background: #dc3545;" onmouseover="this.style.background='#c82333'" onmouseout="this.style.background='#dc3545'">Eliminar colección</button>
+                        <button class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Crear Fuente -->
+            <div class="form-container hidden" id="crearFuente">
+                <div class="form-card">
+                    <h2>Crear fuente</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre de la fuente</label>
+                            <input type="text" class="form-input" placeholder="Ingrese el nombre de la fuente" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" placeholder="Descripción detallada de la fuente" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de fuente</label>
+                            <select class="form-select" required>
+                                <option value="">Seleccionar tipo</option>
+                                <option value="web">Fuente web</option>
+                                <option value="libro">Libro</option>
+                                <option value="articulo">Artículo científico</option>
+                                <option value="periodico">Periódico</option>
+                                <option value="revista">Revista</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>URL o referencia</label>
+                            <input type="text" class="form-input" placeholder="URL o referencia bibliográfica">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nivel de confiabilidad</label>
+                            <select class="form-select" required>
+                                <option value="">Seleccionar nivel</option>
+                                <option value="muy-alta">Muy alta</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Crear fuente</button>
+                        <button class="btn btn-secondary">Limpiar formulario</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editar Fuente -->
+            <div class="form-container hidden" id="editarFuente">
+                <div class="form-card">
+                    <h2>Menu administrador/Editar fuente</h2>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Lista de fuentes</label>
+                            <div style="display: flex; gap: 1rem; align-items: center;">
+                                <select class="form-select" style="flex: 1;">
+                                    <option>Fuente1</option>
+                                    <option>Fuente2</option>
+                                    <option>Fuente3</option>
+                                    <option>Fuente4</option>
+                                </select>
+                                <input type="text" class="form-input" placeholder="Búsqueda por nombre" style="width: 200px;">
+                                <button class="btn btn-secondary btn-small">🔍</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre de la fuente</label>
+                            <input type="text" class="form-input" placeholder="nombre de la fuente editable">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" placeholder="descripción editable"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Tipo de fuente</label>
+                            <select class="form-select">
+                                <option value="web">Fuente web</option>
+                                <option value="libro">Libro</option>
+                                <option value="articulo">Artículo científico</option>
+                                <option value="periodico">Periódico</option>
+                                <option value="revista">Revista</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>URL o referencia</label>
+                            <input type="text" class="form-input" placeholder="URL o referencia bibliográfica editable">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nivel de confiabilidad</label>
+                            <select class="form-select">
+                                <option value="muy-alta">Muy alta</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Aplicar cambios</button>
+                        <button class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+       <!-- Footer fragment -->
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <!-- Modales -->
+    <div id="criteriaModal" class="modal-overlay hidden" onclick="closeModal('criteriaModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3>Agregar Criterio de Pertenencia</h3>
+            <div class="form-group">
+                <label>Tipo de criterio</label>
+                <select id="criteriaType" class="form-select" onchange="showCriteriaFields()">
+                    <option value="">Seleccionar tipo</option>
+                    <option value="temporal">Criterio temporal</option>
+                    <option value="geografico">Criterio geográfico</option>
+                    <option value="tematico">Criterio temático</option>
+                    <option value="autor">Criterio por autor</option>
+                </select>
+            </div>
+            <div id="criteriaFields" class="dynamic-fields">
+                Seleccione un tipo de criterio para ver los campos específicos
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="addCriteria()">Agregar</button>
+                <button class="btn btn-secondary" onclick="closeModal('criteriaModal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sourceModal" class="modal-overlay hidden" onclick="closeModal('sourceModal')">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3>Agregar Fuente</h3>
+            <div class="form-group">
+                <label>Tipo de fuente</label>
+                <select id="sourceType" class="form-select" onchange="showSourceFields()">
+                    <option value="">Seleccionar tipo</option>
+                    <option value="web">Fuente web</option>
+                    <option value="libro">Libro</option>
+                    <option value="articulo">Artículo</option>
+                    <option value="periodico">Periódico</option>
+                </select>
+            </div>
+            <div id="sourceFields" class="dynamic-fields">
+                Seleccione un tipo de fuente para ver los campos específicos
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="addSource()">Agregar</button>
+                <button class="btn btn-secondary" onclick="closeModal('sourceModal')">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let criteriaList = [];
+        let sourcesList = [];
+
+        // Función para mostrar secciones
+        function showSection(sectionId, evt) {
+            // Ocultar todas las secciones
+            const sections = document.querySelectorAll('.form-container');
+            sections.forEach(section => section.classList.add('hidden'));
+
+            // Mostrar la sección seleccionada
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // Actualizar menú activo
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            // evt may be an event or an element passed as `this` from onclick
+            if (evt) {
+                const el = evt.currentTarget || evt;
+                if (el && el.classList) el.classList.add('active');
+            }
+        }
+
+        // Funciones para modales
+        function showAddCriteriaModal() {
+            document.getElementById('criteriaModal').classList.remove('hidden');
+        }
+
+        function showAddSourceModal() {
+            document.getElementById('sourceModal').classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            // Limpiar formularios
+            if (modalId === 'criteriaModal') {
+                document.getElementById('criteriaType').value = '';
+                document.getElementById('criteriaFields').innerHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+            } else if (modalId === 'sourceModal') {
+                document.getElementById('sourceType').value = '';
+                document.getElementById('sourceFields').innerHTML = 'Seleccione un tipo de fuente para ver los campos específicos';
+            }
+        }
+
+        // Mostrar campos dinámicos para criterios
+        function showCriteriaFields() {
+            const type = document.getElementById('criteriaType').value;
+            const fieldsContainer = document.getElementById('criteriaFields');
+            
+            let fieldsHTML = '';
+            
+            switch(type) {
+                case 'temporal':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Fecha inicio</label>
+                            <input type="date" class="form-input" id="startDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha fin</label>
+                            <input type="date" class="form-input" id="endDate">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" id="criteriaDescription" placeholder="Descripción del criterio temporal"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'geografico':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>País/Región</label>
+                            <input type="text" class="form-input" id="region" placeholder="Ej: Argentina, América Latina">
+                        </div>
+                        <div class="form-group">
+                            <label>Ciudad/Localidad</label>
+                            <input type="text" class="form-input" id="city" placeholder="Ej: Buenos Aires">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" id="criteriaDescription" placeholder="Descripción del criterio geográfico"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'tematico':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Categoría</label>
+                            <select class="form-select" id="category">
+                                <option value="">Seleccionar categoría</option>
+                                <option value="politica">Política</option>
+                                <option value="economia">Economía</option>
+                                <option value="social">Social</option>
+                                <option value="tecnologia">Tecnología</option>
+                                <option value="ciencia">Ciencia</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Palabras clave</label>
+                            <input type="text" class="form-input" id="keywords" placeholder="Palabras clave separadas por comas">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" id="criteriaDescription" placeholder="Descripción del criterio temático"></textarea>
+                        </div>
+                    `;
+                    break;
+                case 'autor':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Nombre del autor</label>
+                            <input type="text" class="form-input" id="authorName" placeholder="Nombre completo del autor">
+                        </div>
+                        <div class="form-group">
+                            <label>Institución</label>
+                            <input type="text" class="form-input" id="institution" placeholder="Institución o organización">
+                        </div>
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <textarea class="textarea" id="criteriaDescription" placeholder="Descripción del criterio por autor"></textarea>
+                        </div>
+                    `;
+                    break;
+                default:
+                    fieldsHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+            }
+            
+            fieldsContainer.innerHTML = fieldsHTML;
+        }
+
+        // Mostrar campos dinámicos para fuentes
+        function showSourceFields() {
+            const type = document.getElementById('sourceType').value;
+            const fieldsContainer = document.getElementById('sourceFields');
+            
+            let fieldsHTML = '';
+            
+            switch(type) {
+                case 'web':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Nombre del sitio web</label>
+                            <input type="text" class="form-input" id="websiteName" placeholder="Ej: BBC News, Wikipedia">
+                        </div>
+                        <div class="form-group">
+                            <label>URL</label>
+                            <input type="url" class="form-input" id="websiteUrl" placeholder="https://">
+                        </div>
+                        <div class="form-group">
+                            <label>Nivel de confiabilidad</label>
+                            <select class="form-select" id="reliability">
+                                <option value="">Seleccionar</option>
+                                <option value="muy-alta">Muy alta</option>
+                                <option value="alta">Alta</option>
+                                <option value="media">Media</option>
+                                <option value="baja">Baja</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                case 'libro':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Título</label>
+                            <input type="text" class="form-input" id="bookTitle" placeholder="Título del libro">
+                        </div>
+                        <div class="form-group">
+                            <label>Autor</label>
+                            <input type="text" class="form-input" id="bookAuthor" placeholder="Nombre del autor">
+                        </div>
+                        <div class="form-group">
+                            <label>Editorial</label>
+                            <input type="text" class="form-input" id="publisher" placeholder="Editorial">
+                        </div>
+                        <div class="form-group">
+                            <label>Año de publicación</label>
+                            <input type="number" class="form-input" id="publishYear" placeholder="YYYY">
+                        </div>
+                        <div class="form-group">
+                            <label>ISBN (opcional)</label>
+                            <input type="text" class="form-input" id="isbn" placeholder="ISBN">
+                        </div>
+                    `;
+                    break;
+                case 'articulo':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Título del artículo</label>
+                            <input type="text" class="form-input" id="articleTitle" placeholder="Título del artículo">
+                        </div>
+                        <div class="form-group">
+                            <label>Autores</label>
+                            <input type="text" class="form-input" id="articleAuthors" placeholder="Nombre de los autores">
+                        </div>
+                        <div class="form-group">
+                            <label>Revista/Journal</label>
+                            <input type="text" class="form-input" id="journal" placeholder="Nombre de la revista">
+                        </div>
+                        <div class="form-group">
+                            <label>DOI (opcional)</label>
+                            <input type="text" class="form-input" id="doi" placeholder="DOI">
+                        </div>
+                    `;
+                    break;
+                case 'periodico':
+                    fieldsHTML = `
+                        <div class="form-group">
+                            <label>Nombre del periódico</label>
+                            <input type="text" class="form-input" id="newspaperName" placeholder="Ej: Clarín, La Nación">
+                        </div>
+                        <div class="form-group">
+                            <label>País</label>
+                            <input type="text" class="form-input" id="country" placeholder="País de origen">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select class="form-select" id="newspaperType">
+                                <option value="">Seleccionar</option>
+                                <option value="nacional">Nacional</option>
+                                <option value="regional">Regional</option>
+                                <option value="local">Local</option>
+                            </select>
+                        </div>
+                    `;
+                    break;
+                default:
+                    fieldsHTML = 'Seleccione un tipo de fuente para ver los campos específicos';
+            }
+            
+            fieldsContainer.innerHTML = fieldsHTML;
+        }
+
+        // Agregar criterio
+        function addCriteria() {
+            const type = document.getElementById('criteriaType').value;
+            if (!type) {
+                alert('Por favor seleccione un tipo de criterio');
+                return;
+            }
+
+            // Build a simple label depending on available fields
+            const desc = document.getElementById('criteriaDescription')?.value || '';
+            let title = type.charAt(0).toUpperCase() + type.slice(1);
+            if (type === 'temporal') {
+                const startDate = document.getElementById('startDate')?.value;
+                const endDate = document.getElementById('endDate')?.value;
+                if (!startDate || !endDate) { alert('Por favor complete las fechas'); return; }
+                title = `Temporal: ${startDate} - ${endDate}`;
+            } else if (type === 'geografico') {
+                const region = document.getElementById('region')?.value || '';
+                title = `Geográfico: ${region}`;
+            } else if (type === 'tematico') {
+                const cat = document.getElementById('category')?.value || '';
+                title = `Temático: ${cat}`;
+            } else if (type === 'autor') {
+                const author = document.getElementById('authorName')?.value || '';
+                title = `Autor: ${author}`;
+            }
+
+            const container = document.getElementById('criteriaList');
+            // remove 'empty-list' placeholder if present
+            const empty = container.querySelector('.empty-list');
+            if (empty) empty.remove();
+
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-content">
+                    <div class="list-item-title">${title}</div>
+                    <div class="list-item-description">${desc}</div>
+                </div>
+                <div class="list-item-actions">
+                    <button class="btn-icon" title="Editar">✏</button>
+                    <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+                </div>
+            `;
+            container.appendChild(item);
+            updateListCounts();
+            closeModal('criteriaModal');
+        }
+        
+    </script>
+
+    <!-- Solicitudes de Eliminacion -->
+<div class="form-container hidden" id="solicitudesEdicion">
+    <div class="form-card">
+        <h2>Menu administrador/Gestión de solicitudes de edición de hechos</h2>
+        
+        <div class="form-group">
+            <label for="listaSolicitudesEdicion">Lista de solicitudes</label>
+            <select id="listaSolicitudesEdicion" class="form-select">
+                <option value="">Sol1</option>
+                <option value="sol2">Sol2</option>
+                <option value="sol3">Sol3</option>
+                <option value="sol4">Sol4</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Datos de la solicitud</label>
+            <div class="two-column">
+                <div class="column">
+                    <label>Datos del hecho antes</label>
+                    <textarea class="textarea" placeholder="Datos originales del hecho"></textarea>
+                </div>
+                <div class="column">
+                    <label>Datos del hecho modificado</label>
+                    <textarea class="textarea" placeholder="Datos modificados propuestos"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Datos del usuario, fecha</label>
+                <textarea class="textarea" placeholder="Información del solicitante y fecha"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Sugerencia</label>
+                <textarea class="textarea" placeholder="Comentarios adicionales"></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="btn btn-primary">Aceptar</button>
+            <button class="btn btn-secondary">Rechazar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Importar Archivo -->
+<div class="form-container hidden" id="importarArchivo">
+    <div class="form-card">
+        <h2>Importar Hechos</h2>
+        
+        <div class="upload-limit">Máximo 10000 entradas</div>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()" 
+             ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+            <div class="upload-text">Arrastrar archivo CSV aquí o hacer clic para seleccionar</div>
+            <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(event)">
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary">Cargar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+        function addSource() {
+            const type = document.getElementById('sourceType').value;
+            if (!type) { alert('Por favor seleccione un tipo de fuente'); return; }
+
+            let title = type.charAt(0).toUpperCase() + type.slice(1);
+            let description = '';
+            if (type === 'web') {
+                title = document.getElementById('websiteName')?.value || 'Fuente web';
+                description = document.getElementById('websiteUrl')?.value || '';
+            } else if (type === 'libro') {
+                title = document.getElementById('bookTitle')?.value || 'Libro';
+                description = document.getElementById('bookAuthor')?.value || '';
+            } else if (type === 'articulo') {
+                title = document.getElementById('articleTitle')?.value || 'Artículo';
+                description = document.getElementById('articleAuthors')?.value || '';
+            } else if (type === 'periodico') {
+                title = document.getElementById('newspaperName')?.value || 'Periódico';
+                description = document.getElementById('country')?.value || '';
+            }
+
+            const container = document.getElementById('sourcesList');
+            const empty = container.querySelector('.empty-list'); if (empty) empty.remove();
+
+            const item = document.createElement('div');
+            item.className = 'list-item';
+            item.innerHTML = `
+                <div class="list-item-content">
+                    <div class="list-item-title">${title}</div>
+                    <div class="list-item-description">${description}</div>
+                </div>
+                <div class="list-item-actions">
+                    <button class="btn-icon" title="Editar">✏</button>
+                    <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+                </div>
+            `;
+            container.appendChild(item);
+            updateListCounts();
+            closeModal('sourceModal');
+        }
+
+        function updateListCounts() {
+            const criteriaCount = document.getElementById('criteriaCount');
+            const sourcesCount = document.getElementById('sourcesCount');
+            const c = document.querySelectorAll('#criteriaList .list-item').length;
+            const s = document.querySelectorAll('#sourcesList .list-item').length;
+            if (criteriaCount) criteriaCount.textContent = `(${c})`;
+            if (sourcesCount) sourcesCount.textContent = `(${s})`;
+        }
+    </script>
