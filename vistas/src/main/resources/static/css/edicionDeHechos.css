@@ -443,3 +443,107 @@ body {
         flex-direction: column;
     }
 }
+
+.solicitud-detalle {
+    margin-top: 2rem;
+    background: #fdfdff;
+    border: 1px solid #e0e3ff;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+/* Encabezado del hecho */
+.hecho-datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.hecho-datos label {
+    font-weight: 600;
+    color: #444;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.hecho-datos input {
+    width: 100%;
+    padding: 0.6rem;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #fff;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.hecho-datos input:focus {
+    border-color: #667eea;
+    outline: none;
+}
+
+/* Datos del hecho en dos columnas */
+.hecho-descripcion {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.hecho-descripcion .column {
+    flex: 1;
+}
+
+.hecho-descripcion label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.hecho-descripcion .textarea {
+    min-height: 150px;
+}
+
+/* Información de solicitud */
+.info-solicitud {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.info-solicitud .form-group {
+    flex: 1;
+}
+
+/* Campo de sugerencia */
+.sugerencia-group {
+    margin-top: 1rem;
+}
+
+.sugerencia-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.sugerencia-group .textarea {
+    min-height: 100px;
+}
+
+/* Botones de acción */
+.form-actions .btn-accept {
+    background: #28a745;
+    color: white;
+}
+
+.form-actions .btn-accept:hover {
+    background: #218838;
+}
+
+.form-actions .btn-accept-suggestion {
+    background: #17a2b8;
+    color: white;
+}
+
+.form-actions .btn-accept-suggestion:hover {
+    background: #138496;
+}

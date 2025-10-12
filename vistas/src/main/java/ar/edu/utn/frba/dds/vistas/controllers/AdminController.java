@@ -83,6 +83,16 @@ public class AdminController {
     return "admin/editarColecciones";
   }
 
+  @GetMapping("/admin/eliminarColeccion")
+  public String eliminarColeccion() {
+    return "admin/eliminarColecciones";
+  }
+
+  @GetMapping("/admin/gestionEdicion")
+  public String gestionEdicion() {
+    return "admin/edicionDeHechos";
+  }
+
   @GetMapping("/admin/gestionEliminacion")
   public String gestionEliminacion() {
     return "admin/eliminacionDeHechos";

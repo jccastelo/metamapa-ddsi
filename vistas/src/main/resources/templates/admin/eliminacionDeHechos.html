@@ -3,111 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Administración - Metamapa</title>
-    <link th:href="@{/css/eliminacionDeHechos.css}" rel="stylesheet" />
+    <title>Administración - Solicitudes de eliminación</title>
+    <link th:href="@{/css/crearColeccion.css}" rel="stylesheet" />
     <link th:href="@{/css/navbar.css}" rel="stylesheet" />
     <link th:href="@{/css/footer.css}" rel="stylesheet" />
     <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
 </head>
 <body>
-    <!-- Header fragment -->
-    <div th:replace="fragments/navbar :: navbar"></div>
 
-    <!-- Main Content -->
-    <div class="main-content">
-        <!-- Sidebar fragment -->
-        <div th:replace="fragments/sidebar :: sidebar"></div>
+<!-- Header fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
 
-        <!-- Content Area -->
-        <main class="content-area">
-            <div class="form-container">
-                <div class="form-card">
-                    <h2>Gestión de eliminación de hechos</h2>
-            
-            <div class="form-group">
-                <label for="listaSolicitudesEdicion">Lista de solicitudes</label>
-                <select id="listaSolicitudesEdicion" class="form-select">
-                    <option value="">Sol1</option>
-                    <option value="sol2">Sol2</option>
-                    <option value="sol3">Sol3</option>
-                    <option value="sol4">Sol4</option>
-                </select>
-            </div>
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Sidebar fragment -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
 
-            <div class="form-group">
-                <label>Datos de la solicitud</label>
-                <div class="two-column">
-                    <div class="column">
-                        <label>Datos del hecho antes</label>
-                        <textarea class="textarea" placeholder="Datos originales del hecho"></textarea>
-                    </div>
-                    <div class="column">
-                        <label>Datos del hecho modificado</label>
-                        <textarea class="textarea" placeholder="Datos modificados propuestos"></textarea>
-                    </div>
-                </div>
-            </div>
+    <!-- Content Area -->
+    <main class="content-area">
+        <div class="form-container">
+            <div class="form-card">
+                <h2>Gestión de solicitudes de eliminación</h2>
 
-            <div class="form-row">
+                <!-- Lista de solicitudes -->
                 <div class="form-group">
-                    <label>Datos del usuario, fecha</label>
-                    <textarea class="textarea" placeholder="Información del solicitante y fecha"></textarea>
+                    <label for="listaSolicitudes">Lista de solicitudes pendientes</label>
+                    <select id="listaSolicitudes" class="form-select">
+                        <option value="">Seleccione una solicitud</option>
+                        <option value="1">Solicitud #1 - Hecho ambiental</option>
+                        <option value="2">Solicitud #2 - Contaminación río</option>
+                        <option value="3">Solicitud #3 - Incidente urbano</option>
+                    </select>
                 </div>
-                <div class="form-group">
-                    <label>Sugerencia</label>
-                    <textarea class="textarea" placeholder="Comentarios adicionales"></textarea>
+
+                <!-- Datos del hecho -->
+                <div id="datosHecho" class="hidden">
+                    <div class="form-group">
+                        <label>ID del hecho</label>
+                        <input type="text" id="hechoId" class="form-input" readonly placeholder="ID del hecho seleccionado">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre del hecho</label>
+                        <input type="text" id="hechoNombre" class="form-input" readonly placeholder="Nombre del hecho seleccionado">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Motivo de la solicitud</label>
+                        <textarea id="motivoEliminacion" class="textarea" readonly placeholder="Motivo de la solicitud"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-primary" id="btnConfirmar">Confirmar eliminación</button>
+                        <button class="btn btn-secondary" id="btnRechazar">Rechazar solicitud</button>
+                    </div>
                 </div>
             </div>
+        </div>
+    </main>
+</div>
 
-            <div class="form-actions">
-                <button class="btn btn-primary">Aceptar</button>
-                <button class="btn btn-secondary">Rechazar</button>
-            </div>
-                </div>
-            </div>
-        </main>
-    </div>
+<!-- Footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
 
- <!-- Footer fragment -->
-    <div th:replace="fragments/footer :: footer"></div>
+<script>
+    // Simulación básica para mostrar los datos al seleccionar una solicitud
+    const lista = document.getElementById("listaSolicitudes");
+    const datosHecho = document.getElementById("datosHecho");
+    const hechoId = document.getElementById("hechoId");
+    const hechoNombre = document.getElementById("hechoNombre");
+    const motivo = document.getElementById("motivoEliminacion");
 
-    <script>
+    lista.addEventListener("change", function() {
+        if (this.value) {
+            datosHecho.classList.remove("hidden");
 
-        // Funcionalidad básica para los botones
-        document.querySelector('.btn-primary').addEventListener('click', function() {
-            alert('Solicitud aceptada');
-        });
+            // Simulación de carga de datos
+            if (this.value === "1") {
+                hechoId.value = "H001";
+                hechoNombre.value = "Contaminación en zona industrial";
+                motivo.value = "El hecho fue duplicado por error en otra fuente.";
+            } else if (this.value === "2") {
+                hechoId.value = "H002";
+                hechoNombre.value = "Derrame químico en el río";
+                motivo.value = "Información verificada como incorrecta.";
+            } else if (this.value === "3") {
+                hechoId.value = "H003";
+                hechoNombre.value = "Incendio urbano";
+                motivo.value = "Registro mal clasificado, pertenece a otro municipio.";
+            }
+        } else {
+            datosHecho.classList.add("hidden");
+        }
+    });
 
-        document.querySelector('.btn-secondary').addEventListener('click', function() {
-            alert('Solicitud rechazada');
-        });
-    </script>
+    // Botones de acción
+    document.getElementById("btnConfirmar").addEventListener("click", () => {
+        alert("Solicitud confirmada: el hecho será eliminado.");
+    });
+
+    document.getElementById("btnRechazar").addEventListener("click", () => {
+        alert("Solicitud rechazada: el hecho se mantiene en la base de datos.");
+    });
+</script>
+
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

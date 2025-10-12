@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Metamapa</title>
+    <link th:href="@{/css/edicionDeHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+</head>
+<body>
+<!-- Header fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Sidebar fragment -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <!-- Content Area -->
+    <main class="content-area">
+        <div class="form-container">
+            <div class="form-card">
+                <h2>Gestión de solicitudes de edición de hechos</h2>
+
+                <!-- Selección de solicitud -->
+                <div class="form-group">
+                    <label for="listaSolicitudes">Solicitudes pendientes</label>
+                    <select id="listaSolicitudes" class="form-select">
+                        <option value="">Seleccione una solicitud</option>
+                        <option value="1">Solicitud #1 - Usuario: jdiaz</option>
+                        <option value="2">Solicitud #2 - Usuario: mrodriguez</option>
+                    </select>
+                </div>
+
+                <!-- Detalle de solicitud -->
+                <div id="detalleSolicitud" class="hidden">
+
+                    <div class="info-block">
+                        <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
+                        <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
+                    </div>
+
+                    <!-- Datos antes / después -->
+                    <div class="form-group">
+                        <label>Datos del hecho</label>
+                        <div class="two-column">
+                            <div class="column hecho-details">
+                                <h4>Antes</h4>
+                                <label>Título:</label> <span id="tituloAntes"></span>
+                                <label>Descripción:</label> <span id="descripcionAntes"></span>
+                                <label>Categoría:</label> <span id="categoriaAntes"></span>
+                                <label>Ubicación:</label>
+                                <span id="ubicacionAntes"></span>
+                                <label>Fecha del acontecimiento:</label> <span id="fechaAntes"></span>
+                            </div>
+                            <div class="column hecho-details">
+                                <h4>Propuesto</h4>
+                                <label>Título:</label> <span id="tituloDespues"></span>
+                                <label>Descripción:</label> <span id="descripcionDespues"></span>
+                                <label>Categoría:</label> <span id="categoriaDespues"></span>
+                                <label>Ubicación:</label>
+                                <span id="ubicacionDespues"></span>
+                                <label>Fecha del acontecimiento:</label> <span id="fechaDespues"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sugerencia -->
+                    <div class="form-group">
+                        <label for="sugerencia">Sugerencia (opcional)</label>
+                        <textarea id="sugerencia" class="textarea" placeholder="Escriba una sugerencia opcional..."></textarea>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="form-actions">
+                        <button class="btn btn-primary">Aceptar</button>
+                        <button class="btn btn-tertiary">Aceptar con sugerencia</button>
+                        <button class="btn btn-secondary">Rechazar</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    const select = document.getElementById("listaSolicitudes");
+    const detalle = document.getElementById("detalleSolicitud");
+
+    select.addEventListener("change", () => {
+        if (select.value === "1") {
+            detalle.classList.remove("hidden");
+            document.getElementById("fechaSolicitud").textContent = "2025-10-12 10:45";
+            document.getElementById("usuarioSolicitud").textContent = "jdiaz";
+
+            document.getElementById("tituloAntes").textContent = "Contaminación en el río Paraná";
+            document.getElementById("descripcionAntes").textContent = "Vertido de desechos industriales detectado.";
+            document.getElementById("categoriaAntes").textContent = "Medio ambiente";
+            document.getElementById("ubicacionAntes").textContent = "Santa Fe, Rosario (lat -32.95, lon -60.65)";
+            document.getElementById("fechaAntes").textContent = "2024-08-11";
+
+            document.getElementById("tituloDespues").textContent = "Contaminación por químicos en el río Paraná";
+            document.getElementById("descripcionDespues").textContent = "Actualización con datos verificados de la Secretaría de Ambiente.";
+            document.getElementById("categoriaDespues").textContent = "Ecología";
+            document.getElementById("ubicacionDespues").textContent = "Santa Fe, Rosario (lat -32.95, lon -60.65)";
+            document.getElementById("fechaDespues").textContent = "2024-08-12";
+        } else if (select.value === "2") {
+            detalle.classList.remove("hidden");
+            document.getElementById("fechaSolicitud").textContent = "2025-10-10 17:20";
+            document.getElementById("usuarioSolicitud").textContent = "mrodriguez";
+
+            document.getElementById("tituloAntes").textContent = "Incendio forestal leve";
+            document.getElementById("descripcionAntes").textContent = "Incendio en zona rural, controlado rápidamente.";
+            document.getElementById("categoriaAntes").textContent = "Desastres naturales";
+            document.getElementById("ubicacionAntes").textContent = "Córdoba, Calamuchita (lat -32.15, lon -64.53)";
+            document.getElementById("fechaAntes").textContent = "2024-09-05";
+
+            document.getElementById("tituloDespues").textContent = "Incendio forestal severo";
+            document.getElementById("descripcionDespues").textContent = "Reclasificación del hecho como severo, basado en informe oficial.";
+            document.getElementById("categoriaDespues").textContent = "Emergencias";
+            document.getElementById("ubicacionDespues").textContent = "Córdoba, Calamuchita (lat -32.15, lon -64.53)";
+            document.getElementById("fechaDespues").textContent = "2024-09-05";
+        } else {
+            detalle.classList.add("hidden");
+        }
+    });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
