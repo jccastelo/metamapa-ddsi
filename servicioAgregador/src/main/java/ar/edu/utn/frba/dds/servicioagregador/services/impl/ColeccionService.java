@@ -231,7 +231,7 @@ public class ColeccionService implements IColeccionService {
 
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
-    try{
+    try {
       ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
       coleccionOutputDTO.setId(coleccion.getId());
       coleccionOutputDTO.setNombre(coleccion.getTitulo());
@@ -240,9 +240,8 @@ public class ColeccionService implements IColeccionService {
       coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
       coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
       return coleccionOutputDTO;
-    }
-    catch (Exception e){
-      throw new RuntimeException("Error obteniendo coleccion");
+    } catch (Exception e) {
+      throw new RuntimeException("Error obteniendo coleccion", e);
     }
   }
 

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.vistas.services;
 import ar.edu.utn.frba.dds.vistas.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
@@ -51,11 +52,11 @@ public class AdminService {
     return this.agregadorApiService.obtenerCategorias();
   }
 
-  public List<ColeccionInputDTO>  obtenerColecciones() {
+  public List<ColeccionDto>  obtenerColecciones() {
     return this.agregadorApiService.obtenerColecciones();
   }
 
-  public ColeccionInputDTO obtenerColeccionById(String id) {
+  public ColeccionDto obtenerColeccionById(String id) {
     return this.agregadorApiService.getColeccionById(id);
   }
 
@@ -63,11 +64,11 @@ public class AdminService {
     this.agregadorApiService.eliminarColeccion(id);
   }
 
-  public ColeccionInputDTO crearColeccion(ColeccionOutputDTO coleccion) {
+  public ColeccionDto crearColeccion(ColeccionDto coleccion) {
     return this.agregadorApiService.crearColeccion(coleccion);
   }
 
-  public ColeccionInputDTO editarColeccion(ColeccionOutputDTO coleccion) {
+  public ColeccionDto editarColeccion(ColeccionDto coleccion) {
     return this.agregadorApiService.editarColeccion(coleccion);
   }
 

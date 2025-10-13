@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 
 import java.util.List;
@@ -29,12 +30,12 @@ public class AgregadorApiService {
 
   }
 
-  public List<ColeccionInputDTO> obtenerColecciones() {
-    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones",  ColeccionInputDTO.class);
+  public List<ColeccionDto> obtenerColecciones() {
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones",  ColeccionDto.class);
   }
 
-  public ColeccionInputDTO getColeccionById(String id) {
-    return this.webApiCallerService.get(urlAgregador + "/colecciones/" + id, ColeccionInputDTO.class);
+  public ColeccionDto getColeccionById(String id) {
+    return this.webApiCallerService.get(urlAgregador + "/colecciones/" + id, ColeccionDto.class);
   }
 
   public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
@@ -45,12 +46,12 @@ public class AgregadorApiService {
     return this.webApiCallerService.getList(urlAgregador + "/categorias", CategoriaDto.class);
   }
 
-  public ColeccionInputDTO crearColeccion(ColeccionOutputDTO coleccion) {
-    return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionInputDTO.class);
+  public ColeccionDto crearColeccion(ColeccionDto coleccion) {
+    return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionDto.class);
   }
 
-  public ColeccionInputDTO editarColeccion(ColeccionOutputDTO coleccion) {
-    return this.webApiCallerService.put(urlAgregador + "colecciones/" + coleccion.getId(), coleccion, ColeccionInputDTO.class);
+  public ColeccionDto editarColeccion(ColeccionDto coleccion) {
+    return this.webApiCallerService.put(urlAgregador + "/colecciones/" + coleccion.getId(), coleccion, ColeccionDto.class);
   }
 
   public void eliminarColeccion(String idColeccion) {

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
@@ -38,7 +39,7 @@ public class HomeController {
   @GetMapping("/visualizarHechos")
   public String visualizarhechos(@RequestParam(required = false) String coleccionId, Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.coleccionService.obtenerColecciones();
+    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
     if (!colecciones.isEmpty()) {
       System.out.println("HAY COLECCIONES");

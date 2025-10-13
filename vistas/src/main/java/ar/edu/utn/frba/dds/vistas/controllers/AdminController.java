@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
@@ -65,14 +66,14 @@ public class AdminController {
     model.addAttribute("proxies", proxies);
     model.addAttribute("categorias", categorias);
 
-    ColeccionOutputDTO coleccion = new ColeccionOutputDTO();
+    ColeccionDto coleccion = new ColeccionDto();
     model.addAttribute("coleccion", coleccion);
 
     return "admin/crearColeccion";
   }
 
   @PostMapping("admin/crearColeccion")
-  public String enviarColeccionCreada(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+  public String enviarColeccionCreada(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
       coleccion.getCriterios().forEach(c -> System.out.println(c.getTipo()));
       this.adminService.crearColeccion(coleccion);
@@ -87,21 +88,30 @@ public class AdminController {
   @GetMapping("/admin/editarColeccion")
   public String editarColeccion(Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
+    List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+    List<ProxyDto> proxies = this.adminService.obtenerProxies();
+    List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
 
     model.addAttribute("colecciones", colecciones);
-    model.addAttribute("coleccion", new ColeccionInputDTO());
+    model.addAttribute("coleccion", new ColeccionDto());
+    model.addAttribute("archivos", archivos);
+    model.addAttribute("proxies", proxies);
+    model.addAttribute("categorias", categorias);
 
     return "admin/editarColecciones";
   }
 
   @GetMapping("/admin/editarColeccion/{id}")
   public String editarColeccionPorId(@PathVariable String id, Model model) {
-    ColeccionInputDTO coleccion = this.adminService.obtenerColeccionById(id);
+
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
+    ColeccionDto coleccion = this.adminService.obtenerColeccionById(id);
     List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
     List<ProxyDto> proxies = this.adminService.obtenerProxies();
     List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
 
+    model.addAttribute("colecciones", colecciones);
     model.addAttribute("coleccion", coleccion);
     model.addAttribute("archivos", archivos);
     model.addAttribute("proxies", proxies);
@@ -111,13 +121,22 @@ public class AdminController {
   }
 
   @PostMapping("/admin/editarColeccion")
-  public String actualizarColeccion(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+  public String actualizarColeccion(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
       this.adminService.editarColeccion(coleccion);
       return "redirect:/admin/editarColeccion";
     } catch (Exception e) {
+      List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
+      List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+      List<ProxyDto> proxies = this.adminService.obtenerProxies();
+      List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
+
       model.addAttribute("error", e.getMessage());
       model.addAttribute("coleccion", coleccion);
+      model.addAttribute("colecciones", colecciones);
+      model.addAttribute("archivos", archivos);
+      model.addAttribute("proxies", proxies);
+      model.addAttribute("categorias", categorias);
       return "admin/editarColecciones";
     }
   }
@@ -125,7 +144,7 @@ public class AdminController {
   @GetMapping("/admin/eliminarColeccion")
   public String eliminarColeccion(Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
 
     model.addAttribute("colecciones", colecciones);
 
