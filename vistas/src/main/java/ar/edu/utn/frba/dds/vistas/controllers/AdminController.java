@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.services.AdminService;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -82,13 +84,57 @@ public class AdminController {
   }
 
   @GetMapping("/admin/editarColeccion")
-  public String editarColeccion() {
+  public String editarColeccion(Model model) {
+
+    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
+
+    model.addAttribute("colecciones", colecciones);
+    model.addAttribute("coleccion", new ColeccionInputDTO());
+
     return "admin/editarColecciones";
   }
 
+  @GetMapping("/admin/editarColeccion/{id}")
+  public String editarColeccionPorId(@PathVariable String id, Model model) {
+    ColeccionInputDTO coleccion = this.adminService.obtenerColeccionById(id);
+    List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+    List<ProxyDto> proxies = this.adminService.obtenerProxies();
+    List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
+
+    model.addAttribute("coleccion", coleccion);
+    model.addAttribute("archivos", archivos);
+    model.addAttribute("proxies", proxies);
+    model.addAttribute("categorias", categorias);
+
+    return "admin/editarColecciones";
+  }
+
+  @PostMapping("/admin/editarColeccion")
+  public String actualizarColeccion(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+    try {
+      this.adminService.editarColeccion(coleccion);
+      return "redirect:/admin/editarColeccion";
+    } catch (Exception e) {
+      model.addAttribute("error", e.getMessage());
+      model.addAttribute("coleccion", coleccion);
+      return "admin/editarColecciones";
+    }
+  }
+
   @GetMapping("/admin/eliminarColeccion")
-  public String eliminarColeccion() {
+  public String eliminarColeccion(Model model) {
+
+    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
+
+    model.addAttribute("colecciones", colecciones);
+
     return "admin/eliminarColecciones";
+  }
+
+  @PostMapping("/admin/eliminarColeccion")
+  public String eliminarColeccionPost(@RequestParam String coleccionId) {
+    this.adminService.eliminarColeccion(coleccionId);
+    return "redirect:/admin/eliminarColeccion?eliminada=true";
   }
 
   @GetMapping("/admin/gestionEdicion")

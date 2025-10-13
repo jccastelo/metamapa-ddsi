@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
+import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.output.EstadoSolicitudOutputDto;
@@ -50,8 +51,24 @@ public class AdminService {
     return this.agregadorApiService.obtenerCategorias();
   }
 
-  public ColeccionOutputDTO crearColeccion(ColeccionOutputDTO coleccion) {
+  public List<ColeccionInputDTO>  obtenerColecciones() {
+    return this.agregadorApiService.obtenerColecciones();
+  }
+
+  public ColeccionInputDTO obtenerColeccionById(String id) {
+    return this.agregadorApiService.getColeccionById(id);
+  }
+
+  public void eliminarColeccion(String id) {
+    this.agregadorApiService.eliminarColeccion(id);
+  }
+
+  public ColeccionInputDTO crearColeccion(ColeccionOutputDTO coleccion) {
     return this.agregadorApiService.crearColeccion(coleccion);
+  }
+
+  public ColeccionInputDTO editarColeccion(ColeccionOutputDTO coleccion) {
+    return this.agregadorApiService.editarColeccion(coleccion);
   }
 
   public List<SolicitudEliminacionInputDto> obtenerSolicitudesPendientes() {

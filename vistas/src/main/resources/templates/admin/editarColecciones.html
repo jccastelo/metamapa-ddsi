@@ -11,190 +11,190 @@
 </head>
 <body>
 
-    <!-- Include navbar fragment -->
-    <div th:replace="fragments/navbar :: navbar"></div>
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
 
-    <div class="container">
-        <!-- Sidebar -->
-        <div th:replace="fragments/sidebar :: sidebar"></div>
+<div class="container">
+    <!-- Sidebar -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
 
-        <!-- Content Area -->
-        <div class="content-area">
-            <div class="form-card">
-                <h2>Menu administrador/Editar colección</h2>
-                
-                <!-- Search Row -->
-                <div class="search-row">
-                    <div class="form-group">
-                        <label>Lista de colecciones</label>
-                        <select class="form-select">
-                            <option>Coleccion1</option>
-                            <option>Sol2</option>
-                            <option>Sol3</option>
-                            <option>Sol4</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <input type="text" class="form-input" placeholder="Búsqueda por nombre">
-                    </div>
-                    <button class="btn btn-secondary btn-small">🔍</button>
+    <!-- Content Area -->
+    <div class="content-area">
+        <div class="form-card">
+            <h2>Menu administrador/Editar colección</h2>
+
+            <!-- Search Row -->
+            <div class="search-row">
+                <div class="form-group">
+                    <label>Lista de colecciones</label>
+                    <select class="form-select">
+                        <option>Coleccion1</option>
+                        <option>Sol2</option>
+                        <option>Sol3</option>
+                        <option>Sol4</option>
+                    </select>
                 </div>
-
-                <!-- Form Fields -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Nombre</label>
-                        <input type="text" class="form-input" value="nombre random textbox editable">
-                    </div>
+                <div class="form-group">
+                    <input type="text" class="form-input" placeholder="Búsqueda por nombre">
                 </div>
+                <button class="btn btn-secondary btn-small">🔍</button>
+            </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Descripción</label>
-                        <textarea class="textarea">nombre random textbox editable</textarea>
-                    </div>
+            <!-- Form Fields -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" class="form-input" value="nombre random textbox editable">
                 </div>
+            </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Algoritmo de consenso</label>
-                        <select class="form-select">
-                            <option>Algoritmo de consenso</option>
-                            <option>Consenso simple</option>
-                            <option>Consenso ponderado</option>
-                            <option>Consenso por mayoría</option>
-                        </select>
-                    </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea class="textarea">nombre random textbox editable</textarea>
                 </div>
+            </div>
 
-                <!-- Lists Section -->
-                <div class="criteria-sources-section">
-                    <div class="criteria-list">
-                        <div class="list-section">
-                            <div class="list-header">
-                                <span class="list-title">Lista de criterios de pertenencia</span>
-                                <span class="list-count">(3)</span>
-                            </div>
-                            <div class="list-container">
-                                <div class="list-item">
-                                    <div class="list-item-content">
-                                        <div class="list-item-title">Criterio ejemplo 1</div>
-                                        <div class="list-item-description">Descripción del criterio</div>
-                                    </div>
-                                    <div class="list-item-actions">
-                                        <button class="btn-icon" title="Editar">✏</button>
-                                        <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                    </div>
-                                </div>
-                                <div class="list-item">
-                                    <div class="list-item-content">
-                                        <div class="list-item-title">Criterio ejemplo 2</div>
-                                        <div class="list-item-description">Otra descripción</div>
-                                    </div>
-                                    <div class="list-item-actions">
-                                        <button class="btn-icon" title="Editar">✏</button>
-                                        <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <button class="btn btn-secondary btn-small">Agregar criterio</button>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Algoritmo de consenso</label>
+                    <select class="form-select">
+                        <option>Algoritmo de consenso</option>
+                        <option>Consenso simple</option>
+                        <option>Consenso ponderado</option>
+                        <option>Consenso por mayoría</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lists Section -->
+            <div class="criteria-sources-section">
+                <div class="criteria-list">
+                    <div class="list-section">
+                        <div class="list-header">
+                            <span class="list-title">Lista de criterios de pertenencia</span>
+                            <span class="list-count">(3)</span>
                         </div>
-
-                        <div class="list-section">
-                            <div class="list-header">
-                                <span class="list-title">Lista de fuentes</span>
-                                <span class="list-count">(3)</span>
-                            </div>
-                            <div class="list-container">
-                                <div class="list-item">
-                                    <div class="list-item-content">
-                                        <div class="list-item-title">Fuente ejemplo 1</div>
-                                        <div class="list-item-description">Tipo: API | Prioridad: Alta</div>
-                                    </div>
-                                    <div class="list-item-actions">
-                                        <button class="btn-icon" title="Editar">✏</button>
-                                        <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                    </div>
+                        <div class="list-container">
+                            <div class="list-item">
+                                <div class="list-item-content">
+                                    <div class="list-item-title">Criterio ejemplo 1</div>
+                                    <div class="list-item-description">Descripción del criterio</div>
                                 </div>
-                                <div class="list-item">
-                                    <div class="list-item-content">
-                                        <div class="list-item-title">Fuente ejemplo 2</div>
-                                        <div class="list-item-description">Tipo: CSV | Prioridad: Media</div>
-                                    </div>
-                                    <div class="list-item-actions">
-                                        <button class="btn-icon" title="Editar">✏</button>
-                                        <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                    </div>
+                                <div class="list-item-actions">
+                                    <button class="btn-icon" title="Editar">✏</button>
+                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
                                 </div>
                             </div>
-                            <button class="btn btn-secondary btn-small">Agregar fuente</button>
+                            <div class="list-item">
+                                <div class="list-item-content">
+                                    <div class="list-item-title">Criterio ejemplo 2</div>
+                                    <div class="list-item-description">Otra descripción</div>
+                                </div>
+                                <div class="list-item-actions">
+                                    <button class="btn-icon" title="Editar">✏</button>
+                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
+                                </div>
+                            </div>
                         </div>
+                        <button class="btn btn-secondary btn-small">Agregar criterio</button>
+                    </div>
+
+                    <div class="list-section">
+                        <div class="list-header">
+                            <span class="list-title">Lista de fuentes</span>
+                            <span class="list-count">(3)</span>
+                        </div>
+                        <div class="list-container">
+                            <div class="list-item">
+                                <div class="list-item-content">
+                                    <div class="list-item-title">Fuente ejemplo 1</div>
+                                    <div class="list-item-description">Tipo: API | Prioridad: Alta</div>
+                                </div>
+                                <div class="list-item-actions">
+                                    <button class="btn-icon" title="Editar">✏</button>
+                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div class="list-item-content">
+                                    <div class="list-item-title">Fuente ejemplo 2</div>
+                                    <div class="list-item-description">Tipo: CSV | Prioridad: Media</div>
+                                </div>
+                                <div class="list-item-actions">
+                                    <button class="btn-icon" title="Editar">✏</button>
+                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary btn-small">Agregar fuente</button>
                     </div>
                 </div>
+            </div>
 
-                <!-- Actions -->
-                <div class="form-actions">
-                    <button class="btn btn-primary">Aplicar cambios</button>
-                </div>
+            <!-- Actions -->
+            <div class="form-actions">
+                <button class="btn btn-primary">Aplicar cambios</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Include footer fragment -->
-    <div th:replace="fragments/footer :: footer"></div>
+<!-- Include footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
 
-    <script>
+<script>
 
-        // Button functionality
-        document.querySelectorAll('.btn').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                if (this.textContent === 'Agregar criterio') {
-                    alert('Función: Agregar criterio');
-                } else if (this.textContent === 'Agregar fuente') {
-                    alert('Función: Agregar fuente');
-                } else if (this.textContent === 'Aplicar cambios') {
-                    alert('Cambios aplicados exitosamente');
-                } else if (this.textContent === '🔍') {
-                    const searchInput = document.querySelector('input[placeholder="Búsqueda por nombre"]');
-                    alert('Buscando: ' + searchInput.value);
-                }
-            });
-        });
+    // Button functionality
+    document.querySelectorAll('.btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
 
-        // Icon button functionality
-        document.querySelectorAll('.btn-icon').forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.stopPropagation();
-                
-                if (this.textContent === '✏') {
-                    alert('Editar elemento');
-                } else if (this.textContent === '🗑') {
-                    if (confirm('¿Está seguro de que desea eliminar este elemento?')) {
-                        this.closest('.list-item').remove();
-                        // Actualizar contador
-                        updateListCounts();
-                    }
-                }
-            });
-        });
-
-        // Update list counts
-        function updateListCounts() {
-            document.querySelectorAll('.list-section').forEach(section => {
-                const count = section.querySelectorAll('.list-item').length;
-                const countElement = section.querySelector('.list-count');
-                if (countElement) countElement.textContent = `(${count})`;
-            });
-        }
-
-        // Search functionality
-        document.querySelector('input[placeholder="Búsqueda por nombre"]').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                alert('Buscando: ' + this.value);
+            if (this.textContent === 'Agregar criterio') {
+                alert('Función: Agregar criterio');
+            } else if (this.textContent === 'Agregar fuente') {
+                alert('Función: Agregar fuente');
+            } else if (this.textContent === 'Aplicar cambios') {
+                alert('Cambios aplicados exitosamente');
+            } else if (this.textContent === '🔍') {
+                const searchInput = document.querySelector('input[placeholder="Búsqueda por nombre"]');
+                alert('Buscando: ' + searchInput.value);
             }
         });
-    </script>
+    });
+
+    // Icon button functionality
+    document.querySelectorAll('.btn-icon').forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.stopPropagation();
+
+            if (this.textContent === '✏') {
+                alert('Editar elemento');
+            } else if (this.textContent === '🗑') {
+                if (confirm('¿Está seguro de que desea eliminar este elemento?')) {
+                    this.closest('.list-item').remove();
+                    // Actualizar contador
+                    updateListCounts();
+                }
+            }
+        });
+    });
+
+    // Update list counts
+    function updateListCounts() {
+        document.querySelectorAll('.list-section').forEach(section => {
+            const count = section.querySelectorAll('.list-item').length;
+            const countElement = section.querySelector('.list-count');
+            if (countElement) countElement.textContent = `(${count})`;
+        });
+    }
+
+    // Search functionality
+    document.querySelector('input[placeholder="Búsqueda por nombre"]').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            alert('Buscando: ' + this.value);
+        }
+    });
+</script>
 </body>
 </html>

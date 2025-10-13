@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.vistas.dtos.input;
 
 import ar.edu.utn.frba.dds.vistas.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
+
+import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
 
@@ -10,7 +12,7 @@ public class ColeccionInputDTO {
   private String id;
   private String nombre;
   private String descripcion;
-  private List<CriterioPertenenciaDTO> criterios;
-  private List<FuenteDTO> fuentes;
+  private List<CriterioPertenenciaDTO> criterios = new ArrayList<>();
+  private List<FuenteDTO> fuentes = new ArrayList<>();
   private String algoritmoConsenso;
 }

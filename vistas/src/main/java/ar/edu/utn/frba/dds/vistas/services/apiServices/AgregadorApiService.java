@@ -33,6 +33,10 @@ public class AgregadorApiService {
     return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones",  ColeccionInputDTO.class);
   }
 
+  public ColeccionInputDTO getColeccionById(String id) {
+    return this.webApiCallerService.get(urlAgregador + "/colecciones/" + id, ColeccionInputDTO.class);
+  }
+
   public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
     return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
   }
@@ -41,8 +45,16 @@ public class AgregadorApiService {
     return this.webApiCallerService.getList(urlAgregador + "/categorias", CategoriaDto.class);
   }
 
-  public ColeccionOutputDTO crearColeccion(ColeccionOutputDTO coleccion) {
-    return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionOutputDTO.class);
+  public ColeccionInputDTO crearColeccion(ColeccionOutputDTO coleccion) {
+    return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionInputDTO.class);
+  }
+
+  public ColeccionInputDTO editarColeccion(ColeccionOutputDTO coleccion) {
+    return this.webApiCallerService.put(urlAgregador + "colecciones/" + coleccion.getId(), coleccion, ColeccionInputDTO.class);
+  }
+
+  public void eliminarColeccion(String idColeccion) {
+    this.webApiCallerService.delete(urlAgregador + "/colecciones/" + idColeccion);
   }
 
   public List<SolicitudEliminacionInputDto> obtenerSolicitudesEliminacionPendientes() {

@@ -47,6 +47,11 @@ public class ColeccionController {
     return this.coleccionService.obtenerTodasLasColecciones();
   }
 
+  @GetMapping("/{coleccionId}")
+  public ColeccionOutputDTO getColeccion(@PathVariable("coleccionId") String coleccionId) {
+    return this.coleccionService.obtenerColeccionPorId(coleccionId);
+  }
+
   @DeleteMapping("/{coleccionId}")
   public void borrarColeccion(@PathVariable String coleccionId) {
     this.coleccionService.borrarColeccion(coleccionId);

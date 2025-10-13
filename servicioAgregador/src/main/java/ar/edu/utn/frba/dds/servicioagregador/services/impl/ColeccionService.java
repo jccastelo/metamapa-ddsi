@@ -51,7 +51,9 @@ import ar.edu.utn.frba.dds.servicioagregador.services.IColeccionService;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
 import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 
@@ -154,6 +156,8 @@ public class ColeccionService implements IColeccionService {
         .collect(Collectors.toList());
   }
 
+  @Transactional
+  @Modifying
   public void borrarColeccion(String coleccionId) {
     this.coleccionRepository.deleteColeccionById(coleccionId);
   }

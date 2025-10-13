@@ -26,27 +26,30 @@
         <div class="form-card">
           <h2>Menu administrador/Eliminar colección</h2>
 
-          <div class="form-row">
-            <div class="form-group">
-              <label>Lista de colecciones</label>
-              <select class="form-select">
-                <option>Colección1</option>
-                <option>Colección2</option>
-                <option>Colección3</option>
-                <option>Colección4</option>
-              </select>
+          <form th:action="@{/admin/eliminarColeccion}" method="post">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Lista de colecciones</label>
+                <select class="form-select" name="coleccionId" required>
+                  <option value="">Seleccione una coleccion</option>
+                  <option th:each="coleccion : ${colecciones}"
+                          th:value="${coleccion.id}"
+                          th:text="'Colección: ' + ${coleccion.nombre}">
+                  </option>
+                </select>
+              </div>
             </div>
-          </div>
 
-          <div class="form-group">
-            <label>Datos de la colección</label>
-            <textarea class="textarea" placeholder="Información detallada de la colección seleccionada" readonly></textarea>
-          </div>
-
-          <div class="form-actions">
-            <button class="btn btn-primary" style="background: #dc3545;" onmouseover="this.style.background='#c82333'" onmouseout="this.style.background='#dc3545'">Eliminar colección</button>
-            <button class="btn btn-secondary">Cancelar</button>
-          </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary"
+                      style="background: #dc3545;"
+                      onmouseover="this.style.background='#c82333'"
+                      onmouseout="this.style.background='#dc3545'">
+                Eliminar colección
+              </button>
+              <a href="/admin/eliminarColeccion" class="btn btn-secondary">Cancelar</a>
+            </div>
+          </form>
         </div>
       </div>
 
