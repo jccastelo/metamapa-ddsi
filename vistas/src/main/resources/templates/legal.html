@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Legales</title>
+    <link th:href="@{/css/legal.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legales - Metamapa</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <svg width="30" height="30" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/>
+                </svg>
+                Metamapa
+            </a>
+            <a href="/" class="back-button">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+                Volver al inicio
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="legal-hero">
+        <h1>Información Legal</h1>
+        <p>Términos, condiciones y políticas de Metamapa</p>
+    </section>
+
+    <!-- Main Content -->
+    <main class="legal-container">
+        <!-- Tabs -->
+        <div class="legal-tabs">
+            <button class="tab-button active" onclick="switchTab('terminos')">Términos y Condiciones</button>
+            <button class="tab-button" onclick="switchTab('privacidad')">Política de Privacidad</button>
+            <button class="tab-button" onclick="switchTab('cookies')">Política de Cookies</button>
+        </div>
+
+        <!-- Content -->
+        <div class="legal-content">
+            <!-- Términos y Condiciones -->
+            <div id="terminos" class="tab-panel active">
+                <h2>Términos y Condiciones de Uso</h2>
+                <p><strong>Última actualización:</strong> Octubre 2025</p>
+
+                <h3>1. Aceptación de los Términos</h3>
+                <p>Al acceder y utilizar la plataforma Metamapa, usted acepta cumplir con estos Términos y Condiciones. Si no está de acuerdo con alguna parte de estos términos, no debe utilizar nuestros servicios.</p>
+
+                <h3>2. Descripción del Servicio</h3>
+                <p>Metamapa es una plataforma abierta que permite a comunidades y organizaciones reportar y visualizar eventos e incidentes en tiempo real mediante mapas interactivos. Nuestro servicio incluye:</p>
+                <ul>
+                    <li>Visualización de datos geográficos en tiempo real</li>
+                    <li>Reportes de incidentes por parte de usuarios verificados</li>
+                    <li>Análisis de patrones de eventos</li>
+                    <li>Herramientas de colaboración comunitaria</li>
+                </ul>
+
+                <h3>3. Registro y Cuenta de Usuario</h3>
+                <p>Para utilizar ciertas funcionalidades de Metamapa, es necesario crear una cuenta. Usted se compromete a:</p>
+                <ul>
+                    <li>Proporcionar información precisa y actualizada</li>
+                    <li>Mantener la confidencialidad de su contraseña</li>
+                    <li>Notificar inmediatamente cualquier uso no autorizado de su cuenta</li>
+                    <li>Ser responsable de todas las actividades realizadas bajo su cuenta</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <strong>Importante:</strong> Metamapa se reserva el derecho de suspender o cancelar cuentas que violen estos términos o realicen actividades fraudulentas.
+                </div>
+
+                <h3>4. Uso Aceptable</h3>
+                <p>Al utilizar Metamapa, usted se compromete a NO:</p>
+                <ul>
+                    <li>Publicar información falsa, engañosa o difamatoria</li>
+                    <li>Violar derechos de propiedad intelectual de terceros</li>
+                    <li>Utilizar la plataforma para actividades ilegales</li>
+                    <li>Intentar acceder a áreas restringidas del sistema</li>
+                    <li>Interferir con el funcionamiento normal de la plataforma</li>
+                    <li>Publicar contenido que incite al odio, violencia o discriminación</li>
+                </ul>
+
+                <h3>5. Contenido del Usuario</h3>
+                <p>Usted conserva todos los derechos sobre el contenido que publique en Metamapa. Sin embargo, al publicar contenido, nos otorga una licencia mundial, no exclusiva y libre de regalías para usar, reproducir y distribuir dicho contenido en relación con nuestros servicios.</p>
+
+                <h3>6. Privacidad y Protección de Datos</h3>
+                <p>El tratamiento de sus datos personales se rige por nuestra Política de Privacidad. Al utilizar Metamapa, usted consiente el procesamiento de sus datos según lo establecido en dicha política.</p>
+
+                <h3>7. Propiedad Intelectual</h3>
+                <p>Todos los derechos de propiedad intelectual relacionados con Metamapa, incluyendo software, diseño, logotipos y contenido, son propiedad de Metamapa o sus licenciantes.</p>
+
+                <h3>8. Limitación de Responsabilidad</h3>
+                <p>Metamapa se proporciona "tal cual" sin garantías de ningún tipo. No nos hacemos responsables de:</p>
+                <ul>
+                    <li>La exactitud, integridad o actualidad de la información publicada por usuarios</li>
+                    <li>Daños derivados del uso o imposibilidad de usar la plataforma</li>
+                    <li>Interrupciones del servicio por mantenimiento o causas de fuerza mayor</li>
+                    <li>Pérdida de datos o información</li>
+                </ul>
+
+                <h3>9. Modificaciones del Servicio</h3>
+                <p>Metamapa se reserva el derecho de modificar, suspender o discontinuar cualquier aspecto del servicio en cualquier momento, con o sin previo aviso.</p>
+
+                <h3>10. Ley Aplicable</h3>
+                <p>Estos Términos y Condiciones se rigen por las leyes de Argentina. Cualquier disputa será sometida a la jurisdicción exclusiva de los tribunales de Buenos Aires.</p>
+
+                <h3>11. Contacto</h3>
+                <p>Para cualquier consulta sobre estos Términos y Condiciones, puede contactarnos:</p>
+                <div class="contact-info">
+                    <h3>Información de Contacto</h3>
+                    <p><strong>Email:</strong> <a href="mailto:legal@metamapa.com">legal@metamapa.com</a></p>
+                    <p><strong>Dirección:</strong> Buenos Aires, Argentina</p>
+                </div>
+            </div>
+
+            <!-- Política de Privacidad -->
+            <div id="privacidad" class="tab-panel">
+                <h2>Política de Privacidad</h2>
+                <p><strong>Última actualización:</strong> Octubre 2025</p>
+
+                <h3>1. Introducción</h3>
+                <p>En Metamapa, la privacidad de nuestros usuarios es fundamental. Esta Política de Privacidad explica cómo recopilamos, usamos, compartimos y protegemos su información personal.</p>
+
+                <div class="highlight-box">
+                    <strong>Compromiso de Privacidad:</strong> Utilizamos un sistema descentralizado que prioriza la protección de sus datos personales y su privacidad.
+                </div>
+
+                <h3>2. Información que Recopilamos</h3>
+                <p><strong>Información proporcionada por el usuario:</strong></p>
+                <ul>
+                    <li>Datos de registro (nombre de usuario, email, contraseña)</li>
+                    <li>Información de perfil</li>
+                    <li>Contenido publicado (reportes, comentarios, imágenes)</li>
+                    <li>Comunicaciones con nuestro equipo de soporte</li>
+                </ul>
+
+                <p><strong>Información recopilada automáticamente:</strong></p>
+                <ul>
+                    <li>Datos de ubicación (cuando reporta un incidente)</li>
+                    <li>Información del dispositivo (tipo, sistema operativo)</li>
+                    <li>Datos de uso (páginas visitadas, tiempo de uso)</li>
+                    <li>Dirección IP y datos de navegación</li>
+                    <li>Cookies y tecnologías similares</li>
+                </ul>
+
+                <h3>3. Cómo Usamos su Información</h3>
+                <p>Utilizamos sus datos para:</p>
+                <ul>
+                    <li>Proporcionar y mejorar nuestros servicios</li>
+                    <li>Verificar identidades y prevenir fraudes</li>
+                    <li>Personalizar su experiencia en la plataforma</li>
+                    <li>Comunicarnos con usted sobre actualizaciones y novedades</li>
+                    <li>Analizar el uso de la plataforma para mejoras</li>
+                    <li>Cumplir con obligaciones legales</li>
+                </ul>
+
+                <h3>4. Base Legal para el Procesamiento</h3>
+                <p>Procesamos sus datos personales basándonos en:</p>
+                <ul>
+                    <li><strong>Consentimiento:</strong> Cuando usted acepta nuestros términos</li>
+                    <li><strong>Ejecución del contrato:</strong> Para proporcionar nuestros servicios</li>
+                    <li><strong>Interés legítimo:</strong> Para mejorar y proteger nuestra plataforma</li>
+                    <li><strong>Obligación legal:</strong> Cuando la ley lo requiera</li>
+                </ul>
+
+                <h3>5. Compartir Información</h3>
+                <p>No vendemos sus datos personales. Podemos compartir información con:</p>
+                <ul>
+                    <li><strong>Otros usuarios:</strong> La información que usted hace pública en reportes</li>
+                    <li><strong>Proveedores de servicios:</strong> Que nos ayudan a operar la plataforma</li>
+                    <li><strong>Autoridades:</strong> Cuando sea legalmente requerido</li>
+                    <li><strong>Terceros:</strong> Solo con su consentimiento explícito</li>
+                </ul>
+
+                <h3>6. Sistema Descentralizado</h3>
+                <p>Metamapa utiliza tecnología descentralizada para:</p>
+                <ul>
+                    <li>Minimizar la recopilación de datos centralizados</li>
+                    <li>Aumentar la seguridad de la información</li>
+                    <li>Dar mayor control a los usuarios sobre sus datos</li>
+                    <li>Reducir riesgos de brechas de seguridad masivas</li>
+                </ul>
+
+                <h3>7. Seguridad de los Datos</h3>
+                <p>Implementamos medidas de seguridad técnicas y organizativas para proteger sus datos:</p>
+                <ul>
+                    <li>Encriptación de datos en tránsito y en reposo</li>
+                    <li>Autenticación de dos factores</li>
+                    <li>Monitoreo continuo de seguridad</li>
+                    <li>Acceso limitado a datos personales</li>
+                    <li>Auditorías de seguridad regulares</li>
+                </ul>
+
+                <h3>8. Retención de Datos</h3>
+                <p>Conservamos sus datos personales solo durante el tiempo necesario para los fines descritos en esta política, o según lo requiera la ley.</p>
+
+                <h3>9. Sus Derechos</h3>
+                <p>Usted tiene derecho a:</p>
+                <ul>
+                    <li><strong>Acceso:</strong> Solicitar una copia de sus datos personales</li>
+                    <li><strong>Rectificación:</strong> Corregir datos inexactos</li>
+                    <li><strong>Eliminación:</strong> Solicitar la eliminación de sus datos</li>
+                    <li><strong>Portabilidad:</strong> Recibir sus datos en formato estructurado</li>
+                    <li><strong>Oposición:</strong> Oponerse al procesamiento de sus datos</li>
+                    <li><strong>Retirar consentimiento:</strong> En cualquier momento</li>
+                </ul>
+
+                <h3>10. Cookies</h3>
+                <p>Utilizamos cookies para mejorar su experiencia. Consulte nuestra Política de Cookies para más información.</p>
+
+                <h3>11. Cambios en la Política</h3>
+                <p>Podemos actualizar esta política periódicamente. Le notificaremos de cambios significativos por email o mediante aviso en la plataforma.</p>
+
+                <div class="contact-info">
+                    <h3>Contacto sobre Privacidad</h3>
+                    <p><strong>Email:</strong> <a href="mailto:privacidad@metamapa.com">privacidad@metamapa.com</a></p>
+                    <p><strong>Delegado de Protección de Datos:</strong> <a href="mailto:dpo@metamapa.com">dpo@metamapa.com</a></p>
+                </div>
+            </div>
+
+            <!-- Política de Cookies -->
+            <div id="cookies" class="tab-panel">
+                <h2>Política de Cookies</h2>
+                <p><strong>Última actualización:</strong> Octubre 2025</p>
+
+                <h3>1. ¿Qué son las Cookies?</h3>
+                <p>Las cookies son pequeños archivos de texto que se almacenan en su dispositivo cuando visita un sitio web. Nos ayudan a mejorar su experiencia y proporcionar funcionalidades personalizadas.</p>
+
+                <h3>2. Tipos de Cookies que Utilizamos</h3>
+                
+                <p><strong>Cookies Esenciales (Obligatorias)</strong></p>
+                <p>Son necesarias para el funcionamiento básico de la plataforma:</p>
+                <ul>
+                    <li>Cookies de sesión</li>
+                    <li>Cookies de autenticación</li>
+                    <li>Cookies de seguridad</li>
+                </ul>
+
+                <p><strong>Cookies Funcionales</strong></p>
+                <p>Mejoran la funcionalidad y personalización:</p>
+                <ul>
+                    <li>Preferencias de idioma</li>
+                    <li>Configuraciones de visualización</li>
+                    <li>Recordar información de inicio de sesión</li>
+                </ul>
+
+                <p><strong>Cookies Analíticas</strong></p>
+                <p>Nos ayudan a entender cómo se usa la plataforma:</p>
+                <ul>
+                    <li>Google Analytics</li>
+                    <li>Análisis de comportamiento de usuario</li>
+                    <li>Métricas de rendimiento</li>
+                </ul>
+
+                <p><strong>Cookies de Marketing (Opcionales)</strong></p>
+                <p>Utilizadas para publicidad y marketing dirigido:</p>
+                <ul>
+                    <li>Seguimiento de conversiones</li>
+                    <li>Publicidad personalizada</li>
+                    <li>Remarketing</li>
+                </ul>
+
+                <h3>3. Duración de las Cookies</h3>
+                <p><strong>Cookies de Sesión:</strong> Se eliminan cuando cierra su navegador</p>
+                <p><strong>Cookies Persistentes:</strong> Permanecen en su dispositivo por un período determinado (hasta 12 meses)</p>
+
+                <h3>4. Cookies de Terceros</h3>
+                <p>Algunos servicios externos que utilizamos pueden establecer sus propias cookies:</p>
+                <ul>
+                    <li>Google Analytics: Análisis de tráfico</li>
+                    <li>Mapbox/OpenStreetMap: Visualización de mapas</li>
+                    <li>Redes sociales: Integración de contenido social</li>
+                </ul>
+
+                <h3>5. Control de Cookies</h3>
+                <p>Usted puede controlar y gestionar las cookies de varias formas:</p>
+
+                <div class="highlight-box">
+                    <strong>Panel de Preferencias de Cookies:</strong> Puede configurar sus preferencias de cookies en cualquier momento desde la configuración de su cuenta.
+                </div>
+
+                <p><strong>Configuración del Navegador:</strong></p>
+                <ul>
+                    <li>Chrome: Configuración > Privacidad y seguridad > Cookies</li>
+                    <li>Firefox: Opciones > Privacidad y seguridad</li>
+                    <li>Safari: Preferencias > Privacidad</li>
+                    <li>Edge: Configuración > Cookies y permisos del sitio</li>
+                </ul>
+
+                <h3>6. Consecuencias de Rechazar Cookies</h3>
+                <p>Si rechaza las cookies no esenciales, algunas funcionalidades pueden verse afectadas:</p>
+                <ul>
+                    <li>Necesitará iniciar sesión cada vez que visite el sitio</li>
+                    <li>No se guardarán sus preferencias personales</li>
+                    <li>Algunas características interactivas pueden no funcionar correctamente</li>
+                </ul>
+
+                <h3>7. Actualizaciones de Esta Política</h3>
+                <p>Podemos actualizar esta Política de Cookies periódicamente para reflejar cambios en las tecnologías o regulaciones aplicables.</p>
+
+                <h3>8. Más Información</h3>
+                <p>Para obtener más información sobre cookies y cómo funcionan, puede visitar:</p>
+                <ul>
+                    <li><a href="https://www.aboutcookies.org" target="_blank" style="color: #667eea;">aboutcookies.org</a></li>
+                    <li><a href="https://www.allaboutcookies.org" target="_blank" style="color: #667eea;">allaboutcookies.org</a></li>
+                </ul>
+
+                <div class="contact-info">
+                    <h3>Consultas sobre Cookies</h3>
+                    <p>Si tiene preguntas sobre nuestra Política de Cookies:</p>
+                    <p><strong>Email:</strong> <a href="mailto:cookies@metamapa.com">cookies@metamapa.com</a></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-links">
+                <a href="/">Inicio</a>
+                <a href="#terminos" onclick="switchTab('terminos')">Términos</a>
+                <a href="#privacidad" onclick="switchTab('privacidad')">Privacidad</a>
+                <a href="#cookies" onclick="switchTab('cookies')">Cookies</a>
+                <a href="#contacto">Contacto</a>
+            </div>
+            <p>© 2025 Metamapa. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script>
+        function switchTab(tabId) {
+            // Ocultar todos los paneles
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Desactivar todos los botones
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // Mostrar el panel seleccionado
+            document.getElementById(tabId).classList.add('active');
+
+            // Activar el botón correspondiente
+            event.target.classList.add('active');
+
+            // Scroll suave al contenido
+            document.querySelector('.legal-content').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        // Scroll suave para enlaces del footer
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#') {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
