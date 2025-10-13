@@ -27,11 +27,12 @@
             <div class="search-row">
                 <div class="form-group">
                     <label>Lista de colecciones</label>
-                    <select class="form-select">
-                        <option>Coleccion1</option>
-                        <option>Sol2</option>
-                        <option>Sol3</option>
-                        <option>Sol4</option>
+                    <select class="form-select" name="coleccionId" required>
+                        <option value="">Seleccione una coleccion</option>
+                        <option th:each="coleccion : ${colecciones}"
+                                th:value="${coleccion.id}"
+                                th:text="'Colección: ' + ${coleccion.nombre}">
+                        </option>
                     </select>
                 </div>
                 <div class="form-group">

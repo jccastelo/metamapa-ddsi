@@ -74,6 +74,7 @@ public class AdminController {
   @PostMapping("admin/crearColeccion")
   public String enviarColeccionCreada(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
     try {
+      coleccion.getCriterios().forEach(c -> System.out.println(c.getTipo()));
       this.adminService.crearColeccion(coleccion);
       return "redirect:/admin/crearColeccion";
     } catch (Exception e) {
