@@ -82,7 +82,10 @@ public class ColeccionController {
           : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
     }
   }
-
+  @GetMapping("/{coleccionId}/etiquetas")
+  public List<String> getEtiquetas(@PathVariable String coleccionId){
+    return coleccionService.obtenerEtiquetas(coleccionId);
+  }
   private boolean hayFiltros(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoria() != null)
         || (filtrosDto.getEtiquetasId() != null)

@@ -231,6 +231,9 @@ public class ColeccionService implements IColeccionService {
     return filtro;
   }
 
+  public List<String> obtenerEtiquetas(String idColeccion){
+    return etiquetaRepository.obtenerEtiquetasPorColeccion(idColeccion);
+  }
 
 
   // COLECCION -> OUTPUT DTO

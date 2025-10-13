@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.output.EstadoSolicitudOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -45,6 +46,9 @@ public class AgregadorApiService {
     return this.webApiCallerService.getList(urlAgregador + "/categorias", CategoriaDto.class);
   }
 
+  public List<String> obtenerEtiquetas(String idColeccion){
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/etiquetas", String.class);
+  }
   public ColeccionInputDTO crearColeccion(ColeccionOutputDTO coleccion) {
     return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionInputDTO.class);
   }
