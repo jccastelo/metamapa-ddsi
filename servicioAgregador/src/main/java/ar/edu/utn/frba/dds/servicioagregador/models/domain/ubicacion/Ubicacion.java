@@ -60,8 +60,21 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
-  }
+    //return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
+
+    boolean cumple = false;
+
+    if (this.provincia != null && otraUbicacion.getProvincia() != null) {
+      cumple = this.provincia.equals(otraUbicacion.getProvincia());
+    }
+
+    if (this.localidad != null && otraUbicacion.getLocalidad() != null) {
+      cumple = this.localidad.equals(otraUbicacion.getLocalidad());
+    }
+
+    return cumple;
+
+    }
 
 
 

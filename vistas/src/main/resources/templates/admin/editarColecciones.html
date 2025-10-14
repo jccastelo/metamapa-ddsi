@@ -3,198 +3,399 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu administrador/Editar coleccion</title>
-    <link th:href="@{/css/editarColecciones.css}" rel="stylesheet" />
+    <title>Editar Colección - Metamapa</title>
+    <link th:href="@{/css/crearColeccion.css}" rel="stylesheet" />
     <link th:href="@{/css/navbar.css}" rel="stylesheet" />
     <link th:href="@{/css/footer.css}" rel="stylesheet" />
     <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
 </head>
 <body>
-
-<!-- Include navbar fragment -->
 <div th:replace="fragments/navbar :: navbar"></div>
-
-<div class="container">
-    <!-- Sidebar -->
+<div class="main-content">
     <div th:replace="fragments/sidebar :: sidebar"></div>
-
-    <!-- Content Area -->
-    <div class="content-area">
-        <div class="form-card">
-            <h2>Menu administrador/Editar colección</h2>
-
-            <!-- Search Row -->
-            <div class="search-row">
+    <main class="content-area">
+        <div class="form-container" id="editarColeccion">
+            <div class="form-card">
+                <h2>Editar colección</h2>
+                <!-- Selector de Colecciones -->
                 <div class="form-group">
                     <label>Lista de colecciones</label>
-                    <select class="form-select">
-                        <option>Coleccion1</option>
-                        <option>Sol2</option>
-                        <option>Sol3</option>
-                        <option>Sol4</option>
+                    <select id="coleccionSelect" class="form-select" name="coleccionId" required onchange="seleccionarColeccion(this)">
+                        <option value="">Seleccione una colección</option>
+                        <option th:each="coleccionItem : ${colecciones}"
+                                th:value="${coleccionItem.id}"
+                                th:text="${coleccionItem.nombre}"
+                                th:selected="${coleccionItem.id} == ${coleccion.id}">
+                        </option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <input type="text" class="form-input" placeholder="Búsqueda por nombre">
-                </div>
-                <button class="btn btn-secondary btn-small">🔍</button>
-            </div>
-
-            <!-- Form Fields -->
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Nombre</label>
-                    <input type="text" class="form-input" value="nombre random textbox editable">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Descripción</label>
-                    <textarea class="textarea">nombre random textbox editable</textarea>
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Algoritmo de consenso</label>
-                    <select class="form-select">
-                        <option>Algoritmo de consenso</option>
-                        <option>Consenso simple</option>
-                        <option>Consenso ponderado</option>
-                        <option>Consenso por mayoría</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Lists Section -->
-            <div class="criteria-sources-section">
-                <div class="criteria-list">
+                <form th:action="@{/admin/editarColeccion}" th:object="${coleccion}" method="post" id="editCollectionForm">
+                    <input type="hidden" th:field="*{id}" />
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nombre</label>
+                            <input type="text" th:field="*{nombre}" class="form-input" placeholder="Nombre de la colección" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Descripción</label>
+                            <input type="text" th:field="*{descripcion}" class="textarea" placeholder="Descripción de la colección" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Algoritmo de consenso</label>
+                            <select th:field="*{algoritmoConsenso}" class="form-select" required>
+                                <option value="">Algoritmo de consenso</option>
+                                <option value="absoluta">Consenso absoluta</option>
+                                <option value="multiples_menciones">Consenso multiples menciones</option>
+                                <option value="mayoria_simple">Consenso mayoría simple</option>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- Criterios -->
                     <div class="list-section">
                         <div class="list-header">
                             <span class="list-title">Lista de criterios de pertenencia</span>
-                            <span class="list-count">(3)</span>
+                            <span class="list-count" id="criteriaCount">(0)</span>
                         </div>
-                        <div class="list-container">
-                            <div class="list-item">
+                        <div class="list-container" id="criteriaList">
+                            <div th:if="${#lists.isEmpty(coleccion.criterios)}" class="empty-list">No hay criterios agregados</div>
+                            <div th:each="criterio : ${coleccion.criterios}" class="list-item" th:attr="data-tipo=${criterio.tipo},
+                                                                                                         data-fecha-inicial=${criterio.fechaInicial},
+                                                                                                         data-fecha-final=${criterio.fechaFinal},
+                                                                                                         data-pais=${criterio.pais},
+                                                                                                         data-provincia=${criterio.provincia},
+                                                                                                         data-localidad=${criterio.localidad},
+                                                                                                         data-categoria=${criterio.categoria}">
                                 <div class="list-item-content">
-                                    <div class="list-item-title">Criterio ejemplo 1</div>
-                                    <div class="list-item-description">Descripción del criterio</div>
+                                    <div class="list-item-title" th:text="${criterio.tipo == 'fecha' ? 'Fecha: ' + criterio.fechaInicial + ' a ' + criterio.fechaFinal
+                                            : criterio.tipo == 'ubicacion' ? 'Ubicación: ' + criterio.provincia + ', ' + criterio.localidad
+                                            : 'Categoría: ' + criterio.categoria}"></div>
                                 </div>
                                 <div class="list-item-actions">
-                                    <button class="btn-icon" title="Editar">✏</button>
-                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                </div>
-                            </div>
-                            <div class="list-item">
-                                <div class="list-item-content">
-                                    <div class="list-item-title">Criterio ejemplo 2</div>
-                                    <div class="list-item-description">Otra descripción</div>
-                                </div>
-                                <div class="list-item-actions">
-                                    <button class="btn-icon" title="Editar">✏</button>
-                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
+                                    <button type="button" class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
                                 </div>
                             </div>
                         </div>
-                        <button class="btn btn-secondary btn-small">Agregar criterio</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="showAddCriteriaModal()">Agregar criterio</button>
                     </div>
-
+                    <!-- Fuentes -->
                     <div class="list-section">
                         <div class="list-header">
                             <span class="list-title">Lista de fuentes</span>
-                            <span class="list-count">(3)</span>
+                            <span class="list-count" id="sourcesCount">(0)</span>
                         </div>
-                        <div class="list-container">
-                            <div class="list-item">
+                        <div class="list-container" id="sourcesList">
+                            <div th:if="${#lists.isEmpty(coleccion.fuentes)}" class="empty-list">No hay fuentes agregadas</div>
+                            <div th:each="fuente : ${coleccion.fuentes}" class="list-item" th:attr="data-tipo=${fuente.tipo},
+                                                                                                       data-id=${fuente.tipo == 'estatica' ? fuente.archivo.id : (fuente.tipo == 'proxy' ? fuente.proxy.id : '')},
+                                                                                                       data-fuente-id=${fuente.id}">
                                 <div class="list-item-content">
-                                    <div class="list-item-title">Fuente ejemplo 1</div>
-                                    <div class="list-item-description">Tipo: API | Prioridad: Alta</div>
+                                    <div class="list-item-title" th:text="${fuente.tipo == 'estatica' ? fuente.archivo.nombre
+                                                                                : fuente.tipo == 'proxy' ? fuente.proxy.nombre
+                                                                                : 'Fuente dinámica'}"></div>
+                                    <div class="list-item-description" th:text="${fuente.tipo == 'estatica' ? fuente.archivo.id
+                                                                                : fuente.tipo == 'proxy' ? fuente.proxy.id
+                                                                                : ''}"></div>
                                 </div>
                                 <div class="list-item-actions">
-                                    <button class="btn-icon" title="Editar">✏</button>
-                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
-                                </div>
-                            </div>
-                            <div class="list-item">
-                                <div class="list-item-content">
-                                    <div class="list-item-title">Fuente ejemplo 2</div>
-                                    <div class="list-item-description">Tipo: CSV | Prioridad: Media</div>
-                                </div>
-                                <div class="list-item-actions">
-                                    <button class="btn-icon" title="Editar">✏</button>
-                                    <button class="btn-icon delete" title="Eliminar">🗑</button>
+                                    <button type="button" class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
                                 </div>
                             </div>
                         </div>
-                        <button class="btn btn-secondary btn-small">Agregar fuente</button>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="showAddSourceModal()">Agregar fuente</button>
                     </div>
-                </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-primary" onclick="submitForm()">Aplicar cambios</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
+                    </div>
+                </form>
             </div>
-
-            <!-- Actions -->
-            <div class="form-actions">
-                <button class="btn btn-primary">Aplicar cambios</button>
-            </div>
+        </div>
+    </main>
+</div>
+<div th:replace="fragments/footer :: footer"></div>
+<!-- Selects ocultos llenos por Thymeleaf -->
+<select id="archivoSelectHidden" class="hidden">
+    <option value="">Seleccione un archivo</option>
+    <option th:each="archivo : ${archivos}" th:value="${archivo.id}" th:text="${archivo.nombre}"></option>
+</select>
+<select id="proxySelectHidden" class="hidden">
+    <option value="">Seleccione un proxy</option>
+    <option th:each="proxy : ${proxies}" th:value="${proxy.id}" th:text="${proxy.nombre}"></option>
+</select>
+<select id="categoriaSelectHidden" class="hidden">
+    <option value="">Seleccione una categoria</option>
+    <option th:each="categoria : ${categorias}" th:value="${categoria.id}" th:text="${categoria.nombre}"></option>
+</select>
+<!-- Modales -->
+<div id="criteriaModal" class="modal-overlay hidden" onclick="closeModal('criteriaModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+        <h3>Agregar Criterio de Pertenencia</h3>
+        <div class="form-group">
+            <label>Tipo de criterio</label>
+            <select id="criteriaType" class="form-select" onchange="showCriteriaFields()">
+                <option value="">Seleccionar tipo</option>
+                <option value="fecha">Fecha</option>
+                <option value="ubicacion">Ubicación</option>
+                <option value="categoria">Categoría</option>
+            </select>
+        </div>
+        <div id="criteriaFields" class="dynamic-fields">
+            Seleccione un tipo de criterio para ver los campos específicos
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="addCriteria()">Agregar</button>
+            <button class="btn btn-secondary" onclick="closeModal('criteriaModal')">Cancelar</button>
         </div>
     </div>
 </div>
-
-<!-- Include footer fragment -->
-<div th:replace="fragments/footer :: footer"></div>
-
+<div id="sourceModal" class="modal-overlay hidden" onclick="closeModal('sourceModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+        <h3>Agregar Fuente</h3>
+        <div class="form-group">
+            <label>Tipo de fuente</label>
+            <select id="sourceType" class="form-select" onchange="showSourceFields()">
+                <option value="">Seleccionar tipo</option>
+                <option value="estatica">Fuente estática</option>
+                <option value="proxy">Fuente proxy</option>
+                <option value="dinamica">Fuente dinámica</option>
+            </select>
+        </div>
+        <div id="sourceFields" class="dynamic-fields">
+            Seleccione un tipo de fuente para ver los campos específicos
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="addSource()">Agregar</button>
+            <button class="btn btn-secondary" onclick="closeModal('sourceModal')">Cancelar</button>
+        </div>
+    </div>
+</div>
 <script>
-
-    // Button functionality
-    document.querySelectorAll('.btn').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.preventDefault();
-
-            if (this.textContent === 'Agregar criterio') {
-                alert('Función: Agregar criterio');
-            } else if (this.textContent === 'Agregar fuente') {
-                alert('Función: Agregar fuente');
-            } else if (this.textContent === 'Aplicar cambios') {
-                alert('Cambios aplicados exitosamente');
-            } else if (this.textContent === '🔍') {
-                const searchInput = document.querySelector('input[placeholder="Búsqueda por nombre"]');
-                alert('Buscando: ' + searchInput.value);
-            }
-        });
-    });
-
-    // Icon button functionality
-    document.querySelectorAll('.btn-icon').forEach(button => {
-        button.addEventListener('click', function(e) {
-            e.stopPropagation();
-
-            if (this.textContent === '✏') {
-                alert('Editar elemento');
-            } else if (this.textContent === '🗑') {
-                if (confirm('¿Está seguro de que desea eliminar este elemento?')) {
-                    this.closest('.list-item').remove();
-                    // Actualizar contador
-                    updateListCounts();
-                }
-            }
-        });
-    });
-
-    // Update list counts
-    function updateListCounts() {
-        document.querySelectorAll('.list-section').forEach(section => {
-            const count = section.querySelectorAll('.list-item').length;
-            const countElement = section.querySelector('.list-count');
-            if (countElement) countElement.textContent = `(${count})`;
-        });
-    }
-
-    // Search functionality
-    document.querySelector('input[placeholder="Búsqueda por nombre"]').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            alert('Buscando: ' + this.value);
+    // Funciones igual que en crearColeccion.html pero usando editCollectionForm
+    function seleccionarColeccion(select) {
+        const id = select.value;
+        if(id) {
+            window.location.href = `/admin/editarColeccion/${id}`;
         }
-    });
+    }
+    function updateListCounts() {
+        const criteriaCount = document.getElementById('criteriaCount');
+        const sourcesCount = document.getElementById('sourcesCount');
+        const c = document.querySelectorAll('#criteriaList .list-item').length;
+        const s = document.querySelectorAll('#sourcesList .list-item').length;
+        if (criteriaCount) criteriaCount.textContent = `(${c})`;
+        if (sourcesCount) sourcesCount.textContent = `(${s})`;
+    }
+    function showAddCriteriaModal() {
+        document.getElementById('criteriaModal').classList.remove('hidden');
+    }
+    function showAddSourceModal() {
+        document.getElementById('sourceModal').classList.remove('hidden');
+    }
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+        if (modalId === 'criteriaModal') {
+            document.getElementById('criteriaType').value = '';
+            document.getElementById('criteriaFields').innerHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+        } else if (modalId === 'sourceModal') {
+            document.getElementById('sourceType').value = '';
+            document.getElementById('sourceFields').innerHTML = 'Seleccione un tipo de fuente para ver los campos específicos';
+        }
+    }
+    function showCriteriaFields() {
+        const type = document.getElementById('criteriaType').value;
+        const container = document.getElementById('criteriaFields');
+        let html = '';
+        switch (type) {
+            case 'fecha':
+                html = `<div class="form-group"><label>Fecha inicial</label><input type="date" id="fechaInicial" class="form-input"></div>
+                            <div class="form-group"><label>Fecha final</label><input type="date" id="fechaFinal" class="form-input"></div>`;
+                break;
+            case 'ubicacion':
+                html = `<div class="form-group"><label>País</label><input type="text" id="pais" class="form-input" placeholder="Ej: Argentina"></div>
+                            <div class="form-group"><label>Provincia</label><input type="text" id="provincia" class="form-input" placeholder="Ej: Buenos Aires"></div>
+                            <div class="form-group"><label>Localidad</label><input type="text" id="localidad" class="form-input" placeholder="Ej: Lanús"></div>`;
+                break;
+            case 'categoria':
+                const categoriasHidden = document.getElementById('categoriaSelectHidden').innerHTML;
+                html = `<div class="form-group"><label>Categoría</label><select id="categoria" class="form-select">${categoriasHidden}</select></div>`;
+                break;
+            default:
+                html = 'Seleccione un tipo de criterio para ver los campos específicos';
+        }
+        container.innerHTML = html;
+    }
+    function showSourceFields() {
+        const type = document.getElementById('sourceType').value;
+        const container = document.getElementById('sourceFields');
+        let html = '';
+        switch (type) {
+            case 'estatica':
+                const archivosHidden = document.getElementById('archivoSelectHidden').innerHTML;
+                html = `<label>Archivo</label><select id="archivoSelect" class="form-select">${archivosHidden}</select>`;
+                break;
+            case 'proxy':
+                const proxysHidden = document.getElementById('proxySelectHidden').innerHTML;
+                html = `<label>Proxy</label><select id="proxySelect" class="form-select">${proxysHidden}</select>`;
+                break;
+            case 'dinamica':
+                html = `<label>Fuente dinámica</label><span>Se agregará como fuente dinámica</span>`;
+                break;
+            default:
+                html = 'Seleccione un tipo de fuente para ver los campos específicos';
+        }
+        container.innerHTML = html;
+    }
+    function addCriteria() {
+        const tipo = document.getElementById('criteriaType').value;
+        if (!tipo) { alert('Seleccione un tipo de criterio'); return; }
+        let criterio = { tipo };
+        if (tipo === 'fecha') {
+            const fi = document.getElementById('fechaInicial').value;
+            const ff = document.getElementById('fechaFinal').value;
+            if (!fi || !ff) return alert('Complete ambas fechas');
+            criterio.fechaInicial = fi + 'T00:00:00';
+            criterio.fechaFinal = ff + 'T23:59:59';
+        } else if (tipo === 'ubicacion') {
+            criterio.pais = document.getElementById('pais').value;
+            criterio.provincia = document.getElementById('provincia').value;
+            criterio.localidad = document.getElementById('localidad').value;
+        } else if (tipo === 'categoria') {
+            const select = document.getElementById('categoria');
+            criterio.categoria = select.options[select.selectedIndex].text;
+        }
+        const container = document.getElementById('criteriaList');
+        container.querySelector('.empty-list')?.remove();
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.dataset.tipo = tipo;
+        item.dataset.data = JSON.stringify(criterio);
+        const resumen = tipo === 'fecha' ? `Fecha: ${criterio.fechaInicial.split('T')[0]} a ${criterio.fechaFinal.split('T')[0]}` :
+            tipo === 'ubicacion' ? `Ubicación: ${criterio.provincia}, ${criterio.localidad}` :
+                `Categoría: ${criterio.categoria}`;
+        item.innerHTML = `<div class="list-item-content"><div class="list-item-title">${resumen}</div></div>
+                              <div class="list-item-actions"><button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button></div>`;
+        container.appendChild(item);
+        updateListCounts();
+        closeModal('criteriaModal');
+    }
+    function addSource() {
+        const type = document.getElementById('sourceType').value;
+        let title = '', id = '';
+        if (type === 'estatica') {
+            const select = document.getElementById('archivoSelect');
+            id = select.value;
+            title = select.options[select.selectedIndex].text;
+            if (!id) { alert('Seleccione un archivo'); return; }
+        } else if (type === 'proxy') {
+            const select = document.getElementById('proxySelect');
+            id = select.value;
+            title = select.options[select.selectedIndex].text;
+            if (!id) { alert('Seleccione un proxy'); return; }
+        } else if (type === 'dinamica') {
+            title = 'Fuente dinámica';
+        } else { alert('Seleccione un tipo de fuente'); return; }
+        const container = document.getElementById('sourcesList');
+        container.querySelector('.empty-list')?.remove();
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.dataset.tipo = type;
+        item.innerHTML = `<div class="list-item-content">
+                                    <div class="list-item-title">${title}</div>
+                                    <div class="list-item-description">${id}</div>
+                              </div>
+                              <div class="list-item-actions">
+                                    <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+                              </div>`;
+        container.appendChild(item);
+        updateListCounts();
+        closeModal('sourceModal');
+    }
+    function createHiddenInput(name, value) {
+        if (value === undefined || value === null || value === '' || value === 'undefined') return null;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        input.classList.add('dynamic-input');
+        return input;
+    }
+    function submitForm() {
+        const form = document.getElementById('editCollectionForm');
+        // Remove previously generated hidden inputs
+        document.querySelectorAll('#editCollectionForm .dynamic-input').forEach(el => el.remove());
+
+        // Serialize criterios
+        document.querySelectorAll('#criteriaList .list-item').forEach((item, index) => {
+            const tipo = item.dataset.tipo;
+            // Prefer JSON payload if present (for items added in this session)
+            let data = {};
+            try { data = item.dataset.data ? JSON.parse(item.dataset.data) : {}; } catch (e) { data = {}; }
+            // Fallback to data-* attributes rendered by server
+            if (!data || Object.keys(data).length === 0) {
+                data = {
+                    fechaInicial: item.dataset.fechaInicial,
+                    fechaFinal: item.dataset.fechaFinal,
+                    pais: item.dataset.pais,
+                    provincia: item.dataset.provincia,
+                    localidad: item.dataset.localidad,
+                    categoria: item.dataset.categoria
+                };
+            }
+
+            let input;
+            input = createHiddenInput(`criterios[${index}].tipo`, tipo); if (input) form.appendChild(input);
+            if (tipo === 'fecha') {
+                input = createHiddenInput(`criterios[${index}].fechaInicial`, data.fechaInicial); if (input) form.appendChild(input);
+                input = createHiddenInput(`criterios[${index}].fechaFinal`, data.fechaFinal); if (input) form.appendChild(input);
+            } else if (tipo === 'ubicacion') {
+                input = createHiddenInput(`criterios[${index}].pais`, data.pais); if (input) form.appendChild(input);
+                input = createHiddenInput(`criterios[${index}].provincia`, data.provincia); if (input) form.appendChild(input);
+                input = createHiddenInput(`criterios[${index}].localidad`, data.localidad); if (input) form.appendChild(input);
+            } else if (tipo === 'categoria') {
+                input = createHiddenInput(`criterios[${index}].categoria`, data.categoria); if (input) form.appendChild(input);
+            }
+        });
+
+        // Serialize fuentes
+        document.querySelectorAll('#sourcesList .list-item').forEach((item, index) => {
+            const tipo = item.dataset.tipo;
+            const nombre = item.querySelector('.list-item-title')?.innerText || '';
+            const id = item.dataset.id || item.querySelector('.list-item-description')?.innerText || '';
+            const fuenteId = item.dataset.fuenteId || '';
+
+            let input;
+            input = createHiddenInput(`fuentes[${index}].tipo`, tipo); if (input) form.appendChild(input);
+            // If this fuente existed previously, send its id so backend updates instead of creating a new one
+            if (fuenteId) {
+                input = createHiddenInput(`fuentes[${index}].id`, fuenteId); if (input) form.appendChild(input);
+            }
+            if (tipo === 'estatica') {
+                input = createHiddenInput(`fuentes[${index}].archivo.id`, id); if (input) form.appendChild(input);
+                input = createHiddenInput(`fuentes[${index}].archivo.nombre`, nombre); if (input) form.appendChild(input);
+            } else if (tipo === 'proxy') {
+                input = createHiddenInput(`fuentes[${index}].proxy.id`, id); if (input) form.appendChild(input);
+                input = createHiddenInput(`fuentes[${index}].proxy.nombre`, nombre); if (input) form.appendChild(input);
+            }
+        });
+
+        // Finally submit
+        form.submit();
+    }
+    function resetForm() {
+        document.getElementById('editCollectionForm').reset();
+        document.getElementById('criteriaList').innerHTML = '<div class="empty-list">No hay criterios agregados</div>';
+        document.getElementById('sourcesList').innerHTML = '<div class="empty-list">No hay fuentes agregadas</div>';
+        updateListCounts();
+
+        window.location.href = '/admin/editarColeccion';
+
+    }
+    updateListCounts();
 </script>
 </body>
 </html>
+

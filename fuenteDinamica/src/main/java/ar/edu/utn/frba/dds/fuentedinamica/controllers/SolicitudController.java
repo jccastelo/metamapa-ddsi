@@ -34,10 +34,9 @@ public class SolicitudController {
   }
 
   @GetMapping("/solicitudes")
-  public List<SolicitudDeModificacionOutputDTO> getSolicitudes(@RequestParam(required = false) String estadoActual) {
-    if (estadoActual != null) {
-      PosibleEstado estado = this.mapEstadoActual(estadoActual);
-      return this.solicitudService.filtrarPorEstado(estado);
+  public List<SolicitudDeModificacionOutputDTO> getSolicitudes(@RequestParam(required = false) Boolean pendiente) {
+    if (pendiente != null && pendiente) {
+      return this.solicitudService.obtenerSolicitudesPendientes();
     }
     return this.solicitudService.obtenerSolicitudes();
   }

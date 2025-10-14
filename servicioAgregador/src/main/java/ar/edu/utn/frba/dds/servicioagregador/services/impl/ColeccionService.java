@@ -33,10 +33,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.FuenteDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioCategoriaDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioFechaDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioPertenenciaDTO;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioUbicacionDTO;
+import ar.edu.utn.frba.dds.servicioagregador.models.dtos.criteriosDePertenencia.CriterioDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
@@ -58,7 +55,6 @@ import reactor.core.publisher.Mono;
 
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -238,7 +234,7 @@ public class ColeccionService implements IColeccionService {
 
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
-    try{
+    try {
       ColeccionOutputDTO coleccionOutputDTO = new ColeccionOutputDTO();
       coleccionOutputDTO.setId(coleccion.getId());
       coleccionOutputDTO.setNombre(coleccion.getTitulo());
@@ -247,32 +243,37 @@ public class ColeccionService implements IColeccionService {
       coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
       coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
       return coleccionOutputDTO;
-    }
-    catch (Exception e){
-      throw new RuntimeException("Error obteniendo coleccion");
+    } catch (Exception e) {
+      throw new RuntimeException("Error obteniendo coleccion", e);
     }
   }
 
-  private List<CriterioPertenenciaDTO> criteriosToDto(CriterioDePertenencia criterioDePertenencia) {
-    List<CriterioPertenenciaDTO> criteriosDto = new ArrayList<>();
+  private List<CriterioDto> criteriosToDto(CriterioDePertenencia criterioDePertenencia) {
+    List<CriterioDto> criteriosDto = new ArrayList<>();
     for (ICriterioDePertenencia criterio : criterioDePertenencia.getCriterios()) {
+      CriterioDto criterioDto = new CriterioDto();
       if (criterio instanceof CriterioCategoria criterioCat) {
-        CriterioCategoriaDTO categoriaDto = new CriterioCategoriaDTO();
-        categoriaDto.setCategoria(criterioCat.getCategoria().getNombre());
-        categoriaDto.setTipo("categoria");
-        criteriosDto.add(categoriaDto);
+        criterioDto.setCategoria(criterioCat.getCategoria().getNombre());
+        criterioDto.setTipo("categoria");
+        criteriosDto.add(criterioDto);
       } else if (criterio instanceof CriterioFecha criterioFecha) {
-        CriterioFechaDTO fechaDto = new CriterioFechaDTO();
-        fechaDto.setTipo("fecha");
-        fechaDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
-        fechaDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
-        criteriosDto.add(fechaDto);
+        criterioDto.setTipo("fecha");
+        criterioDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
+        criterioDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
+        criteriosDto.add(criterioDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
-        CriterioUbicacionDTO ubicacionDto = new CriterioUbicacionDTO();
-        ubicacionDto.setTipo("ubicacion");
-        ubicacionDto.setLatitud(criterioUbicacion.getLatitud());
-        ubicacionDto.setLongitud(criterioUbicacion.getLongitud());
-        criteriosDto.add(ubicacionDto);
+        criterioDto.setTipo("ubicacion");
+        //TODO SOPORTE A PAIS
+
+        if (criterioUbicacion.getProvincia() != null) {
+          criterioDto.setProvincia(criterioUbicacion.getProvincia());
+        }
+
+        if (criterioUbicacion.getLocalidad() != null) {
+          criterioDto.setLocalidad(criterioUbicacion.getLocalidad());
+        }
+
+        criteriosDto.add(criterioDto);
       } else {
         throw new IllegalArgumentException("Formato de criterio incorrecto.");
       }
@@ -422,15 +423,23 @@ public class ColeccionService implements IColeccionService {
 
 
   // INPUT DTO -> COLECCION
-  private ICriterioDePertenencia mapearCriterio(CriterioPertenenciaDTO criterioDTO) {
-    if (criterioDTO instanceof CriterioCategoriaDTO catDTO) {
-      return new CriterioCategoria(this.categoriaRepository.findByNombre(catDTO.getCategoria())
-          .orElseGet(() -> new Categoria(catDTO.getCategoria())));
-    } else if (criterioDTO instanceof CriterioFechaDTO fechaDTO) {
-      return new CriterioFecha(fechaDTO.getFechaInicial(),
-          fechaDTO.getFechaFinal());
-    } else if (criterioDTO instanceof CriterioUbicacionDTO ubiDTO) {
-      return new CriterioUbicacion(new Ubicacion(new Coordenadas(ubiDTO.getLatitud(), ubiDTO.getLongitud())));
+  private ICriterioDePertenencia mapearCriterio(CriterioDto criterioDTO) {
+    if ("categoria".equals(criterioDTO.getTipo())) {
+      return new CriterioCategoria(this.categoriaRepository.findByNombre(criterioDTO.getCategoria())
+          .orElseGet(() -> new Categoria(criterioDTO.getCategoria())));
+    } else if ("fecha".equals(criterioDTO.getTipo())) {
+      return new CriterioFecha(criterioDTO.getFechaInicial(),
+          criterioDTO.getFechaFinal());
+    } else if ("ubicacion".equals(criterioDTO.getTipo())) {
+      Ubicacion ubicacion = new Ubicacion();
+      //TODO -> SOPORTE A PAIS
+      if (criterioDTO.getProvincia() != null) {
+        ubicacion.setProvincia(criterioDTO.getProvincia());
+      }
+      if (criterioDTO.getLocalidad() != null) {
+        ubicacion.setLocalidad(criterioDTO.getLocalidad());
+      }
+      return new CriterioUbicacion(ubicacion);
     } else {
       throw new IllegalArgumentException("Formato de criterio incorrecto.");
     }

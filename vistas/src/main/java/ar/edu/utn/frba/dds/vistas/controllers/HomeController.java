@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
+
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
@@ -41,6 +43,11 @@ public class HomeController {
     return "landing_page";
   }
 
+  @GetMapping("/legales")
+  public String legales() {
+    return "legal";
+  }
+
   //@PreAuthorize("hasAnyRole('ADMINISTRADOR', 'CONTRIBUYENTE') and hasAnyAuthority('CREAR_COLECCION')")
   @GetMapping("/visualizarHechos")
   public String visualizarhechos(@RequestParam(required = false) String coleccionId,
@@ -50,8 +57,8 @@ public class HomeController {
                                  @RequestParam(required = false) String categoriaNombre,
                                  Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.coleccionService.obtenerColecciones();
     List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
+    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
     if (!colecciones.isEmpty()) {
       System.out.println("HAY COLECCIONES");

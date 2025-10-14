@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Editar Hecho</title>
+    <link th:href="@{/css/editorHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="page-header">
+                <h1>Edición de Hechos</h1>
+            </div>
+
+            <div class="main-content">
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Título</span>
+                        <span class="edit-icon" onclick="toggleEdit('titulo')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <input type="text" id="titulo" value="Titulo a cambiar" disabled />
+                    </div>
+                </div>
+
+
+<div class="form-section">
+                    <div class="section-header">
+                        <span>Descripción</span>
+                        <span class="edit-icon" onclick="toggleEdit('descripcion')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <textarea id="descripcion" disabled>Descripcion a editar de mi acontecimiento</textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Categoría</span>
+                        <span class="edit-icon" onclick="toggleEdit('categoria')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <select id="categoria" disabled>
+                            <option value="">Seleccione una categoría</option>
+                            <option value="Categoria1" selected>Categoria1</option>
+                            <option value="Categoria2">Categoria2</option>
+                            <option value="Categoria3">Categoria3</option>
+                            <option value="Categoria4">Categoria4</option>
+                            <option value="Categoria5">Categoria5</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Multimedia</span>
+                        <span class="edit-icon" onclick="toggleEdit('multimedia')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <div style="margin-top: 15px;">
+                            <button class="add-button" id="multimedia-btn" disabled>+ Cargar Archivos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Ubicación</span>
+                        <span class="edit-icon" onclick="toggleEdit('ubicacion')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <div id="map"></div>
+                        <div class="coords-display">
+                            <strong>Coordenadas seleccionadas:</strong><br>
+                            <span id="coords-text">Latitud: -34.608418, Longitud: -58.373161</span>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Latitud</label>
+                                    <input type="text" id="lat-input" value="-34.608418" disabled />
+                                </div>
+                                <div class="form-group">
+                                    <label>Longitud</label>
+                                    <input type="text" id="lng-input" value="-58.373161" disabled />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 20px 0 10px 0;">
+                            <strong style="color: #495057;">Dirección</strong>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Provincia</label>
+                                <input type="text" id="provincia" value="Buenos Aires" disabled />
+                            </div>
+                            <div class="form-group">
+                                <label>Localidad</label>
+                                <input type="text" id="localidad" value="Buenos Aires" disabled />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Calle</label>
+                                <input type="text" id="calle" value="Plaza de Mayo" disabled />
+                            </div>
+                            <div class="form-group">
+                                <label>Altura</label>
+                                <input type="text" id="altura" value="S/N" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Fecha del Acontecimiento</span>
+                        <span class="edit-icon" onclick="toggleEdit('fecha')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <div class="calendar-container">
+                            <div class="calendar">
+                                <div class="calendar-nav">
+                                    <button id="prev-month" disabled>‹</button>
+                                    <span><strong>Mayo 2015</strong></span>
+                                    <button id="next-month" disabled>›</button>
+                                </div>
+                                <div class="calendar-grid">
+                                    <div class="calendar-day-header">DOM</div>
+                                    <div class="calendar-day-header">LUN</div>
+                                    <div class="calendar-day-header">MAR</div>
+                                    <div class="calendar-day-header">MIÉ</div>
+                                    <div class="calendar-day-header">JUE</div>
+                                    <div class="calendar-day-header">VIE</div>
+                                    <div class="calendar-day-header">SÁB</div>
+                                    
+                                    <div class="calendar-day disabled">29</div>
+                                    <div class="calendar-day disabled">30</div>
+                                    <div class="calendar-day disabled">1</div>
+                                    <div class="calendar-day disabled">2</div>
+                                    <div class="calendar-day disabled">3</div>
+                                    <div class="calendar-day disabled">4</div>
+                                    <div class="calendar-day disabled">5</div>
+                                    <div class="calendar-day disabled">6</div>
+                                    <div class="calendar-day disabled">7</div>
+                                    <div class="calendar-day disabled">8</div>
+                                    <div class="calendar-day disabled">9</div>
+                                    <div class="calendar-day disabled">10</div>
+                                    <div class="calendar-day disabled">11</div>
+                                    <div class="calendar-day disabled">12</div>
+                                    <div class="calendar-day disabled">13</div>
+                                    <div class="calendar-day disabled">14</div>
+                                    <div class="calendar-day disabled">15</div>
+                                    <div class="calendar-day disabled">16</div>
+                                    <div class="calendar-day disabled">17</div>
+                                    <div class="calendar-day disabled">18</div>
+                                    <div class="calendar-day disabled">19</div>
+                                    <div class="calendar-day disabled">20</div>
+                                    <div class="calendar-day disabled">21</div>
+                                    <div class="calendar-day disabled">22</div>
+                                    <div class="calendar-day disabled">23</div>
+                                    <div class="calendar-day disabled">24</div>
+                                    <div class="calendar-day selected disabled">25</div>
+                                    <div class="calendar-day disabled">26</div>
+                                    <div class="calendar-day disabled">27</div>
+                                    <div class="calendar-day disabled">28</div>
+                                    <div class="calendar-day disabled">29</div>
+                                    <div class="calendar-day disabled">30</div>
+                                    <div class="calendar-day disabled">31</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Hora del Acontecimiento</span>
+                        <span class="edit-icon" onclick="toggleEdit('hora')">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="section-content">
+                        <div class="time-simple">
+                            <div class="time-input-wrapper">
+                                <input type="time" id="time-input" value="12:00" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button class="btn btn-cancel">Cancelar Edición</button>
+                    <button class="btn btn-submit">Guardar Cambios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+
+    <script>
+        // Inicializar el mapa de Leaflet
+        const map = L.map('map').setView([-34.608418, -58.373161], 15);
+
+        // Añadir capa de mapa
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Marcador inicial
+        let marker = L.marker([-34.608418, -58.373161]).addTo(map);
+        let mapEditable = false;
+
+        // Función para alternar edición de campos
+        function toggleEdit(fieldId) {
+            if (fieldId === 'ubicacion') {
+                // Habilitar edición del mapa y campos de ubicación
+                mapEditable = !mapEditable;
+                document.getElementById('lat-input').disabled = !mapEditable;
+                document.getElementById('lng-input').disabled = !mapEditable;
+                document.getElementById('provincia').disabled = !mapEditable;
+                document.getElementById('localidad').disabled = !mapEditable;
+                document.getElementById('calle').disabled = !mapEditable;
+                document.getElementById('altura').disabled = !mapEditable;
+            } else if (fieldId === 'multimedia') {
+                const btn = document.getElementById('multimedia-btn');
+                btn.disabled = !btn.disabled;
+            } else if (fieldId === 'fecha') {
+                const calendarDays = document.querySelectorAll('.calendar-day');
+                const prevBtn = document.getElementById('prev-month');
+                const nextBtn = document.getElementById('next-month');
+                
+                calendarDays.forEach(day => {
+                    day.classList.toggle('disabled');
+                });
+                prevBtn.disabled = !prevBtn.disabled;
+                nextBtn.disabled = !nextBtn.disabled;
+            } else if (fieldId === 'hora') {
+                const timeInput = document.getElementById('time-input');
+                timeInput.disabled = !timeInput.disabled;
+            } else {
+                // Para campos de texto normales
+                const field = document.getElementById(fieldId);
+                field.disabled = !field.disabled;
+                if (!field.disabled) {
+                    field.focus();
+                }
+            }
+        }
+
+        // Evento de clic en el mapa
+        map.on('click', function(e) {
+            if (mapEditable) {
+                const lat = e.latlng.lat.toFixed(6);
+                const lng = e.latlng.lng.toFixed(6);
+
+                document.getElementById('lat-input').value = lat;
+                document.getElementById('lng-input').value = lng;
+                document.getElementById('coords-text').textContent = `Latitud: ${lat}, Longitud: ${lng}`;
+
+                marker.setLatLng(e.latlng);
+            }
+        });
+
+        // Funcionalidad del calendario
+        document.querySelectorAll('.calendar-day').forEach(day => {
+            day.addEventListener('click', function() {
+                if (!this.classList.contains('disabled') && !this.classList.contains('other-month')) {
+                    document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                    this.classList.add('selected');
+                }
+            });
+        });
+
+        // Botones del formulario
+        document.querySelector('.btn-cancel').addEventListener('click', function() {
+            if (confirm('¿Está seguro de que desea cancelar la edición? Los cambios no guardados se perderán.')) {
+                console.log('Edición cancelada');
+                window.location.reload();
+            }
+        });
+
+        document.querySelector('.btn-submit').addEventListener('click', function() {
+            console.log('Cambios guardados');
+            alert('Los cambios se han guardado correctamente');
+        });
+
+        // Funcionalidad del buscador
+        document.querySelector('.search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                console.log('Búsqueda:', this.value);
+            }
+        });
+
+        document.querySelector('.search-icon').addEventListener('click', function() {
+            const searchValue = document.querySelector('.search-input').value;
+            console.log('Búsqueda:', searchValue);
+        });
+    </script>
+</body>
+</html>

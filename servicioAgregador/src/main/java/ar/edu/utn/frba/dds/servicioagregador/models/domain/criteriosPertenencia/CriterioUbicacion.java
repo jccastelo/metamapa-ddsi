@@ -30,6 +30,10 @@ public class CriterioUbicacion extends ICriterioDePertenencia {
     return ubicacion.getLongitud();
   }
 
+  public String getProvincia() {return ubicacion.getProvincia(); }
+
+  public String getLocalidad() {return ubicacion.getLocalidad(); }
+
   @Override
   public Boolean cumpleCriterio(Hecho hecho) {
     return hecho.getUbicacion().esIgualA(this.ubicacion);

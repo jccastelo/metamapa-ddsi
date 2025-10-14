@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Landing</title>
+    <link th:href="@{/css/verHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- Action Icons -->
+    <div class="action-icons">
+        <a class="action-icon edit" href="/hechos/id/editar">
+            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39 0-1.41l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+            </svg>
+        </a>
+        <a class="action-icon delete"  href="/hechos/id/eliminar">
+            <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="page-header">
+                <h1>Titulo del Hecho</h1>
+            </div>
+
+            <div class="main-content">
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Descripción</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="view-field textarea">Aca va la descripcion que corresponda</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Categoría</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="view-field">Histórico</div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Ubicación</span>
+                    </div>
+                    <div class="section-content">
+                        <div id="map"></div>
+                        <div class="coords-display">
+                            <strong>Coordenadas:</strong><br>
+                            <span>Latitud: -34.608418, Longitud: -58.373161</span>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Latitud</label>
+                                    <div class="view-field">-34.608418</div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Longitud</label>
+                                    <div class="view-field">-58.373161</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 20px 0 10px 0;">
+                            <strong style="color: #495057;">Dirección</strong>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Provincia</label>
+                                <div class="view-field">Buenos Aires</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Localidad</label>
+                                <div class="view-field">Buenos Aires</div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Calle</label>
+                                <div class="view-field">Plaza de Mayo</div>
+                            </div>
+                            <div class="form-group">
+                                <label>Altura</label>
+                                <div class="view-field">S/N</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Fecha del Acontecimiento</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="time-simple">
+                            <div class="calendar-day">12 de octubre 2015</div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="form-section">
+                    <div class="section-header">
+                        <span>Hora del Acontecimiento</span>
+                    </div>
+                    <div class="section-content">
+                        <div class="time-simple">
+                            <div class="time-display">12:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-carga">
+                    <div class="info-item">
+                        <span class="info-label">Fecha de Carga:</span>
+                        <span class="info-value">15 de Enero, 2025</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Contribuyente:</span>
+                        <span class="info-value">Juan Pérez</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+
+    <script>
+        // Inicializar el mapa de Leaflet (solo visualización)
+        const map = L.map('map', {
+            dragging: false,
+            touchZoom: false,
+            scrollWheelZoom: false,
+            doubleClickZoom: false,
+            boxZoom: false,
+            keyboard: false,
+            zoomControl: false
+        }).setView([-34.608418, -58.373161], 15);
+
+        // Añadir capa de mapa
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Marcador fijo
+        L.marker([-34.608418, -58.373161]).addTo(map);
+
+        // Funciones de acción
+        function editarHecho() {
+            if (confirm('¿Desea editar este hecho?')) {
+                console.log('Redirigir a página de edición');
+                // window.location.href = 'edicion-hechos.html';
+            }
+        }
+
+        function eliminarHecho() {
+            if (confirm('¿Está seguro de que desea eliminar este hecho? Esta acción no se puede deshacer.')) {
+                console.log('Hecho eliminado');
+                alert('El hecho ha sido eliminado');
+                // window.location.href = 'hechos.html';
+            }
+        }
+
+        // Funcionalidad del buscador
+        document.querySelector('.search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                console.log('Búsqueda:', this.value);
+            }
+        });
+
+        document.querySelector('.search-icon').addEventListener('click', function() {
+            const searchValue = document.querySelector('.search-input').value;
+            console.log('Búsqueda:', searchValue);
+        });
+    </script>
+</body>
+</html>

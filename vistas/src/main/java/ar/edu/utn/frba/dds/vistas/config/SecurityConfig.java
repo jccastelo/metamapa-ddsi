@@ -34,11 +34,14 @@ public class SecurityConfig {
             // Recursos estáticos y login público
             .requestMatchers("/", "/home", "/login", "/register",
                 "/css/**", "/js/**", "/images/**",
-                "/visualizarHechos", "/visualizarHechos/**").permitAll()
+                "/visualizarHechos", "/visualizarHechos/**",
+                "/legales").permitAll()
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES
-            .requestMatchers("/admin/archivo").hasRole(Rol.ADMINISTRADOR.name())
+            .requestMatchers("/admin", "/admin/archivo", "/admin/crearColeccion",
+                "/admin/editarColeccion", "/admin/eliminarColeccion",
+                "/admin/gestionEdicion", "/admin/gestionEliminacion").hasRole(Rol.ADMINISTRADOR.name())
             // Lo demás requiere autenticación
             .anyRequest().authenticated()
         )

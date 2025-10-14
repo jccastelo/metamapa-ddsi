@@ -107,27 +107,30 @@
      </select>
 
     <!-- Modales -->
-    <div id="criteriaModal" class="modal-overlay hidden" onclick="closeModal('criteriaModal')">
-        <div class="modal" onclick="event.stopPropagation()">
-            <h3>Agregar Criterio de Pertenencia</h3>
-            <div class="form-group">
-                <label>Tipo de criterio</label>
-                <select id="criteriaType" class="form-select" onchange="showCriteriaFields()">
-                    <option value="">Seleccionar tipo</option>
-                    <option value="fecha">Criterio fecha</option>
-                    <option value="ubicacion">Criterio ubicacion</option>
-                    <option value="categoria">Criterio categoria</option>
-                </select>
-            </div>
-            <div id="criteriaFields" class="dynamic-fields">
-                Seleccione un tipo de criterio para ver los campos específicos
-            </div>
-            <div class="btn-group">
-                <button class="btn btn-primary" onclick="addCriteria()">Agregar</button>
-                <button class="btn btn-secondary" onclick="closeModal('criteriaModal')">Cancelar</button>
-            </div>
-        </div>
-    </div>
+     <div id="criteriaModal" class="modal-overlay hidden" onclick="closeModal('criteriaModal')">
+         <div class="modal" onclick="event.stopPropagation()">
+             <h3>Agregar Criterio de Pertenencia</h3>
+
+             <div class="form-group">
+                 <label>Tipo de criterio</label>
+                 <select id="criteriaType" class="form-select" onchange="showCriteriaFields()">
+                     <option value="">Seleccionar tipo</option>
+                     <option value="fecha">Fecha</option>
+                     <option value="ubicacion">Ubicación</option>
+                     <option value="categoria">Categoría</option>
+                 </select>
+             </div>
+
+             <div id="criteriaFields" class="dynamic-fields">
+                 Seleccione un tipo de criterio para ver los campos específicos
+             </div>
+
+             <div class="btn-group">
+                 <button class="btn btn-primary" onclick="addCriteria()">Agregar</button>
+                 <button class="btn btn-secondary" onclick="closeModal('criteriaModal')">Cancelar</button>
+             </div>
+         </div>
+     </div>
 
      <div id="sourceModal" class="modal-overlay hidden" onclick="closeModal('sourceModal')">
          <div class="modal" onclick="event.stopPropagation()">
@@ -205,53 +208,54 @@
         // Mostrar campos dinámicos para criterios
         function showCriteriaFields() {
             const type = document.getElementById('criteriaType').value;
-            const fieldsContainer = document.getElementById('criteriaFields');
-            
-            let fieldsHTML = '';
-            
-            switch(type) {
+            const container = document.getElementById('criteriaFields');
+            let html = '';
+
+            switch (type) {
                 case 'fecha':
-                    fieldsHTML = `
-                        <div class="form-group">
-                            <label>Fecha inicio</label>
-                            <input type="date" class="form-input" id="fechaInicial">
-                        </div>
-                        <div class="form-group">
-                            <label>Fecha fin</label>
-                            <input type="date" class="form-input" id="fechaFinal">
-                        </div>
-                    `;
+                    html = `
+                <div class="form-group">
+                    <label>Fecha inicial</label>
+                    <input type="date" id="fechaInicial" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label>Fecha final</label>
+                    <input type="date" id="fechaFinal" class="form-input">
+                </div>
+            `;
                     break;
                 case 'ubicacion':
-                    fieldsHTML = `
-                        <div class="form-group">
-                            <label>País</label>
-                            <input type="text" class="form-input" id="pais" placeholder="Ej: Argentina">
-                        </div>
-                        <div class="form-group">
-                            <label>Provincia</label>
-                            <input type="text" class="form-input" id="provincia" placeholder="Ej: Buenos Aires">
-                        </div>
-                        <div class="form-group">
-                            <label>Localidad</label>
-                            <input type="text" class="form-input" id="localidad" placeholder="Ej: Lanús">
-                        </div>
-                    `;
+                    html = `
+                <div class="form-group">
+                    <label>País</label>
+                    <input type="text" id="pais" class="form-input" placeholder="Ej: Argentina">
+                </div>
+                <div class="form-group">
+                    <label>Provincia</label>
+                    <input type="text" id="provincia" class="form-input" placeholder="Ej: Buenos Aires">
+                </div>
+                <div class="form-group">
+                    <label>Localidad</label>
+                    <input type="text" id="localidad" class="form-input" placeholder="Ej: Lanús">
+                </div>
+            `;
                     break;
                 case 'categoria':
                     const categoriasHidden = document.getElementById('categoriaSelectHidden').innerHTML;
-                    fieldsHTML = `
-                            <label>Categoría</label>
-                            <select id="categoriaSelect" class="form-select">
-                                ${categoriasHidden}
-                            </select>
-                        `;
+                    html = `
+                <div class="form-group">
+                    <label>Categoría</label>
+                    <select id="categoria" class="form-select">
+                        ${categoriasHidden}
+                    </select>
+                </div>
+            `;
                     break;
                 default:
-                    fieldsHTML = 'Seleccione un tipo de criterio para ver los campos específicos';
+                    html = 'Seleccione un tipo de criterio para ver los campos específicos';
             }
-            
-            fieldsContainer.innerHTML = fieldsHTML;
+
+            container.innerHTML = html;
         }
 
         function showSourceFields() {
@@ -294,56 +298,59 @@
 
         // Agregar criterio
         function addCriteria() {
-            const type = document.getElementById('criteriaType').value;
-            if (!type) {
-                alert('Por favor seleccione un tipo de criterio');
+            const tipo = document.getElementById('criteriaType').value;
+            if (!tipo) {
+                alert('Seleccione un tipo de criterio');
                 return;
             }
 
-            // Build a simple label depending on available fields
-            let title = type.charAt(0).toUpperCase() + type.slice(1);
-            if (type === 'fecha') {
-                const startDate = document.getElementById('fechaInicial')?.value;
-                const endDate = document.getElementById('fechaFinal')?.value;
-                if (!startDate || !endDate) { alert('Por favor complete las fechas'); return; }
+            let criterio = { tipo };
 
-                const startDateTime = startDate + "T00:00:00";
-                const endDateTime = endDate + "T23:59:59";
-
-                title = `fecha: ${startDate} - ${endDate}`;
-
-                valor1 = startDateTime;
-                valor2 = endDateTime;
-            } else if (type === 'ubicacion') {
-                const pais = document.getElementById('pais')?.value || '';
-                title = `ubicacion: ${pais}`;
-            } else if (type === 'categoria') {
-            const select = document.getElementById('categoriaSelect');
-            const cat = select.options[select.selectedIndex]?.text || '';
-            title = `categoría: ${cat}`;
-        }
+            if (tipo === 'fecha') {
+                const fi = document.getElementById('fechaInicial').value;
+                const ff = document.getElementById('fechaFinal').value;
+                if (!fi || !ff) return alert('Complete ambas fechas');
+                criterio.fechaInicial = fi + 'T00:00:00';
+                criterio.fechaFinal = ff + 'T23:59:59';
+            } else if (tipo === 'ubicacion') {
+                criterio.pais = document.getElementById('pais').value;
+                criterio.provincia = document.getElementById('provincia').value;
+                criterio.localidad = document.getElementById('localidad').value;
+            } else if (tipo === 'categoria') {
+                const select = document.getElementById('categoria');
+                criterio.categoria = select.options[select.selectedIndex].text;
+            }
 
             const container = document.getElementById('criteriaList');
-            // remove 'empty-list' placeholder if present
-            const empty = container.querySelector('.empty-list');
-            if (empty) empty.remove();
+            container.querySelector('.empty-list')?.remove();
 
             const item = document.createElement('div');
             item.className = 'list-item';
+            item.dataset.tipo = tipo;                  // <-- guardamos el tipo real
+            item.dataset.data = JSON.stringify(criterio); // <-- guardamos todos los datos
+
+            const resumen =
+                tipo === 'fecha'
+                    ? `Fecha: ${criterio.fechaInicial.split('T')[0]} a ${criterio.fechaFinal.split('T')[0]}`
+                    : tipo === 'ubicacion'
+                        ? `Ubicación: ${criterio.provincia}, ${criterio.localidad}`
+                        : `Categoría: ${criterio.categoria}`;
+
             item.innerHTML = `
-                <div class="list-item-content">
-                    <div class="list-item-title">${title}</div>
-                </div>
-                <div class="list-item-actions">
-                    <button class="btn-icon" title="Editar">✏</button>
-                    <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
-                </div>
-            `;
+        <div class="list-item-content">
+            <div class="list-item-title">${resumen}</div>
+        </div>
+        <div class="list-item-actions">
+            <button class="btn-icon delete" title="Eliminar" onclick="this.closest('.list-item').remove(); updateListCounts();">🗑</button>
+        </div>
+    `;
+
             container.appendChild(item);
             updateListCounts();
             closeModal('criteriaModal');
         }
-        
+
+
     </script>
 
 <script>
@@ -408,49 +415,25 @@
              // Limpiar inputs ocultos anteriores
              document.querySelectorAll('#createCollectionForm .dynamic-input').forEach(el => el.remove());
 
-             // --- Criterios (igual que antes) ---
+             // --- Criterios ---
              document.querySelectorAll('#criteriaList .list-item').forEach((item, index) => {
-                 const text = item.querySelector('.list-item-title').innerText;
-                 let tipo = '', valor1 = '', valor2 = '';
-                 if (text.startsWith('fecha')) {
-                     tipo = 'fecha';
-                     const [_, rango] = text.split(':');
-                     const [inicio, fin] = rango.split('-').map(x => x.trim());
-                     valor1 = inicio;
-                     valor2 = fin;
-                 } else if (text.startsWith('categoría')) {
-                     tipo = 'categoria';
-                     valor1 = text.split(':')[1].trim();
-                 } else if (text.startsWith('ubicacion')) {
-                     tipo = 'ubicacion';
-                     valor1 = text.split(':')[1].trim();
-                 }
+                 const data = JSON.parse(item.dataset.data); // tomamos los datos completos
+                 const tipo = item.dataset.tipo;             // siempre "fecha", "categoria" o "ubicacion"
 
-                 const inputTipo = document.createElement('input');
-                 inputTipo.type = 'hidden';
-                 inputTipo.name = `criterios[${index}].tipo`;
-                 inputTipo.value = tipo;
-                 inputTipo.classList.add('dynamic-input');
-                 form.appendChild(inputTipo);
+                 form.appendChild(createHiddenInput(`criterios[${index}].tipo`, tipo));
 
-                 if (valor1) {
-                     const input1 = document.createElement('input');
-                     input1.type = 'hidden';
-                     input1.name = `criterios[${index}].valor1`;
-                     input1.value = valor1;
-                     input1.classList.add('dynamic-input');
-                     form.appendChild(input1);
-                 }
-
-                 if (valor2) {
-                     const input2 = document.createElement('input');
-                     input2.type = 'hidden';
-                     input2.name = `criterios[${index}].valor2`;
-                     input2.value = valor2;
-                     input2.classList.add('dynamic-input');
-                     form.appendChild(input2);
+                 if (tipo === 'fecha') {
+                     form.appendChild(createHiddenInput(`criterios[${index}].fechaInicial`, data.fechaInicial));
+                     form.appendChild(createHiddenInput(`criterios[${index}].fechaFinal`, data.fechaFinal));
+                 } else if (tipo === 'ubicacion') {
+                     form.appendChild(createHiddenInput(`criterios[${index}].pais`, data.pais));
+                     form.appendChild(createHiddenInput(`criterios[${index}].provincia`, data.provincia));
+                     form.appendChild(createHiddenInput(`criterios[${index}].localidad`, data.localidad));
+                 } else if (tipo === 'categoria') {
+                     form.appendChild(createHiddenInput(`criterios[${index}].categoria`, data.categoria));
                  }
              });
+
 
              // --- Fuentes ---
              document.querySelectorAll('#sourcesList .list-item').forEach((item, index) => {
@@ -502,4 +485,15 @@
 
              form.submit();
          }
+
+         // Helper
+         function createHiddenInput(name, value) {
+             const input = document.createElement('input');
+             input.type = 'hidden';
+             input.name = name;
+             input.value = value;
+             input.classList.add('dynamic-input');
+             return input;
+         }
+
      </script>

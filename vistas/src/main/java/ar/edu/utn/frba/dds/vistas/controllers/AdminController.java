@@ -2,12 +2,12 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
-import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
+import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
-import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.services.AdminService;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -28,6 +28,7 @@ public class AdminController {
   @Autowired
   private AdminService adminService;
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin")
   public String admin() {
     return "admin";
@@ -54,6 +55,7 @@ public class AdminController {
     return "admin/importarHechos";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/crearColeccion")
   public String crearColeccion(Model model) {
 
@@ -65,15 +67,17 @@ public class AdminController {
     model.addAttribute("proxies", proxies);
     model.addAttribute("categorias", categorias);
 
-    ColeccionOutputDTO coleccion = new ColeccionOutputDTO();
+    ColeccionDto coleccion = new ColeccionDto();
     model.addAttribute("coleccion", coleccion);
 
     return "admin/crearColeccion";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CREAR_COLECCION')")
   @PostMapping("admin/crearColeccion")
-  public String enviarColeccionCreada(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+  public String enviarColeccionCreada(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
+      coleccion.getCriterios().forEach(c -> System.out.println(c.getTipo()));
       this.adminService.crearColeccion(coleccion);
       return "redirect:/admin/crearColeccion";
     } catch (Exception e) {
@@ -83,24 +87,35 @@ public class AdminController {
     }
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/editarColeccion")
   public String editarColeccion(Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
-
-    model.addAttribute("colecciones", colecciones);
-    model.addAttribute("coleccion", new ColeccionInputDTO());
-
-    return "admin/editarColecciones";
-  }
-
-  @GetMapping("/admin/editarColeccion/{id}")
-  public String editarColeccionPorId(@PathVariable String id, Model model) {
-    ColeccionInputDTO coleccion = this.adminService.obtenerColeccionById(id);
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
     List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
     List<ProxyDto> proxies = this.adminService.obtenerProxies();
     List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
 
+    model.addAttribute("colecciones", colecciones);
+    model.addAttribute("coleccion", new ColeccionDto());
+    model.addAttribute("archivos", archivos);
+    model.addAttribute("proxies", proxies);
+    model.addAttribute("categorias", categorias);
+
+    return "admin/editarColecciones";
+  }
+
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
+  @GetMapping("/admin/editarColeccion/{id}")
+  public String editarColeccionPorId(@PathVariable String id, Model model) {
+
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
+    ColeccionDto coleccion = this.adminService.obtenerColeccionById(id);
+    List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+    List<ProxyDto> proxies = this.adminService.obtenerProxies();
+    List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
+
+    model.addAttribute("colecciones", colecciones);
     model.addAttribute("coleccion", coleccion);
     model.addAttribute("archivos", archivos);
     model.addAttribute("proxies", proxies);
@@ -109,39 +124,78 @@ public class AdminController {
     return "admin/editarColecciones";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_COLECCION')")
   @PostMapping("/admin/editarColeccion")
-  public String actualizarColeccion(@ModelAttribute ColeccionOutputDTO coleccion, Model model) {
+  public String actualizarColeccion(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
       this.adminService.editarColeccion(coleccion);
       return "redirect:/admin/editarColeccion";
     } catch (Exception e) {
+      List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
+      List<ArchivoDto> archivos = this.adminService.obtenerArchivos();
+      List<ProxyDto> proxies = this.adminService.obtenerProxies();
+      List<CategoriaDto> categorias = this.adminService.obtenerCategorias();
+
       model.addAttribute("error", e.getMessage());
       model.addAttribute("coleccion", coleccion);
+      model.addAttribute("colecciones", colecciones);
+      model.addAttribute("archivos", archivos);
+      model.addAttribute("proxies", proxies);
+      model.addAttribute("categorias", categorias);
       return "admin/editarColecciones";
     }
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/eliminarColeccion")
   public String eliminarColeccion(Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.adminService.obtenerColecciones();
+    List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
 
     model.addAttribute("colecciones", colecciones);
 
     return "admin/eliminarColecciones";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELIMINAR_COLECCION')")
   @PostMapping("/admin/eliminarColeccion")
   public String eliminarColeccionPost(@RequestParam String coleccionId) {
     this.adminService.eliminarColeccion(coleccionId);
     return "redirect:/admin/eliminarColeccion?eliminada=true";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/gestionEdicion")
-  public String gestionEdicion() {
+  public String gestionEdicion(Model model) {
+
+    List<SolicitudModificacionDto> solicitudes = this.adminService.obtenerSolicitudesModificacionPendientes();
+    List<HechoDto> hechos = this.adminService.obtenerHechosSolicitudes();
+
+    model.addAttribute("solicitudes", solicitudes);
+    model.addAttribute("hechosOriginales", hechos);
+
     return "admin/edicionDeHechos";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('GESTIONAR_MODIFICACIONES')")
+  @PostMapping("/admin/gestionEdicion")
+  public String gestionEdicionPost(@RequestParam String solicitudId,
+                                   Authentication authentication,
+                                   @RequestParam String accion,
+                                   @RequestParam(required = false) String sugerencia) {
+
+    String adminUser = authentication.getName();
+
+    switch (accion) {
+      case "confirmar" -> this.adminService.aceptarModificacion(solicitudId, adminUser);
+      case "rechazar" -> this.adminService.rechazarModificacion(solicitudId, adminUser);
+      case "confirmar-sugerencia" -> this.adminService.aceptarModificacionConSugerencia(solicitudId, adminUser, sugerencia);
+    }
+
+    return "redirect:/admin/gestionEdicion";
+  }
+
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR')")
   @GetMapping("/admin/gestionEliminacion")
   public String gestionEliminacion(Model model) {
 
@@ -152,6 +206,7 @@ public class AdminController {
     return "admin/eliminacionDeHechos";
   }
 
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('GESTIONAR_ELIMINACIONES')")
   @PostMapping("/admin/gestionEliminacion")
   public String procesarEliminacion(@ModelAttribute SolicitudEliminacionInputDto solicitud,
                                     Authentication authentication,
