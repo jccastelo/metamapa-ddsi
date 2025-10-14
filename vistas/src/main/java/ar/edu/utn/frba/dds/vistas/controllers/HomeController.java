@@ -76,7 +76,7 @@ public class HomeController {
       List<HechoInputDTO> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
 
       Integer maxHechosAMostrar = 10;
-
+//todo no hardcodear, solo debug
       if(hechosRed.size() > maxHechosAMostrar){
         hechosRed = hechosRed.subList(1,maxHechosAMostrar);
       }
