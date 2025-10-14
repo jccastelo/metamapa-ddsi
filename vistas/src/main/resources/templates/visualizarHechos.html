@@ -16,21 +16,17 @@
     <div class="filtros-container">
         
     <div class="main-content">
-            <button class="btn-explorar" style="width: 75%; padding: 0.75rem; margin-top: 0.5rem;">
-                Explorar colección
-            </button>
     </div>
 
         <!-- Filters Panel -->
         <div class="filters-panel">
+            <form class="form-group" th:action="@{/visualizarHechos}" method="get">
             <!-- Fact Filters -->
             <div class="filter-section" id="fact-filters">
                 <h3>Filtros de Busqueda</h3>
                 <div class="filter-content">
-                    <form class="form-group" th:action="@{/visualizarHechos}" method="get">
                         <label for="colecciones">Colecciones</label>
-
-                        <select id="colecciones" name="coleccionId" class="form-select" onchange="this.form.submit()">
+                        <select id="colecciones" name="coleccionId" class="form-select">
                             <option value="" disabled
                                     th:selected="${coleccionId == null}">-- Selecciona una colección --</option>
 
@@ -41,23 +37,22 @@
                         </select>
                         <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
                             <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
-                                <input type="radio" name="navegacion" value="irrestricta" checked>
+                                <input type="radio" name="modoNavegacion" value="IRRESTRICTA" checked>
                                 Navegación irrestricta
                             </label>
                             <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
-                                <input type="radio" name="navegacion" value="curada">
+                                <input type="radio" name="modoNavegacion" value="CURADA">
                                 Navegación Curada
                             </label>
                         </div>
-                    </form>
                 </div>
                 <div class="filter-content">
                     <div class="form-group">
                         <label>Categoría</label>
-                        <select class="form-select" >
-                            <option value="">-- Selecciona una categoria --</option>
+                        <select class="form-select" name="categoriaNombre">
+                            <option value="" th:selected="${categoriaNombre == null}" >-- Selecciona una categoria --</option>
                             <option th:each="categoria : ${categorias}"
-                                    th:value="${categoria.id}"
+                                    th:value="${categoria.nombre}"
                                     th:text="${categoria.nombre}">
                             </option>
                         </select>
@@ -66,9 +61,9 @@
                     <div class="form-group">
                         <label>Fecha de acontecimiento</label>
                         <div class="date-range">
-                            <input type="date" class="form-input" placeholder="Desde">
+                            <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde">
                             <span>-</span>
-                            <input type="date" class="form-input" placeholder="Hasta">
+                            <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta">
                         </div>
                     </div>
 
@@ -95,7 +90,12 @@
                     </script>
                     <script src="/js/visualizarHechos.js"></script>
                 </div>
+                <button class="btn-explorar" style="width: 75%; padding: 0.75rem; margin-top: 0.5rem;" onclick="this.form.submit()">
+                    Explorar colección
+                </button>
             </div>
+
+            </form>
         </div>
 
             </div>

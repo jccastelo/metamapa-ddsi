@@ -1,10 +1,13 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -40,36 +43,53 @@ public class HomeController {
 
   //@PreAuthorize("hasAnyRole('ADMINISTRADOR', 'CONTRIBUYENTE') and hasAnyAuthority('CREAR_COLECCION')")
   @GetMapping("/visualizarHechos")
-  public String visualizarhechos(@RequestParam(required = false) String coleccionId, Model model) {
+  public String visualizarhechos(@RequestParam(required = false) String coleccionId,
+                                 @RequestParam(required = false) String modoNavegacion,
+                                 @RequestParam(required = false) LocalDate fechaAcontecimientoDesde,
+                                 @RequestParam(required = false) LocalDate fechaAcontecimientoHasta,
+                                 @RequestParam(required = false) String categoriaNombre,
+                                 Model model) {
 
-    List<ColeccionInputDTO> colecciones = this.agregadorApiService.obtenerColecciones();
-    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategorias();
+    List<ColeccionInputDTO> colecciones = this.coleccionService.obtenerColecciones();
+    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
 
     if (!colecciones.isEmpty()) {
       System.out.println("HAY COLECCIONES");
-      colecciones.forEach(c -> System.out.println("coleccion: " + c.getClass().getName() + c.getId()));
-      //colecciones.forEach(c -> System.out.println("Colección: id=" + c.getId() + ", nombre=" + c.getNombre()));
-    } else System.out.println("NO HAY COLECCIONES");
+    }else System.out.println("NO HAY COLECCIONES");
 
 
     model.addAttribute("categorias", categorias);
     model.addAttribute("colecciones", colecciones);
 
+    if(categoriaNombre != null) model.addAttribute("categoriaNombre", categoriaNombre);
+
     if (coleccionId != null) {
       model.addAttribute("coleccionId", coleccionId);
-
-      List<HechoInputDTO> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId).subList(1,10);
       List<String> etiquetas = this.agregadorApiService.obtenerEtiquetas(coleccionId);
 
+      FiltrosDto filtrosDto = new FiltrosDto();
+      filtrosDto.setFechaAcontecimientoDesde(fechaAcontecimientoDesde != null ? fechaAcontecimientoDesde.atTime(0,0) : null);
+      filtrosDto.setFechaAcontecimientoHasta(fechaAcontecimientoHasta != null ? fechaAcontecimientoHasta.atTime(0,0) : null);
+      //filtrosDto.setEtiqueta(etiqueta);
+      filtrosDto.setCategoria(categoriaNombre);
+
+      List<HechoInputDTO> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+
+      Integer maxHechosAMostrar = 10;
+
+      if(hechosRed.size() > maxHechosAMostrar){
+        hechosRed = hechosRed.subList(1,maxHechosAMostrar);
+      }
+
       if (!hechosRed.isEmpty()) {
-        System.out.println("HAY HECHOS");
         model.addAttribute("hechos", hechosRed);
       }
       if(!etiquetas.isEmpty()){
-        System.out.println("HAY ETIQUETAS");
         model.addAttribute("etiquetas", etiquetas);
       } else System.out.println("NO HAY ETIQUETAS PARA LA COLECCION");
     }
+
+
     return "visualizarHechos";
   }
 }

@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 
+import java.util.Arrays;
 import java.util.List;
 
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
@@ -13,8 +15,11 @@ import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Service
 public class AgregadorApiService {
@@ -38,14 +43,46 @@ public class AgregadorApiService {
     return this.webApiCallerService.get(urlAgregador + "/colecciones/" + id, ColeccionInputDTO.class);
   }
 
-  public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion) {
-    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/hechos",  HechoInputDTO.class);
+  public List<HechoInputDTO> obtenerHechosDeColeccion(String idColeccion,
+                                                      String modoNavegacion,
+                                                      FiltrosDto filtros) {
+
+    UriComponentsBuilder builder = UriComponentsBuilder
+        .fromHttpUrl(urlAgregador + "/colecciones/" + idColeccion + "/hechos");
+
+    if (modoNavegacion != null) {
+      builder.queryParam("modoNavegacion", modoNavegacion);
+    }
+
+    // Agregamos los filtros solo si no son null
+    if (filtros.getFechaAcontecimientoDesde() != null) {
+      builder.queryParam("fechaDesde", filtros.getFechaAcontecimientoDesde());
+    }
+    if (filtros.getFechaAcontecimientoHasta() != null) {
+      builder.queryParam("fechaHasta", filtros.getFechaAcontecimientoHasta());
+    }
+    /*if (filtros.getEtiqueta() != null) {
+      builder.queryParam("etiqueta", filtros.getEtiqueta());
+    }*/
+    if (filtros.getCategoria() != null) {
+      builder.queryParam("categoria", filtros.getCategoria());
+    }
+    // Hacemos la llamada HTTP usando RestTemplate
+    RestTemplate restTemplate = new RestTemplate();
+    ResponseEntity<HechoInputDTO[]> response = restTemplate.getForEntity(
+        builder.toUriString(), HechoInputDTO[].class
+    );
+
+    return Arrays.asList(response.getBody());
   }
 
   public List<CategoriaDto> obtenerCategorias() {
     return this.webApiCallerService.getList(urlAgregador + "/categorias", CategoriaDto.class);
   }
 
+  public List<CategoriaDto> obtenerCategoriasSinAut() {
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/categorias", CategoriaDto.class);
+  }
   public List<String> obtenerEtiquetas(String idColeccion){
     return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones/" + idColeccion + "/etiquetas", String.class);
   }
