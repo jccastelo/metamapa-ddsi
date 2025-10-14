@@ -11,150 +11,6 @@ body {
     background-color: #f8f9fa;
 }
 
-/* Header */
-.header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 1rem 0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-.nav-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 2rem;
-}
-
-.logo {
-    font-size: 1.8rem;
-    font-weight: bold;
-    color: white;
-    text-decoration: none;
-}
-
-.nav-menu {
-    display: flex;
-    list-style: none;
-    gap: 2rem;
-    align-items: center;
-}
-
-.nav-menu a {
-    color: white;
-    text-decoration: none;
-    transition: color 0.3s ease;
-    font-weight: 500;
-}
-
-.nav-menu a:hover {
-    color: #87ceeb;
-}
-
-.search-container {
-    display: flex;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 25px;
-    padding: 8px 15px;
-    transition: background 0.3s ease;
-}
-
-.search-container:hover {
-    background: rgba(255, 255, 255, 0.3);
-}
-
-.search-input {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1rem;
-    width: 200px;
-    outline: none;
-    margin-right: 10px;
-}
-
-.search-input::placeholder {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.search-icon {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: color 0.3s ease;
-}
-
-.search-icon:hover {
-    color: #87ceeb;
-}
-
-.user-section {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.user-name {
-    font-weight: 500;
-    color: #f0f0f0;
-    padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 25px;
-    font-size: 0.95rem;
-}
-
-.auth-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 25px;
-    padding: 8px 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.95rem;
-}
-
-.auth-button:hover {
-    background: rgba(255, 255, 255, 0.3);
-    border-color: rgba(255, 255, 255, 0.5);
-    transform: translateY(-1px);
-}
-
-.auth-button svg {
-    width: 18px;
-    height: 18px;
-}
-
-.logout-form {
-    margin: 0;
-}
-
-.back-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: white;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-.back-button:hover {
-    color: #87ceeb;
-}
-
 /* Hero Section */
 .legal-hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -294,38 +150,6 @@ body {
     text-decoration: underline;
 }
 
-/* Footer */
-.footer {
-    background: #333;
-    color: white;
-    padding: 3rem 0 2rem;
-    margin-top: 4rem;
-}
-
-.footer-content {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 2rem;
-    text-align: center;
-}
-
-.footer-links {
-    display: flex;
-    justify-content: center;
-    gap: 2rem;
-    margin-bottom: 1.5rem;
-}
-
-.footer-links a {
-    color: #ccc;
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-.footer-links a:hover {
-    color: #87ceeb;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
     .legal-hero h1 {
@@ -348,4 +172,5 @@ body {
     .nav-container {
         flex-wrap: wrap;
     }
+
 }
