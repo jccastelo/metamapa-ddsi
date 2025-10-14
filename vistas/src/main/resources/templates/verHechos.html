@@ -142,7 +142,7 @@
                 >15/01/2025</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">Contribuyente:</span>
+                        <span class="info-label">Origen:</span>
                 <span class="info-value"
                     th:text="${hecho.archivoOrigen != null && hecho.archivoOrigen.nombre != null} ? ${hecho.archivoOrigen.nombre} : (${hecho.contribuyente != null} ? ${#strings.trim((hecho.contribuyente.nombre ?: '') + ' ' + (hecho.contribuyente.apellido ?: ''))} : (${hecho.proxy != null && hecho.proxy.nombre != null} ? ${hecho.proxy.nombre} : ''))"
                 ></span>
@@ -178,7 +178,7 @@
         // Añadir capa de mapa
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
-            maxZoom: 19
+            maxZoom: 10
         }).addTo(map);
 
         // Marcador fijo

@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.dds.vistas.config;
 
-import ar.edu.utn.frba.dds.vistas.dtos.auth.usuario.Permiso;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.usuario.Rol;
 import ar.edu.utn.frba.dds.vistas.providers.CustomAuthProvider;
 import org.springframework.context.annotation.Bean;
@@ -9,7 +8,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 
 @EnableMethodSecurity(prePostEnabled = true)
@@ -35,7 +33,7 @@ public class SecurityConfig {
             .requestMatchers("/", "/home", "/login", "/register",
                 "/css/**", "/js/**", "/images/**",
                 "/visualizarHechos", "/visualizarHechos/**",
-                "/legales").permitAll()
+                "/legales", "hechos/**").permitAll()
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES
@@ -46,14 +44,14 @@ public class SecurityConfig {
             .anyRequest().authenticated()
         )
         .formLogin(form -> form
-            .loginPage("/login")    // tu template de login
+            .loginPage("/login")
             .permitAll()
             .defaultSuccessUrl("/home", true)
             .failureUrl("/login?error=true")
         )
         .logout(logout -> logout
             .logoutUrl("/logout")
-            .logoutSuccessUrl("/login?logout") // redirigir tras logout
+            .logoutSuccessUrl("/login?logout")
             .permitAll()
         )
         .exceptionHandling(ex -> ex
