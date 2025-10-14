@@ -38,7 +38,9 @@ public class SecurityConfig {
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES
-            .requestMatchers("/admin/archivo").hasRole(Rol.ADMINISTRADOR.name())
+            .requestMatchers("/admin", "/admin/archivo", "/admin/crearColeccion",
+                "/admin/editarColeccion", "/admin/eliminarColeccion",
+                "/admin/gestionEdicion", "/admin/gestionEliminacion").hasRole(Rol.ADMINISTRADOR.name())
             // Lo demás requiere autenticación
             .anyRequest().authenticated()
         )
