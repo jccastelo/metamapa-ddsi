@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
 import ar.edu.utn.frba.dds.vistas.dtos.EstadoRevisionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,10 @@ public class DinamicaApiService {
 
   public List<SolicitudModificacionDto> obtenerSolicitudesModificacionPendientes() {
     return this.webApiCallerService.getList(urlDinamica + "/solicitudes?estadoActual=PENDIENTE", SolicitudModificacionDto.class);
+  }
+
+  public List<HechoDto> obtenerHechosEnRevision() {
+    return this.webApiCallerService.getList(urlDinamica + "/hechos?enRevision=true", HechoDto.class);
   }
 
   public void enviarEstadoSolicitud(String solicitudId, EstadoRevisionDto estadoRevisionDto) {

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.fuentedinamica.controllers;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
+import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -25,13 +27,19 @@ public class HechoController {
   @Autowired
   private IHechoService hechoService;
 
+  @Autowired
+  private ISolicitudDeModificacionService solicitudService;
+
   @GetMapping("/hechos")
-  public List<HechoOutputDTO> conseguirTodosLosHechosDeFuente(@RequestParam(required = false) LocalDateTime fechaAlta) {
-    List<HechoOutputDTO> hechos;
-    if (fechaAlta == null) {
+  public List<HechoOutputDTO> conseguirTodosLosHechosDeFuente(@RequestParam(required = false) LocalDateTime fechaAlta,
+                                                              @RequestParam(required = false) Boolean enRevision) {
+    List<HechoOutputDTO> hechos = new ArrayList<>();
+    if (fechaAlta == null && enRevision == null) {
       hechos = this.hechoService.obtenerTodosLosHechos();
-    } else {
+    } else if (fechaAlta != null) {
       hechos = this.hechoService.obtenerLosHechosDesde(fechaAlta);
+    } else if (enRevision != null) {
+      hechos = this.solicitudService.obtenerHechos();
     }
     return hechos;
   }

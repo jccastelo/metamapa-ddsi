@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.dds.vistas.dtos;
 
+import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Data
 public class HechoDto {
   private String id;
   private String titulo;

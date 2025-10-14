@@ -141,6 +141,16 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitudRepository.save(solicitud);
   }
 
+  @Override
+  public List<HechoOutputDTO> obtenerHechos() {
+    return this.solicitudRepository
+        .findByUltimoEstado(PosibleEstado.PENDIENTE)
+        .stream()
+        .map(SolicitudDeModificacion::getHechoARevisar)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
 
 
 

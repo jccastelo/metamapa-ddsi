@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.EstadoRevisionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
@@ -80,6 +81,10 @@ public class AdminService {
 
   public List<SolicitudModificacionDto> obtenerSolicitudesModificacionPendientes() {
     return this.dinamicaApiService.obtenerSolicitudesModificacionPendientes();
+  }
+
+  public List<HechoDto> obtenerHechosSolicitudes() {
+    return this.dinamicaApiService.obtenerHechosEnRevision();
   }
 
   public void aceptarModificacion(String solicitudId, String adminUser) {

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
@@ -162,8 +163,10 @@ public class AdminController {
   public String gestionEdicion(Model model) {
 
     List<SolicitudModificacionDto> solicitudes = this.adminService.obtenerSolicitudesModificacionPendientes();
+    List<HechoDto> hechos = this.adminService.obtenerHechosSolicitudes();
 
     model.addAttribute("solicitudes", solicitudes);
+    model.addAttribute("hechosOriginales", hechos);
 
     return "admin/edicionDeHechos";
   }

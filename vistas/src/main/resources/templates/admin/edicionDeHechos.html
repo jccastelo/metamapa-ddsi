@@ -8,6 +8,140 @@
     <link th:href="@{/css/navbar.css}" rel="stylesheet" />
     <link th:href="@{/css/footer.css}" rel="stylesheet" />
     <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+    <style>
+        .hidden { display: none; }
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .hecho-details label { display:block; margin-top: .5rem; font-weight: 600; }
+        .hecho-details span { display:block; margin-top: .25rem; }
+        .info-block { margin-bottom: 1rem; }
+    </style>
+    
+    <script defer th:inline="javascript">
+        /*<![CDATA[*/
+        // Embed pending requests from the model
+        const solicitudes = /*[[${solicitudes}]]*/ [];
+        // Opcional: embed de hechos originales (puede ser array o map {id: hecho})
+        // Para simular this.adminService.obtenerDatosHecho(hechoId)
+        const hechosOriginales = /*[[${hechosOriginales}]]*/ null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lista = document.getElementById('listaSolicitudes');
+            const detalle = document.getElementById('detalleSolicitud');
+            const solicitudIdInput = document.getElementById('solicitudId');
+            const form = document.getElementById('formGestionEdicion');
+
+            const fechaSolicitud = document.getElementById('fechaSolicitud');
+            const usuarioSolicitud = document.getElementById('usuarioSolicitud');
+
+            const tituloAntes = document.getElementById('tituloAntes');
+            const descripcionAntes = document.getElementById('descripcionAntes');
+            const categoriaAntes = document.getElementById('categoriaAntes');
+            const ubicacionAntes = document.getElementById('ubicacionAntes');
+            const fechaAntes = document.getElementById('fechaAntes');
+
+            const tituloDespues = document.getElementById('tituloDespues');
+            const descripcionDespues = document.getElementById('descripcionDespues');
+            const categoriaDespues = document.getElementById('categoriaDespues');
+            const ubicacionDespues = document.getElementById('ubicacionDespues');
+            const fechaDespues = document.getElementById('fechaDespues');
+
+            function fmtFecha(dt) {
+                if (!dt) return '-';
+                // Soporta String ISO o arreglo [yyyy,MM,dd,HH,mm,(ss)]
+                if (Array.isArray(dt)) {
+                    const [y, m, d, hh = 0, mm = 0] = dt;
+                    const pad = n => String(n).padStart(2, '0');
+                    return `${y}-${pad(m)}-${pad(d)} ${pad(hh)}:${pad(mm)}`;
+                }
+                const s = String(dt);
+                return s.replace('T', ' ').substring(0, 16);
+            }
+
+            function fmtUbicacion(h) {
+                if (!h) return '-';
+                const partes = [];
+                if (h.provincia) partes.push(h.provincia);
+                if (h.localidad) partes.push(h.localidad);
+                const addr = [h.calle, h.altura].filter(v => v != null && v !== '').join(' ');
+                if (addr) partes.push(addr.trim());
+                const coords = (h.latitud != null && h.longitud != null)
+                  ? `(lat ${h.latitud}, lon ${h.longitud})`
+                  : null;
+                if (coords) partes.push(coords);
+                return partes.length ? partes.join(', ') : '-';
+            }
+
+            // Simula una llamada a this.adminService.obtenerDatosHecho(hechoId)
+            function obtenerDatosHecho(hechoId) {
+                if (!hechosOriginales) return null;
+                // Si es array, buscamos por id; si es objeto, accedemos por clave
+                if (Array.isArray(hechosOriginales)) {
+                    return hechosOriginales.find(h => String(h.id) === String(hechoId)) || null;
+                }
+                if (typeof hechosOriginales === 'object') {
+                    return hechosOriginales[String(hechoId)] || hechosOriginales[hechoId] || null;
+                }
+                return null;
+            }
+
+            lista.addEventListener('change', function() {
+                const idSel = this.value;
+                if (!idSel) {
+                    detalle.classList.add('hidden');
+                    return;
+                }
+
+                const solicitud = solicitudes.find(s => String(s.id) === String(idSel));
+                if (!solicitud) {
+                    detalle.classList.add('hidden');
+                    return;
+                }
+
+                solicitudIdInput.value = solicitud.id;
+                fechaSolicitud.textContent = fmtFecha(solicitud.fechaDeAlta);
+                const contribuyente = solicitud.hechoModificado?.contribuyente;
+                usuarioSolicitud.textContent = contribuyente?.nombre ?? 'Desconocido';
+
+                // Antes: obtener datos del hecho original
+                const hechoOriginal = obtenerDatosHecho(solicitud.idHecho);
+                if (hechoOriginal) {
+                    tituloAntes.textContent = hechoOriginal.titulo ?? '-';
+                    descripcionAntes.textContent = hechoOriginal.descripcion ?? '-';
+                    categoriaAntes.textContent = hechoOriginal.categoria ?? '-';
+                    ubicacionAntes.textContent = fmtUbicacion(hechoOriginal);
+                    fechaAntes.textContent = fmtFecha(hechoOriginal.fechaAcontecimiento);
+                } else {
+                    tituloAntes.textContent = '-';
+                    descripcionAntes.textContent = '-';
+                    categoriaAntes.textContent = '-';
+                    ubicacionAntes.textContent = '-';
+                    fechaAntes.textContent = '-';
+                }
+
+                // Propuesto: del hechoModificado
+                const h = solicitud.hechoModificado || {};
+                tituloDespues.textContent = h.titulo ?? '-';
+                descripcionDespues.textContent = h.descripcion ?? '-';
+                categoriaDespues.textContent = h.categoria ?? '-';
+                ubicacionDespues.textContent = fmtUbicacion(h);
+                fechaDespues.textContent = fmtFecha(h.fechaAcontecimiento);
+
+                detalle.classList.remove('hidden');
+            });
+
+            // Enviar siempre el id seleccionado, incluso si no se disparó el change
+            form.addEventListener('submit', (e) => {
+                if (!solicitudIdInput.value) {
+                    solicitudIdInput.value = lista.value || '';
+                }
+                if (!solicitudIdInput.value) {
+                    e.preventDefault();
+                    alert('Seleccioná una solicitud antes de enviar.');
+                }
+            });
+        });
+        /*]]>*/
+    </script>
 </head>
 <body>
 <!-- Header fragment -->
@@ -36,103 +170,67 @@
                     </select>
                 </div>
 
-                <!-- Detalle de solicitud -->
-                <div id="detalleSolicitud" class="hidden">
+                <form id="formGestionEdicion" th:action="@{/admin/gestionEdicion}" method="post">
+                    <input type="hidden" name="solicitudId" id="solicitudId" />
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
-                    <div class="info-block">
-                        <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
-                        <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
-                    </div>
+                    <!-- Detalle de solicitud -->
+                    <div id="detalleSolicitud" class="hidden">
 
-                    <!-- Datos antes / después -->
-                    <div class="form-group">
-                        <label>Datos del hecho</label>
-                        <div class="two-column">
-                            <div class="column hecho-details">
-                                <h4>Antes</h4>
-                                <label>Título:</label> <span id="tituloAntes"></span>
-                                <label>Descripción:</label> <span id="descripcionAntes"></span>
-                                <label>Categoría:</label> <span id="categoriaAntes"></span>
-                                <label>Ubicación:</label>
-                                <span id="ubicacionAntes"></span>
-                                <label>Fecha del acontecimiento:</label> <span id="fechaAntes"></span>
-                            </div>
-                            <div class="column hecho-details">
-                                <h4>Propuesto</h4>
-                                <label>Título:</label> <span id="tituloDespues"></span>
-                                <label>Descripción:</label> <span id="descripcionDespues"></span>
-                                <label>Categoría:</label> <span id="categoriaDespues"></span>
-                                <label>Ubicación:</label>
-                                <span id="ubicacionDespues"></span>
-                                <label>Fecha del acontecimiento:</label> <span id="fechaDespues"></span>
+                        <div class="info-block">
+                            <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
+                            <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
+                        </div>
+
+                        <!-- Datos antes / después -->
+                        <div class="form-group">
+                            <label>Datos del hecho</label>
+                            <div class="two-column">
+                                <div class="column hecho-details">
+                                    <h4>Antes</h4>
+                                    <label>Título:</label> <span id="tituloAntes">-</span>
+                                    <label>Descripción:</label> <span id="descripcionAntes">-</span>
+                                    <label>Categoría:</label> <span id="categoriaAntes">-</span>
+                                    <label>Ubicación:</label>
+                                    <span id="ubicacionAntes">-</span>
+                                    <label>Fecha del acontecimiento:</label> <span id="fechaAntes">-</span>
+                                </div>
+                                <div class="column hecho-details">
+                                    <h4>Propuesto</h4>
+                                    <label>Título:</label> <span id="tituloDespues">-</span>
+                                    <label>Descripción:</label> <span id="descripcionDespues">-</span>
+                                    <label>Categoría:</label> <span id="categoriaDespues">-</span>
+                                    <label>Ubicación:</label>
+                                    <span id="ubicacionDespues">-</span>
+                                    <label>Fecha del acontecimiento:</label> <span id="fechaDespues">-</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Sugerencia -->
-                    <div class="form-group">
-                        <label for="sugerencia">Sugerencia (opcional)</label>
-                        <textarea id="sugerencia" class="textarea" placeholder="Escriba una sugerencia opcional..."></textarea>
-                    </div>
+                        <!-- Sugerencia -->
+                        <div class="form-group">
+                            <label for="sugerencia">Sugerencia (opcional)</label>
+                            <textarea id="sugerencia" name="sugerencia" class="textarea" placeholder="Escriba una sugerencia opcional..."></textarea>
+                        </div>
 
-                    <!-- Botones -->
-                    <div class="form-actions">
-                        <button class="btn btn-primary">Aceptar</button>
-                        <button class="btn btn-tertiary">Aceptar con sugerencia</button>
-                        <button class="btn btn-secondary">Rechazar</button>
-                    </div>
+                        <!-- Botones -->
+                        <div class="form-actions">
+                            <button type="submit" name="accion" value="confirmar" class="btn btn-primary">Aceptar</button>
+                            <button type="submit" name="accion" value="confirmar-sugerencia" class="btn btn-tertiary">Aceptar con sugerencia</button>
+                            <button type="submit" name="accion" value="rechazar" class="btn btn-secondary">Rechazar</button>
+                        </div>
 
-                </div>
+                    </div>
+                </form>
             </div>
         </div>
     </main>
+    
 </div>
 
 <!-- Footer fragment -->
 <div th:replace="fragments/footer :: footer"></div>
 
-<script>
-    const select = document.getElementById("listaSolicitudes");
-    const detalle = document.getElementById("detalleSolicitud");
-
-    select.addEventListener("change", () => {
-        if (select.value === "1") {
-            detalle.classList.remove("hidden");
-            document.getElementById("fechaSolicitud").textContent = "2025-10-12 10:45";
-            document.getElementById("usuarioSolicitud").textContent = "jdiaz";
-
-            document.getElementById("tituloAntes").textContent = "Contaminación en el río Paraná";
-            document.getElementById("descripcionAntes").textContent = "Vertido de desechos industriales detectado.";
-            document.getElementById("categoriaAntes").textContent = "Medio ambiente";
-            document.getElementById("ubicacionAntes").textContent = "Santa Fe, Rosario (lat -32.95, lon -60.65)";
-            document.getElementById("fechaAntes").textContent = "2024-08-11";
-
-            document.getElementById("tituloDespues").textContent = "Contaminación por químicos en el río Paraná";
-            document.getElementById("descripcionDespues").textContent = "Actualización con datos verificados de la Secretaría de Ambiente.";
-            document.getElementById("categoriaDespues").textContent = "Ecología";
-            document.getElementById("ubicacionDespues").textContent = "Santa Fe, Rosario (lat -32.95, lon -60.65)";
-            document.getElementById("fechaDespues").textContent = "2024-08-12";
-        } else if (select.value === "2") {
-            detalle.classList.remove("hidden");
-            document.getElementById("fechaSolicitud").textContent = "2025-10-10 17:20";
-            document.getElementById("usuarioSolicitud").textContent = "mrodriguez";
-
-            document.getElementById("tituloAntes").textContent = "Incendio forestal leve";
-            document.getElementById("descripcionAntes").textContent = "Incendio en zona rural, controlado rápidamente.";
-            document.getElementById("categoriaAntes").textContent = "Desastres naturales";
-            document.getElementById("ubicacionAntes").textContent = "Córdoba, Calamuchita (lat -32.15, lon -64.53)";
-            document.getElementById("fechaAntes").textContent = "2024-09-05";
-
-            document.getElementById("tituloDespues").textContent = "Incendio forestal severo";
-            document.getElementById("descripcionDespues").textContent = "Reclasificación del hecho como severo, basado en informe oficial.";
-            document.getElementById("categoriaDespues").textContent = "Emergencias";
-            document.getElementById("ubicacionDespues").textContent = "Córdoba, Calamuchita (lat -32.15, lon -64.53)";
-            document.getElementById("fechaDespues").textContent = "2024-09-05";
-        } else {
-            detalle.classList.add("hidden");
-        }
-    });
-</script>
 </body>
 </html>
 
