@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import java.util.List;

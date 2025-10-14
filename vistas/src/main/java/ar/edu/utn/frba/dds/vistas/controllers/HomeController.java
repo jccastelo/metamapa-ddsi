@@ -4,6 +4,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
@@ -80,7 +81,7 @@ public class HomeController {
       //filtrosDto.setEtiqueta(etiqueta);
       filtrosDto.setCategoria(categoriaNombre);
 
-      List<HechoInputDTO> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
 
       Integer maxHechosAMostrar = 10;
 //todo no hardcodear, solo debug
