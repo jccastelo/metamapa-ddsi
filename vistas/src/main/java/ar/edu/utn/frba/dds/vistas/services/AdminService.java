@@ -4,7 +4,9 @@ import ar.edu.utn.frba.dds.vistas.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
+import ar.edu.utn.frba.dds.vistas.dtos.EstadoRevisionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
@@ -12,6 +14,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.output.EstadoSolicitudOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AuthApiService;
+import ar.edu.utn.frba.dds.vistas.services.apiServices.DinamicaApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.EstaticaApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.ProxyApiService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +29,9 @@ public class AdminService {
 
   @Autowired
   private EstaticaApiService estaticaApiService;
+
+  @Autowired
+  private DinamicaApiService dinamicaApiService;
 
   @Autowired
   private ProxyApiService proxyApiService;
@@ -70,6 +76,56 @@ public class AdminService {
 
   public ColeccionDto editarColeccion(ColeccionDto coleccion) {
     return this.agregadorApiService.editarColeccion(coleccion);
+  }
+
+  public List<SolicitudModificacionDto> obtenerSolicitudesModificacionPendientes() {
+    return this.dinamicaApiService.obtenerSolicitudesModificacionPendientes();
+  }
+
+  public void aceptarModificacion(String solicitudId, String adminUser) {
+    EstadoRevisionDto estado = new EstadoRevisionDto();
+
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    estado.setEstadoRevision("CONFIRMADA");
+    estado.setQuienReviso(administrador);
+
+    this.dinamicaApiService.enviarEstadoSolicitud(solicitudId, estado);
+  }
+
+  public void rechazarModificacion(String solicitudId, String adminUser) {
+    EstadoRevisionDto estado = new EstadoRevisionDto();
+
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    estado.setEstadoRevision("RECHAZADA");
+    estado.setQuienReviso(administrador);
+
+    this.dinamicaApiService.enviarEstadoSolicitud(solicitudId, estado);
+  }
+
+  public void aceptarModificacionConSugerencia(String solicitudId, String adminUser, String sugerencia) {
+    EstadoRevisionDto estado = new EstadoRevisionDto();
+
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    estado.setEstadoRevision("CONFIRMADA_SUGERENCIA");
+    estado.setComentarioSugerencia(sugerencia);
+    estado.setQuienReviso(administrador);
+
+    this.dinamicaApiService.enviarEstadoSolicitud(solicitudId, estado);
   }
 
   public List<SolicitudEliminacionInputDto> obtenerSolicitudesPendientes() {

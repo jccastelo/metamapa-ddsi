@@ -29,8 +29,10 @@
                     <label for="listaSolicitudes">Solicitudes pendientes</label>
                     <select id="listaSolicitudes" class="form-select">
                         <option value="">Seleccione una solicitud</option>
-                        <option value="1">Solicitud #1 - Usuario: jdiaz</option>
-                        <option value="2">Solicitud #2 - Usuario: mrodriguez</option>
+                        <option th:each="solicitud : ${solicitudes}"
+                                th:value="${solicitud.id}"
+                                th:text="'Hecho ' + ${solicitud.idHecho} + ' (' + ${#temporals.format(solicitud.fechaDeAlta, 'dd/MM/yyyy HH:mm')} + ')'">
+                        </option>
                     </select>
                 </div>
 

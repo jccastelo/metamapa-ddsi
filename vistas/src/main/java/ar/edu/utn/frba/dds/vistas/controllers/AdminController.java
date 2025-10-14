@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
+import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.vistas.dtos.output.ColeccionOutputDTO;
@@ -158,8 +159,30 @@ public class AdminController {
   }
 
   @GetMapping("/admin/gestionEdicion")
-  public String gestionEdicion() {
+  public String gestionEdicion(Model model) {
+
+    List<SolicitudModificacionDto> solicitudes = this.adminService.obtenerSolicitudesModificacionPendientes();
+
+    model.addAttribute("solicitudes", solicitudes);
+
     return "admin/edicionDeHechos";
+  }
+
+  @PostMapping("/admin/gestionEdicion")
+  public String gestionEdicionPost(@RequestParam String solicitudId,
+                                   Authentication authentication,
+                                   @RequestParam String accion,
+                                   @RequestParam(required = false) String sugerencia) {
+
+    String adminUser = authentication.getName();
+
+    switch (accion) {
+      case "confirmar" -> this.adminService.aceptarModificacion(solicitudId, adminUser);
+      case "rechazar" -> this.adminService.rechazarModificacion(solicitudId, adminUser);
+      case "confirmar-sugerencia" -> this.adminService.aceptarModificacionConSugerencia(solicitudId, adminUser, sugerencia);
+    }
+
+    return "redirect:/admin/gestionEdicion";
   }
 
   @GetMapping("/admin/gestionEliminacion")
