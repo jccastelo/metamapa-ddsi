@@ -1,6 +1,10 @@
 package ar.edu.utn.frba.dds.vistas.services;
 
+
+import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
+import ar.edu.utn.frba.dds.vistas.dtos.FiltrosDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ColeccionDto;
+
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import java.util.List;
@@ -19,7 +23,11 @@ public class ColeccionService {
     return this.agregadorApiService.obtenerColecciones();
   }
 
-  public List<HechoInputDTO> obtenerHechosDeColeccion(String coleccionId){
-   return this.agregadorApiService.obtenerHechosDeColeccion(coleccionId);
+  public List<HechoDto> obtenerHechosDeColeccion(String coleccionId, String modoNavegacion, FiltrosDto filtrosDto){
+   return this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+  }
+
+  public List<CategoriaDto> obtenerCategorias(){
+    return this.agregadorApiService.obtenerCategorias();
   }
 }

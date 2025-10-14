@@ -71,6 +71,8 @@ public class ColeccionController {
     List<HechoOutputDTO> hechos;
 
     boolean tieneFiltros = hayFiltros(filtrosDto);
+    System.out.printf("%s", filtrosDto.getCategoria());
+    if(tieneFiltros) System.out.printf("hayaccion");
 
     if (modoNavegacion == null) {
       return tieneFiltros
@@ -82,7 +84,10 @@ public class ColeccionController {
           : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
     }
   }
-
+  @GetMapping("/{coleccionId}/etiquetas")
+  public List<String> getEtiquetas(@PathVariable String coleccionId){
+    return coleccionService.obtenerEtiquetas(coleccionId);
+  }
   private boolean hayFiltros(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoria() != null)
         || (filtrosDto.getEtiquetasId() != null)

@@ -111,7 +111,6 @@ public class Coleccion {
     if (this.criterioDePertenencia == null || this.criterioDePertenencia.cumpleCriterios(hecho)) {
       this.hechos.add(hecho);
     }
-
   }
 
   public void agregarFuente(Fuente fuente) {
