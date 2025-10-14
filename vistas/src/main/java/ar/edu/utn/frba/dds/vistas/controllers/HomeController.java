@@ -68,11 +68,14 @@ public class HomeController {
 
     model.addAttribute("categorias", categorias);
     model.addAttribute("colecciones", colecciones);
-
-    if(categoriaNombre != null) model.addAttribute("categoriaNombre", categoriaNombre);
+    // Persist selected filters
+    if (coleccionId != null) model.addAttribute("coleccionId", coleccionId);
+    if (modoNavegacion != null) model.addAttribute("modoNavegacion", modoNavegacion);
+    if (categoriaNombre != null) model.addAttribute("categoriaNombre", categoriaNombre);
+    if (fechaAcontecimientoDesde != null) model.addAttribute("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
+    if (fechaAcontecimientoHasta != null) model.addAttribute("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
 
     if (coleccionId != null) {
-      model.addAttribute("coleccionId", coleccionId);
       List<String> etiquetas = this.agregadorApiService.obtenerEtiquetas(coleccionId);
 
       FiltrosDto filtrosDto = new FiltrosDto();
@@ -84,12 +87,12 @@ public class HomeController {
       List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
 
       Integer maxHechosAMostrar = 10;
-//todo no hardcodear, solo debug
-      if(hechosRed.size() > maxHechosAMostrar){
-        hechosRed = hechosRed.subList(1,maxHechosAMostrar);
+      // todo no hardcodear, solo debug
+      if(hechosRed != null && hechosRed.size() > maxHechosAMostrar){
+        hechosRed = hechosRed.subList(0, maxHechosAMostrar);
       }
 
-      if (!hechosRed.isEmpty()) {
+      if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);
       }
       if(!etiquetas.isEmpty()){

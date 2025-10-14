@@ -137,19 +137,25 @@
             });
         });
 
-        // Search functionality
-        document.querySelector('.search-input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                console.log('Búsqueda:', this.value);
-                alert('Búsqueda: ' + this.value);
-            }
-        });
+        // Search functionality (optional elements)
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('Búsqueda:', this.value);
+                    alert('Búsqueda: ' + this.value);
+                }
+            });
+        }
 
-        document.querySelector('.search-icon').addEventListener('click', function() {
-            const searchValue = document.querySelector('.search-input').value;
-            console.log('Búsqueda:', searchValue);
-            alert('Búsqueda: ' + searchValue);
-        });
+        const searchIcon = document.querySelector('.search-icon');
+        if (searchIcon) {
+            searchIcon.addEventListener('click', function() {
+                const searchValue = searchInput ? searchInput.value : '';
+                console.log('Búsqueda:', searchValue);
+                alert('Búsqueda: ' + searchValue);
+            });
+        }
 
         // Filter functionality
         document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
@@ -167,10 +173,13 @@
         });
 
         // Keyword search
-        document.querySelector('input[placeholder="Buscar palabra clave..."]').addEventListener('input', function() {
-            console.log('Búsqueda por palabra clave:', this.value);
-            // Here you would implement keyword filtering
-        });
+        const keywordInput = document.querySelector('input[placeholder="Buscar palabra clave..."]');
+        if (keywordInput) {
+            keywordInput.addEventListener('input', function() {
+                console.log('Búsqueda por palabra clave:', this.value);
+                // Here you would implement keyword filtering
+            });
+        }
 
         // Date filters
         document.querySelectorAll('input[type="date"]').forEach(dateInput => {

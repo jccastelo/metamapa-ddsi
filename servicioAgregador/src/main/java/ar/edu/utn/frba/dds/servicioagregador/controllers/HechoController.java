@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.services.impl.HechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,5 +22,10 @@ public class HechoController {
   @GetMapping
   public List<HechoOutputDTO> getHechos() {
     return this.hechoService.obtenerTodosLosHechos();
+  }
+
+  @GetMapping("/{id}")
+  public HechoOutputDTO getHecho(@PathVariable String id) {
+    return this.hechoService.obtenerHechoById(id);
   }
 }

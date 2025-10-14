@@ -272,17 +272,18 @@
     flex: 2;  /* el mapa ocupa más espacio que los filtros */
     background: white;
     border-radius: 15px;
-    padding: 1rem;
+    padding: 0; /* sin padding para que el mapa encaje exacto */
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    height: 500px;
+    height: 520px; /* alto fijo razonable */
     position: relative;
+    overflow: hidden; /* evita que el mapa se desborde */
 }
 
 /* El mapa ocupa todo el contenedor */
 #mi_mapa {
     width: 100%;
-    height: 240%;
-    border-radius: 20px;
+    height: 100%; /* igual al contenedor, no 240% */
+    border-radius: 15px;
 }
 
 

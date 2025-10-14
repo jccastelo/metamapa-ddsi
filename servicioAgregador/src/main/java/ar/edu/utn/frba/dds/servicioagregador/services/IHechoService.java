@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface IHechoService {
   List<HechoOutputDTO> obtenerTodosLosHechos();
+  HechoOutputDTO obtenerHechoById(String id);
   List<HechoOutputDTO> obtenerHechosDeFuente(Fuente fuente);
   List<Hecho> obtenerHechosRecientes(Fuente fuente);
 }

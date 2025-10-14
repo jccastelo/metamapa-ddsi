@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Metamapa - Landing</title>
+    <title th:text="${hecho != null} ? ${hecho.titulo} : 'Hecho'">Hecho</title>
     <link th:href="@{/css/verHechos.css}" rel="stylesheet" />
     <link th:href="@{/css/navbar.css}" rel="stylesheet" />
     <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 </head>
 <body>
 
@@ -15,12 +16,12 @@
 
     <!-- Action Icons -->
     <div class="action-icons">
-        <a class="action-icon edit" href="/hechos/id/editar">
+        <a class="action-icon edit" th:href="@{'/hechos/' + ${hecho.id} + '/editar'}">
             <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39 0-1.41l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
             </svg>
-        </a>
-        <a class="action-icon delete"  href="/hechos/id/eliminar">
+    </a>
+    <a class="action-icon delete" th:href="@{'/hechos/' + ${hecho.id} + '/eliminar'}">
             <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
             </svg>
@@ -31,7 +32,7 @@
     <div class="main-wrapper">
         <div class="container">
             <div class="page-header">
-                <h1>Titulo del Hecho</h1>
+                <h1 th:text="${hecho.titulo} ?: ''">Título del Hecho</h1>
             </div>
 
             <div class="main-content">
@@ -40,7 +41,7 @@
                         <span>Descripción</span>
                     </div>
                     <div class="section-content">
-                        <div class="view-field textarea">Aca va la descripcion que corresponda</div>
+                        <div class="view-field textarea" th:text="${hecho.descripcion} ?: ''">Descripción</div>
                     </div>
                 </div>
 
@@ -49,7 +50,7 @@
                         <span>Categoría</span>
                     </div>
                     <div class="section-content">
-                        <div class="view-field">Histórico</div>
+                        <div class="view-field" th:text="${hecho.categoria} ?: ''">Categoría</div>
                     </div>
                 </div>
 
@@ -61,18 +62,21 @@
                         <div id="map"></div>
                         <div class="coords-display">
                             <strong>Coordenadas:</strong><br>
-                            <span>Latitud: -34.608418, Longitud: -58.373161</span>
+                            <span>
+                                Latitud: <span th:text="${hecho.latitud} ?: ''">-34.608418</span>,
+                                Longitud: <span th:text="${hecho.longitud} ?: ''">-58.373161</span>
+                            </span>
                         </div>
                         
                         <div style="margin-top: 20px;">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Latitud</label>
-                                    <div class="view-field">-34.608418</div>
+                                    <div class="view-field" th:text="${hecho.latitud} ?: ''">-34.608418</div>
                                 </div>
                                 <div class="form-group">
                                     <label>Longitud</label>
-                                    <div class="view-field">-58.373161</div>
+                                    <div class="view-field" th:text="${hecho.longitud} ?: ''">-58.373161</div>
                                 </div>
                             </div>
                         </div>
@@ -83,21 +87,21 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Provincia</label>
-                                <div class="view-field">Buenos Aires</div>
+                                <div class="view-field" th:text="${hecho.provincia} ?: ''">Provincia</div>
                             </div>
                             <div class="form-group">
                                 <label>Localidad</label>
-                                <div class="view-field">Buenos Aires</div>
+                                <div class="view-field" th:text="${hecho.localidad} ?: ''">Localidad</div>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Calle</label>
-                                <div class="view-field">Plaza de Mayo</div>
+                                <div class="view-field" th:text="${hecho.calle} ?: ''">Calle</div>
                             </div>
                             <div class="form-group">
                                 <label>Altura</label>
-                                <div class="view-field">S/N</div>
+                                <div class="view-field" th:text="${hecho.altura} ?: ''">S/N</div>
                             </div>
                         </div>
                     </div>
@@ -109,7 +113,9 @@
                     </div>
                     <div class="section-content">
                         <div class="time-simple">
-                            <div class="calendar-day">12 de octubre 2015</div>
+                       <div class="calendar-day"
+                           th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy')} : ''"
+                       >12/10/2015</div>
                         </div>
                     </div>
                 </div>
@@ -121,7 +127,9 @@
                     </div>
                     <div class="section-content">
                         <div class="time-simple">
-                            <div class="time-display">12:00</div>
+                       <div class="time-display"
+                           th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'HH:mm')} : ''"
+                       >12:00</div>
                         </div>
                     </div>
                 </div>
@@ -129,11 +137,15 @@
                 <div class="info-carga">
                     <div class="info-item">
                         <span class="info-label">Fecha de Carga:</span>
-                        <span class="info-value">15 de Enero, 2025</span>
+                <span class="info-value"
+                    th:text="${hecho.fechaDeCarga != null} ? ${#temporals.format(hecho.fechaDeCarga, 'dd/MM/yyyy')} : ''"
+                >15/01/2025</span>
                     </div>
                     <div class="info-item">
                         <span class="info-label">Contribuyente:</span>
-                        <span class="info-value">Juan Pérez</span>
+                <span class="info-value"
+                    th:text="${hecho.archivoOrigen != null && hecho.archivoOrigen.nombre != null} ? ${hecho.archivoOrigen.nombre} : (${hecho.contribuyente != null} ? ${#strings.trim((hecho.contribuyente.nombre ?: '') + ' ' + (hecho.contribuyente.apellido ?: ''))} : (${hecho.proxy != null && hecho.proxy.nombre != null} ? ${hecho.proxy.nombre} : ''))"
+                ></span>
                     </div>
                 </div>
             </div>
@@ -142,7 +154,15 @@
 
 <div th:replace="fragments/footer :: footer"></div>
 
-
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        let lat = /*[[${hecho.latitud}]]*/ null;
+        let lng = /*[[${hecho.longitud}]]*/ null;
+        if (lat == null || isNaN(lat)) { lat = -34.608418; }
+        if (lng == null || isNaN(lng)) { lng = -58.373161; }
+        /*]]>*/
+    </script>
     <script>
         // Inicializar el mapa de Leaflet (solo visualización)
         const map = L.map('map', {
@@ -153,7 +173,7 @@
             boxZoom: false,
             keyboard: false,
             zoomControl: false
-        }).setView([-34.608418, -58.373161], 15);
+        }).setView([lat || -34.608418, lng || -58.373161], 15);
 
         // Añadir capa de mapa
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -162,7 +182,7 @@
         }).addTo(map);
 
         // Marcador fijo
-        L.marker([-34.608418, -58.373161]).addTo(map);
+        L.marker([lat || -34.608418, lng || -58.373161]).addTo(map);
 
         // Funciones de acción
         function editarHecho() {
@@ -180,17 +200,22 @@
             }
         }
 
-        // Funcionalidad del buscador
-        document.querySelector('.search-input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                console.log('Búsqueda:', this.value);
-            }
-        });
-
-        document.querySelector('.search-icon').addEventListener('click', function() {
-            const searchValue = document.querySelector('.search-input').value;
-            console.log('Búsqueda:', searchValue);
-        });
+        // Funcionalidad del buscador (si existe en el layout)
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('Búsqueda:', this.value);
+                }
+            });
+        }
+        const searchIcon = document.querySelector('.search-icon');
+        if (searchIcon) {
+            searchIcon.addEventListener('click', function() {
+                const searchValue = searchInput ? searchInput.value : '';
+                console.log('Búsqueda:', searchValue);
+            });
+        }
     </script>
 </body>
 </html>

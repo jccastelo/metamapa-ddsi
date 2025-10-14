@@ -13,96 +13,82 @@
 
     <!-- Main Content -->
     <div class="map-and-facts">
-    <div class="filtros-container">
-        
-    <div class="main-content">
-    </div>
-
-        <!-- Filters Panel -->
-        <div class="filters-panel">
-            <form class="form-group" th:action="@{/visualizarHechos}" method="get">
-            <!-- Fact Filters -->
-            <div class="filter-section" id="fact-filters">
-                <h3>Filtros de Busqueda</h3>
-                <div class="filter-content">
-                        <label for="colecciones">Colecciones</label>
-                        <select id="colecciones" name="coleccionId" class="form-select">
-                            <option value="" disabled
-                                    th:selected="${coleccionId == null}">-- Selecciona una colección --</option>
-
-                            <option th:each="coleccion : ${colecciones}"
-                                    th:value="${coleccion.id}"
-                                    th:text="${coleccion.nombre}">
-                            </option>
-                        </select>
-                        <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
-                            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
-                                <input type="radio" name="modoNavegacion" value="IRRESTRICTA" checked>
-                                Navegación irrestricta
-                            </label>
-                            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
-                                <input type="radio" name="modoNavegacion" value="CURADA">
-                                Navegación Curada
-                            </label>
+        <!-- Filtros -->
+        <div class="filtros-container">
+            <div class="filters-panel">
+                <form class="form-group" th:action="@{/visualizarHechos}" method="get">
+                    <div class="filter-section" id="fact-filters">
+                        <h3>Filtros de Busqueda</h3>
+                        <div class="filter-content">
+                            <label for="colecciones">Colecciones</label>
+                            <select id="colecciones" name="coleccionId" class="form-select">
+                                <option value="" disabled th:selected="${coleccionId == null}">-- Selecciona una colección --</option>
+                <option th:each="coleccion : ${colecciones}"
+                    th:value="${coleccion.id}"
+                    th:text="${coleccion.nombre}"
+                    th:selected="${coleccionId != null and #strings.equals(coleccionId, coleccion.id.toString())}">
+                                </option>
+                            </select>
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
+                                    <input type="radio" name="modoNavegacion" value="IRRESTRICTA" th:checked="${modoNavegacion == null or modoNavegacion == 'IRRESTRICTA'}">
+                                    Navegación irrestricta
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
+                                    <input type="radio" name="modoNavegacion" value="CURADA" th:checked="${modoNavegacion == 'CURADA'}">
+                                    Navegación Curada
+                                </label>
+                            </div>
                         </div>
-                </div>
-                <div class="filter-content">
-                    <div class="form-group">
-                        <label>Categoría</label>
-                        <select class="form-select" name="categoriaNombre">
-                            <option value="" th:selected="${categoriaNombre == null}" >-- Selecciona una categoria --</option>
-                            <option th:each="categoria : ${categorias}"
-                                    th:value="${categoria.nombre}"
-                                    th:text="${categoria.nombre}">
-                            </option>
-                        </select>
-                    </div>
+                        <div class="filter-content">
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select class="form-select" name="categoriaNombre">
+                                    <option value="" th:selected="${categoriaNombre == null}">-- Selecciona una categoria --</option>
+                    <option th:each="categoria : ${categorias}"
+                        th:value="${categoria.nombre}"
+                        th:text="${categoria.nombre}"
+                        th:selected="${#strings.equals(categoriaNombre, categoria.nombre)}">
+                                    </option>
+                                </select>
+                            </div>
 
-                    <div class="form-group">
-                        <label>Fecha de acontecimiento</label>
-                        <div class="date-range">
-                            <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde">
-                            <span>-</span>
-                            <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta">
+                            <div class="form-group">
+                                <label>Fecha de acontecimiento</label>
+                                <div class="date-range">
+                                    <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
+                                    <span>-</span>
+                                    <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Etiquetas</label>
+                                <div id="etiquetasSeleccionadas" style="min-height:40px; border:1px solid #ccc; padding:5px; display:flex; flex-wrap: wrap; gap:5px;"></div>
+                                <input type="text" id="inputEtiqueta" class="form-input" placeholder="Escribe para buscar..." autocomplete="off">
+                                <div id="etiquetasDropdown" class="dropdown-content" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:white; z-index:1000;"></div>
+                            </div>
+
+                            <script th:inline="javascript">
+                                /*<![CDATA[*/
+                                let etiquetas = /*[[${etiquetas}]]*/ [];
+                                if (etiquetas == null) { etiquetas = []; }
+                                /*]]>*/
+                            </script>
                         </div>
+                        <button class="btn-explorar" style="width: 75%; padding: 0.75rem; margin-top: 0.5rem;" onclick="this.form.submit()">
+                            Explorar colección
+                        </button>
                     </div>
-
-                    <!--<div class="form-group">
-                        <label>Etiqueta</label>
-                        <input type="text" class="form-input" placeholder="Etiqueta...">
-                        <select class="form-select" >
-                            <option value="">-- Selecciona una etiqueta --</option>
-                            <option th:each="etiqueta : ${etiquetas}"
-                                    th:value="${etiqueta}"
-                                    th:text="${etiqueta}">
-                        </select>
-                    </div>-->
-
-                    <div class="form-group">
-                        <label>Etiquetas</label>
-                        <div id="etiquetasSeleccionadas" style="min-height:40px; border:1px solid #ccc; padding:5px; display:flex; flex-wrap: wrap; gap:5px;"></div>
-                        <input type="text" id="inputEtiqueta" class="form-input" placeholder="Escribe para buscar..." autocomplete="off">
-                        <div id="etiquetasDropdown" class="dropdown-content" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:white; z-index:1000;"></div>
-                    </div>
-
-                    <script th:inline="javascript">
-                        let etiquetas = [[${etiquetas != null ? etiquetas : '[]'}]];
-                    </script>
-                    <script src="/js/visualizarHechos.js"></script>
-                </div>
-                <button class="btn-explorar" style="width: 75%; padding: 0.75rem; margin-top: 0.5rem;" onclick="this.form.submit()">
-                    Explorar colección
-                </button>
+                </form>
             </div>
-
-            </form>
         </div>
 
-            </div>
-         <div class="map-container">
-             <div id="mi_mapa"></div>
-         </div>
-</div>
+        <!-- Mapa -->
+        <div class="map-container">
+            <div id="mi_mapa"></div>
+        </div>
+    </div>
             <!-- Facts List -->
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
@@ -129,17 +115,17 @@
     <!-- Include footer fragment -->
     <div th:replace="fragments/footer :: footer"></div>
 
+    <!-- Scripts: Leaflet first, then data, then app JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
     <script th:inline="javascript">
         /*<![CDATA[*/
-        const facts = [[${hechos}]];
+        let facts = /*[[${hechos}]]*/ [];
+        if (facts == null) { facts = []; }
         /*]]>*/
     </script>
     <script src="/js/visualizarHechos.js"></script>
-
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" 
-            crossorigin="">
-    </script>
 </body>
 </html>
 

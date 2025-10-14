@@ -44,6 +44,10 @@ public class HechoService implements IHechoService {
     return hechoRepository.findAll().stream().map(this::hechoToDto).collect(Collectors.toList());
   }
 
+  public HechoOutputDTO obtenerHechoById(String id) {
+    return hechoRepository.findById(id).map(this::hechoToDto).orElse(null);
+  }
+
   @Override
   public List<HechoOutputDTO> obtenerHechosDeFuente(Fuente fuente) {
     return fuente.importarHechos().stream().map(this::hechoToDto).collect(Collectors.toList());
