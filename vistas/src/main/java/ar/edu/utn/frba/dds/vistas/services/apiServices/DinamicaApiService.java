@@ -26,7 +26,7 @@ public class DinamicaApiService {
   }
 
   public List<SolicitudModificacionDto> obtenerSolicitudesModificacionPendientes() {
-    return this.webApiCallerService.getList(urlDinamica + "/solicitudes?estadoActual=PENDIENTE", SolicitudModificacionDto.class);
+    return this.webApiCallerService.getList(urlDinamica + "/solicitudes?pendiente=true", SolicitudModificacionDto.class);
   }
 
   public List<HechoDto> obtenerHechosEnRevision() {

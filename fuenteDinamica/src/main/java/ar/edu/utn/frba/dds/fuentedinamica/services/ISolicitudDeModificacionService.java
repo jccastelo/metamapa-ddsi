@@ -23,4 +23,5 @@ public interface ISolicitudDeModificacionService {
   void aceptarConSugerencia(String id, Administrador admin, String comentario);
   void rechazarSolicitud(String id, Administrador admin);
   List<HechoOutputDTO> obtenerHechos();
+  List<SolicitudDeModificacionOutputDTO> obtenerSolicitudesPendientes();
 }
