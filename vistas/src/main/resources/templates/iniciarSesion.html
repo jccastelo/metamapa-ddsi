@@ -88,21 +88,21 @@
         // Manejo del formulario
         loginForm.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const isUsernameValid = validateField(usernameInput);
             const isPasswordValid = validateField(passwordInput);
-            
+
             if (isUsernameValid && isPasswordValid) {
                 // Mostrar estado de carga
                 loginButton.innerHTML = '<span class="loading"></span> Iniciando sesión...';
                 loginButton.disabled = true;
-                
+
                 // Simular petición al servidor
                 setTimeout(() => {
                     alert('¡Inicio de sesión exitoso!');
                     // Aquí redirigirias a la página principal
                     // window.location.href = 'index.html';
-                    
+
                     // Restaurar botón
                     loginButton.innerHTML = 'Iniciar Sesión';
                     loginButton.disabled = false;
@@ -126,7 +126,7 @@
             input.addEventListener('focus', function() {
                 this.parentElement.classList.add('focused');
             });
-            
+
             input.addEventListener('blur', function() {
                 this.parentElement.classList.remove('focused');
             });

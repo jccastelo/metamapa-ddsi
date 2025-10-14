@@ -12,6 +12,52 @@
 .search-input::placeholder { color: rgba(255, 255, 255, 0.7); }
 .search-icon { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; transition: color 0.3s ease; }
 .search-icon:hover { color: #87ceeb; }
+/* User Section Styles */
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-name {
+  font-weight: 500;
+  color: #f0f0f0;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 25px;
+  font-size: 0.95rem;
+}
+
+.auth-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 25px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+.auth-button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.auth-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.logout-form {
+  margin:0;
+}
 .user-icon { width: 35px; height: 35px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.3s ease; color: white; font-size: 1.2rem; }
 .user-icon:hover { background: rgba(255,255,255,0.3); }
 @media (max-width: 768px) {

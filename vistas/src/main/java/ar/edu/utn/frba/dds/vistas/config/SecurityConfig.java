@@ -34,7 +34,8 @@ public class SecurityConfig {
             // Recursos estáticos y login público
             .requestMatchers("/", "/home", "/login", "/register",
                 "/css/**", "/js/**", "/images/**",
-                "/visualizarHechos", "/visualizarHechos/**").permitAll()
+                "/visualizarHechos", "/visualizarHechos/**",
+                "/legales").permitAll()
             //Recursos solamente con autenticacion
             //.requestMatchers("/visualizarHechos").authenticated()
             // ROLES

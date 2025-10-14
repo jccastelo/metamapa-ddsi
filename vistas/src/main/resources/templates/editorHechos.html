@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Metamapa - Landing</title>
-    <link th:href="@{/css/editorDeHechos.css}" rel="stylesheet" />
+    <title>Metamapa - Editar Hecho</title>
+    <link th:href="@{/css/editorHechos.css}" rel="stylesheet" />
     <link th:href="@{/css/navbar.css}" rel="stylesheet" />
     <link th:href="@{/css/footer.css}" rel="stylesheet" />
 </head>
@@ -232,6 +232,9 @@
             </div>
         </div>
     </div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
 
     <script>
         // Inicializar el mapa de Leaflet
