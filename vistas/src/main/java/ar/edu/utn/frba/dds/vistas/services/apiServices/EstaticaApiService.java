@@ -24,6 +24,10 @@ public class EstaticaApiService {
     return this.webApiCallerService.postMultipart(this.urlestatica + "/archivos", archivo, ArchivoDto.class);
   }
 
+  public ArchivoDto postArchivoFromBytes(byte[] bytes, String filename) {
+    return this.webApiCallerService.postMultipartFromBytes(this.urlestatica + "/archivos", bytes, filename, ArchivoDto.class);
+  }
+
   public List<ArchivoDto> obtenerArchivos() {
     return this.webApiCallerService.getList(this.urlestatica + "/archivos", ArchivoDto.class);
   }

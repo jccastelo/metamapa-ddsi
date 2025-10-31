@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.MultipartBodyBuilder;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -150,6 +151,33 @@ public class WebApiCallerService {
   public <T> T postMultipart(String url, MultipartFile archivo, Class<T> responseType) {
     MultipartBodyBuilder builder = new MultipartBodyBuilder();
     builder.part("archivo", archivo.getResource());
+
+    return executeWithTokenRetry(accessToken ->
+        webClient.post()
+            .uri(url)
+            .header("Authorization", "Bearer " + accessToken)
+            .contentType(MediaType.MULTIPART_FORM_DATA)
+            .body(BodyInserters.fromMultipartData(builder.build()))
+            .retrieve()
+            .bodyToMono(responseType)
+            .block()
+    );
+  }
+
+  /**
+   * Envía multipart/form-data construyendo la parte a partir de un array de bytes (útil para tareas asíncronas
+   * donde el MultipartFile temporal ya no existe en el hilo trabajador).
+   */
+  public <T> T postMultipartFromBytes(String url, byte[] bytes, String filename, Class<T> responseType) {
+    MultipartBodyBuilder builder = new MultipartBodyBuilder();
+    ByteArrayResource resource = new ByteArrayResource(bytes) {
+      @Override
+      public String getFilename() {
+        return filename;
+      }
+    };
+
+    builder.part("archivo", resource);
 
     return executeWithTokenRetry(accessToken ->
         webClient.post()

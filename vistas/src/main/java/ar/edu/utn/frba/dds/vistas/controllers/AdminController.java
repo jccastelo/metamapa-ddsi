@@ -18,9 +18,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class AdminController {
@@ -53,6 +58,29 @@ public class AdminController {
     }
 
     return "admin/importarHechos";
+  }
+
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('IMPORTAR_ARCHIVO')")
+  @PostMapping(value = "/admin/archivo/async", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  @ResponseBody
+  public ResponseEntity<Map<String, String>> subirArchivoAsync(@RequestParam("file") MultipartFile file) {
+    try {
+      byte[] bytes = file.getBytes();
+      String filename = file.getOriginalFilename();
+
+      this.adminService.subirArchivoAsyncFromBytes(bytes, filename);
+
+      Map<String, String> resp = new HashMap<>();
+      resp.put("status", "ok");
+      resp.put("message", "El archivo fue subido correctamente, en breve aparecerán los hechos");
+
+      return ResponseEntity.ok(resp);
+    } catch (Exception e) {
+      Map<String, String> resp = new HashMap<>();
+      resp.put("status", "error");
+      resp.put("message", "Error al procesar la subida: " + e.getMessage());
+      return ResponseEntity.status(500).body(resp);
+    }
   }
 
   @PreAuthorize("hasAnyRole('ADMINISTRADOR')")

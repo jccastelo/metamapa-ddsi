@@ -22,11 +22,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.scheduling.annotation.Async;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 @Service
 public class AdminService {
+
+  private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
   @Autowired
   private EstaticaApiService estaticaApiService;
@@ -45,6 +50,29 @@ public class AdminService {
 
   public ArchivoDto subirArchivo(MultipartFile file) {
     return this.estaticaApiService.postArchivo(file);
+  }
+
+  @Async
+  public void subirArchivoAsync(MultipartFile file) {
+    try {
+      logger.info("Iniciando subida asíncrona de archivo: {}", file.getOriginalFilename());
+      this.subirArchivo(file);
+      logger.info("Subida asíncrona finalizada: {}", file.getOriginalFilename());
+    } catch (Exception e) {
+      // Log the exception so it can be reviewed later. We don't rethrow because this is async.
+      logger.error("Error durante la subida asíncrona del archivo {}: {}", file.getOriginalFilename(), e.getMessage(), e);
+    }
+  }
+
+  @Async
+  public void subirArchivoAsyncFromBytes(byte[] bytes, String filename) {
+    try {
+      logger.info("Iniciando subida asíncrona (bytes) de archivo: {}", filename);
+      this.estaticaApiService.postArchivoFromBytes(bytes, filename);
+      logger.info("Subida asíncrona (bytes) finalizada: {}", filename);
+    } catch (Exception e) {
+      logger.error("Error durante la subida asíncrona (bytes) del archivo {}: {}", filename, e.getMessage(), e);
+    }
   }
 
   public List<ArchivoDto> obtenerArchivos() {
