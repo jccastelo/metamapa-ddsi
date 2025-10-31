@@ -129,6 +129,7 @@ public class SolicitudService implements ISolicitudService {
     SolicitudEliminacionOutputDto outputDto = new SolicitudEliminacionOutputDto();
     outputDto.setId(solicitud.getId());
     outputDto.setHechoId(solicitud.getHechoAEliminar().getId());
+    outputDto.setHechoTitulo(solicitud.getHechoAEliminar().getTitulo());
     outputDto.setContribuyente(new ContribuyenteDto().builder() //TODO ver el new aca tmb
         .nombre(solicitud.getSolicitante().getNombre())
         .apellido(solicitud.getSolicitante().getApellido())

@@ -33,7 +33,7 @@
                             <option value="">Seleccione una solicitud</option>
                             <option th:each="solicitud : ${solicitudes}"
                                     th:value="${solicitud.id}"
-                                    th:text="'Hecho ' + ${solicitud.hechoId} + ' - ' + ${solicitud.contribuyente.nombre} + ' (' + ${#temporals.format(solicitud.fechaAlta, 'dd/MM/yyyy HH:mm')} + ')'">
+                                    th:text="'Hecho ' + ${solicitud.hechoTitulo} + ' - ' + ${solicitud.contribuyente.nombre} + ' (' + ${#temporals.format(solicitud.fechaAlta, 'dd/MM/yyyy HH:mm')} + ')'">
                             </option>
                         </select>
 
@@ -45,8 +45,22 @@
                     <div id="datosHecho" class="hidden">
 
                         <div class="form-group">
-                            <label>ID del hecho</label>
-                            <input type="text" id="hechoId" class="form-input" readonly>
+                            <label>Titulo del hecho</label>
+                            <div class="inline-title-row" style="display:flex; align-items:center; gap: .75rem;">
+                                <input type="text" id="hechoTitulo" class="form-input" readonly
+                                       style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"
+                                       title="">
+                                <a id="btnVerHecho"
+                                   class="btn btn-tertiary"
+                                   th:attr="data-base=@{/hechos/}"
+                                   href="#"
+                                   role="button"
+                                   aria-label="Ver detalle del hecho"
+                                   aria-disabled="true"
+                                   style="white-space:nowrap; pointer-events: none;">
+                                    Ver detalle
+                                </a>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -84,33 +98,60 @@
 
     const lista = document.getElementById("listaSolicitudes");
     const datosHecho = document.getElementById("datosHecho");
-    const hechoId = document.getElementById("hechoId");
+    const solicitudId = document.getElementById("solicitudId");
+    const hechoTitulo = document.getElementById("hechoTitulo");
     const usuarioSolicitante = document.getElementById("usuarioSolicitante");
     const fechaAlta = document.getElementById("fechaAlta");
     const motivo = document.getElementById("motivoEliminacion");
+    const btnVerHecho = document.getElementById("btnVerHecho");
+
+    function fmtFecha(dt) {
+        if (!dt) return '-';
+        // Si Thymeleaf serializa LocalDateTime como arreglo [yyyy,MM,dd,HH,mm,(ss)]
+        if (Array.isArray(dt)) {
+            const [y, m, d, hh = 0, mm = 0] = dt;
+            const pad = n => String(n).padStart(2, '0');
+            return `${y}-${pad(m)}-${pad(d)} ${pad(hh)}:${pad(mm)}`;
+        }
+        // Si llega como string ISO
+        const s = String(dt);
+        return s.replace('T', ' ').substring(0, 16);
+    }
 
     lista.addEventListener("change", function() {
         if (this.value !== "") {
-            const solicitud = solicitudes.find(s => s.id === this.value); // buscar por ID real
+            const solicitud = solicitudes.find(s => String(s.id) === String(this.value)); // buscar por ID real
             if (solicitud) {
                 solicitudId.value = solicitud.id; // hidden input con la id real
-                hechoId.value = solicitud.hechoId;
+                hechoTitulo.value = solicitud.hechoTitulo;
+                hechoTitulo.title = solicitud.hechoTitulo || '';
                 usuarioSolicitante.value = solicitud.contribuyente?.nombre ?? "Desconocido";
-                fechaAlta.value = solicitud.fechaAlta.replace("T", " ").substring(0, 16);
+                fechaAlta.value = fmtFecha(solicitud.fechaAlta);
                 motivo.value = solicitud.motivo;
+                // Construir link al detalle del hecho usando base generada por Thymeleaf
+                if (btnVerHecho) {
+                    const base = btnVerHecho.dataset?.base || '/hechos/';
+                    if (solicitud.hechoId) {
+                        btnVerHecho.href = base + solicitud.hechoId;
+                        btnVerHecho.setAttribute('aria-disabled', 'false');
+                        btnVerHecho.style.pointerEvents = 'auto';
+                    } else {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
+                }
                 datosHecho.classList.remove("hidden");
             }
         } else {
             datosHecho.classList.add("hidden");
+            if (btnVerHecho) {
+                btnVerHecho.href = '#';
+                btnVerHecho.setAttribute('aria-disabled', 'true');
+                btnVerHecho.style.pointerEvents = 'none';
+            }
+            hechoTitulo.title = '';
         }
-    });
-
-    document.getElementById("btnConfirmar").addEventListener("click", () => {
-        alert("Solicitud confirmada: el hecho será eliminado.");
-    });
-
-    document.getElementById("btnRechazar").addEventListener("click", () => {
-        alert("Solicitud rechazada: el hecho se mantiene en la base de datos.");
     });
     /*]]>*/
 </script>

@@ -32,6 +32,7 @@
 
             const fechaSolicitud = document.getElementById('fechaSolicitud');
             const usuarioSolicitud = document.getElementById('usuarioSolicitud');
+            const btnVerHecho = document.getElementById('btnVerHecho');
 
             const tituloAntes = document.getElementById('tituloAntes');
             const descripcionAntes = document.getElementById('descripcionAntes');
@@ -88,12 +89,22 @@
                 const idSel = this.value;
                 if (!idSel) {
                     detalle.classList.add('hidden');
+                    if (btnVerHecho) {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
                     return;
                 }
 
                 const solicitud = solicitudes.find(s => String(s.id) === String(idSel));
                 if (!solicitud) {
                     detalle.classList.add('hidden');
+                    if (btnVerHecho) {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
                     return;
                 }
 
@@ -101,6 +112,21 @@
                 fechaSolicitud.textContent = fmtFecha(solicitud.fechaDeAlta);
                 const contribuyente = solicitud.hechoModificado?.contribuyente;
                 usuarioSolicitud.textContent = contribuyente?.nombre ?? 'Desconocido';
+
+                // Link al detalle del hecho original
+                if (btnVerHecho) {
+                    const base = btnVerHecho.dataset?.base || '/hechos/';
+                    const hechoId = solicitud.idHecho || solicitud.hechoModificado?.id;
+                    if (hechoId) {
+                        btnVerHecho.href = base + hechoId;
+                        btnVerHecho.setAttribute('aria-disabled', 'false');
+                        btnVerHecho.style.pointerEvents = 'auto';
+                    } else {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
+                }
 
                 // Antes: obtener datos del hecho original
                 const hechoOriginal = obtenerDatosHecho(solicitud.idHecho);
@@ -165,7 +191,7 @@
                         <option value="">Seleccione una solicitud</option>
                         <option th:each="solicitud : ${solicitudes}"
                                 th:value="${solicitud.id}"
-                                th:text="'Hecho ' + ${solicitud.idHecho} + ' (' + ${#temporals.format(solicitud.fechaDeAlta, 'dd/MM/yyyy HH:mm')} + ')'">
+                                th:text="'Hecho ' + ${solicitud.hechoModificado.titulo} + ' (' + ${#temporals.format(solicitud.fechaDeAlta, 'dd/MM/yyyy HH:mm')} + ')'">
                         </option>
                     </select>
                 </div>
@@ -177,9 +203,21 @@
                     <!-- Detalle de solicitud -->
                     <div id="detalleSolicitud" class="hidden">
 
-                        <div class="info-block">
-                            <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
-                            <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
+                        <div class="info-block" style="display:flex; justify-content: space-between; align-items:flex-start; gap: 1rem;">
+                            <div>
+                                <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
+                                <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
+                            </div>
+                            <a id="btnVerHecho"
+                               class="btn btn-tertiary"
+                               th:attr="data-base=@{/hechos/}"
+                               href="#"
+                               role="button"
+                               aria-label="Ver detalle del hecho"
+                               aria-disabled="true"
+                               style="white-space:nowrap; pointer-events: none;">
+                                Ver detalle
+                            </a>
                         </div>
 
                         <!-- Datos antes / después -->

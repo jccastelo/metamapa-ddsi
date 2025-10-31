@@ -8,6 +8,7 @@ import lombok.Data;
 public class SolicitudEliminacionOutputDto {
   private String id;
   private String hechoId;
+  private String hechoTitulo;
   private ContribuyenteDto contribuyente;
   private String motivo;
   private LocalDateTime fechaAlta;
