@@ -21,11 +21,14 @@
             <p class="login-subtitle">Accede a tu cuenta de Metamapa</p>
         </div>
 
-        <form class="login-form" th:action="@{/login}" method="post" th:object="${loginRequest}">
+        <form id="loginForm" class="login-form" th:action="@{/login}" method="post" th:object="${loginRequest}">
+            <input type="hidden" name="redirect" id="redirectInput" th:value="${param.redirect}" />
+
             <div class="form-group">
                 <label for="username" class="form-label">Usuario</label>
                 <div class="input-with-icon">
                     <input
+                            id="username"
                             type="text"
                             th:field="*{username}"
                             class="form-input"
@@ -39,6 +42,7 @@
                 <label for="password" class="form-label">Contraseña</label>
                 <div class="input-with-icon">
                     <input
+                            id="password"
                             type="password"
                             th:field="*{password}"
                             class="form-input"
@@ -48,7 +52,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="login-button">
+            <button id="loginButton" type="submit" class="login-button">
                 Iniciar Sesión
             </button>
         </form>
@@ -65,72 +69,23 @@
     </div>
 
     <script>
-        const loginForm = document.getElementById('loginForm');
-        const loginButton = document.getElementById('loginButton');
-        const usernameInput = document.getElementById('username');
-        const passwordInput = document.getElementById('password');
-
-        // Función para validar campos
-        function validateField(input) {
-            if (input.value.trim() === '') {
-                input.classList.add('error');
-                return false;
-            } else {
-                input.classList.remove('error');
-                return true;
+      // Rellena el campo hidden 'redirect' con document.referrer si no vino por parámetro.
+      (function() {
+        try {
+          var redirectInput = document.getElementById('redirectInput');
+          if (redirectInput && (!redirectInput.value || redirectInput.value.trim() === '')) {
+            // document.referrer contiene la URL previa (vacío si se accedió directamente)
+            var ref = document.referrer;
+            // Evitar poner /login como referer
+            if (ref && ref.indexOf('/login') === -1) {
+              redirectInput.value = ref;
             }
+          }
+        } catch (e) {
+          // no romper la página por errores de JS
+          console.warn('No se pudo establecer redirect:', e);
         }
-
-        // Validación en tiempo real
-        usernameInput.addEventListener('input', () => validateField(usernameInput));
-        passwordInput.addEventListener('input', () => validateField(passwordInput));
-
-        // Manejo del formulario
-        loginForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const isUsernameValid = validateField(usernameInput);
-            const isPasswordValid = validateField(passwordInput);
-
-            if (isUsernameValid && isPasswordValid) {
-                // Mostrar estado de carga
-                loginButton.innerHTML = '<span class="loading"></span> Iniciando sesión...';
-                loginButton.disabled = true;
-
-                // Simular petición al servidor
-                setTimeout(() => {
-                    alert('¡Inicio de sesión exitoso!');
-                    // Aquí redirigirias a la página principal
-                    // window.location.href = 'index.html';
-
-                    // Restaurar botón
-                    loginButton.innerHTML = 'Iniciar Sesión';
-                    loginButton.disabled = false;
-                }, 2000);
-            }
-        });
-
-        // Enlaces adicionales
-        document.getElementById('registerLink').addEventListener('click', function(e) {
-            e.preventDefault();
-            alert('Redirección a página de registro');
-        });
-
-        document.getElementById('forgotPassword').addEventListener('click', function(e) {
-            e.preventDefault();
-            alert('Redirección a recuperar contraseña');
-        });
-
-        // Efecto de focus en inputs
-        document.querySelectorAll('.form-input').forEach(input => {
-            input.addEventListener('focus', function() {
-                this.parentElement.classList.add('focused');
-            });
-
-            input.addEventListener('blur', function() {
-                this.parentElement.classList.remove('focused');
-            });
-        });
+      })();
     </script>
 </body>
 </html>
