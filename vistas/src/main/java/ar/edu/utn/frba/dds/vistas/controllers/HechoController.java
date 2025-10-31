@@ -50,7 +50,7 @@ public class HechoController {
     return "SolicitudDeEliminacion";
   }
 
-  @PreAuthorize("hasAnyRole('CONTRIBUYENTE')")
+  @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR')")
   @PostMapping("/hechos/{id}/eliminar")
   public String eliminarHecho(@PathVariable("id") String id,
                               @RequestParam String motivo,

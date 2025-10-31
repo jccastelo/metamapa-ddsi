@@ -114,7 +114,9 @@ public class Coleccion {
   }
 
   public void agregarFuente(Fuente fuente) {
-    this.fuentes.add(fuente);
+    if (!this.fuentes.contains(fuente)) {
+      this.fuentes.add(fuente);
+    }
   }
 
   public void revalidarPorCriterio() {

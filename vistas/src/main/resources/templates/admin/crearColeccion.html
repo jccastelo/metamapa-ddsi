@@ -98,7 +98,7 @@
 
      <select id="proxySelectHidden" class="hidden">
          <option value="">Seleccione un proxy</option>
-         <option th:each="proxy : ${proxys}" th:value="${proxy.id}" th:text="${proxy.nombre}"></option>
+         <option th:each="proxy : ${proxies}" th:value="${proxy.id}" th:text="${proxy.nombre}"></option>
      </select>
 
      <select id="categoriaSelectHidden" class="hidden">
