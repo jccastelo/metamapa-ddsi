@@ -169,10 +169,11 @@ public class ColeccionService implements IColeccionService {
         .forEach(criterio -> criterioDePertenencia.agregarCriterio(this.mapearCriterio(criterio)));
     coleccion.setCriterioDePertenencia(criterioDePertenencia);
 
-    coleccionDTO.getFuentes()
+    coleccion.setFuentes(coleccionDTO.getFuentes()
         .stream()
         .map(this::mapearFuente)
-        .forEach(coleccion::agregarFuente);
+        .collect(Collectors.toList())
+    );
 
     coleccion.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
 
