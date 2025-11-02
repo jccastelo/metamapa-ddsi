@@ -78,6 +78,7 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height
             font-size: 1.1rem;
             transition: all 0.3s ease;
             box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            margin: 0 8px;
         }
 
         .cta-button:hover {
@@ -85,6 +86,20 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height
             box-shadow: 0 12px 32px rgba(0,0,0,0.3);
             background: #87ceeb;
             color: white;
+        }
+        .cta-button.navigate {
+          position: relative;
+          background: linear-gradient(135deg, #87ceeb, #667eea);
+          color: white;
+          border: none;
+        }
+        .cta-button.navigate::after {
+          display: none;
+          content: none;
+        }
+        .cta-button.navigate:hover {
+          transform: translateY(-3px) scale(1.02);
+          box-shadow: 0 14px 36px rgba(0,0,0,0.35);
         }
 .main-content { max-width: 1200px; margin: 0 auto; padding: 4rem 2rem; }
 .section { margin-bottom: 4rem; }
@@ -99,6 +114,13 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height
 .nav-arrow.prev { left: -55px; }
 .nav-arrow.next { right: -55px; }
 .section-container { position: relative; }
+.cta-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+.cta-button { margin: 0; }
 @media (max-width: 768px) {
   .hero h1 { font-size: 2.5rem; }
   .hero p { font-size: 1.1rem; }
