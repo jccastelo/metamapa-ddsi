@@ -26,6 +26,9 @@
                     <h2>Creación de colección</h2>
 
                     <form th:action="@{/admin/crearColeccion}" th:object="${coleccion}" method="post" id="createCollectionForm">
+                        <!-- CSRF -->
+                        <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Nombre</label>
@@ -77,7 +80,7 @@
                         </div>
 
                         <div class="form-actions">
-                            <button type="button" class="btn btn-primary" onclick="submitForm()">Crear colección</button>
+                            <button type="button" id="createBtn" class="btn btn-primary" onclick="submitFormAsync()">Crear colección</button>
                             <button type="button" class="btn btn-secondary" onclick="resetForm()">Limpiar formulario</button>
                         </div>
                     </form>
@@ -409,11 +412,11 @@
     </script>
 
      <script>
-         function submitForm() {
+         async function submitFormAsync() {
              const form = document.getElementById('createCollectionForm');
 
-             // Limpiar inputs ocultos anteriores
-             document.querySelectorAll('#createCollectionForm .dynamic-input').forEach(el => el.remove());
+             // Limpiar inputs ocultos anteri
+              document.querySelectorAll('#createCollectionForm .dynamic-input').forEach(el => el.remove());
 
              // --- Criterios ---
              document.querySelectorAll('#criteriaList .list-item').forEach((item, index) => {
@@ -433,7 +436,6 @@
                      form.appendChild(createHiddenInput(`criterios[${index}].categoria`, data.categoria));
                  }
              });
-
 
              // --- Fuentes ---
              document.querySelectorAll('#sourcesList .list-item').forEach((item, index) => {
@@ -483,7 +485,57 @@
                  // dinámica: solo tipo, ya está agregado
              });
 
-             form.submit();
+             // Mensaje inmediato y bloqueo del botón
+             const createBtn = document.getElementById('createBtn');
+             if (createBtn) createBtn.disabled = true;
+
+             let msg = document.getElementById('asyncMsg');
+             if (!msg) {
+                 msg = document.createElement('div');
+                 msg.id = 'asyncMsg';
+                 // estilos mínimos para que se vea sin tocar CSS
+                 msg.style.padding = '10px';
+                 msg.style.margin = '10px 0';
+                 msg.style.borderRadius = '4px';
+                 msg.style.background = '#e6ffed';
+                 msg.style.color = '#045d20';
+                 msg.style.border = '1px solid #b7f0c9';
+                 // insertar antes del formulario
+                 form.parentNode.insertBefore(msg, form);
+             }
+             msg.textContent = 'La creación fue un éxito — en breve aparecerán los hechos.';
+
+             // Enviar async con fetch (FormData incluye inputs ocultos y CSRF si existe)
+             const action = form.getAttribute('action') || window.location.pathname;
+             const formData = new FormData(form);
+
+             try {
+                 const resp = await fetch(action, {
+                     method: 'POST',
+                     body: formData,
+                     credentials: 'same-origin'
+                 });
+
+                 if (!resp.ok) {
+                     throw new Error('Respuesta del servidor: ' + resp.status + ' ' + resp.statusText);
+                 }
+
+                 // Limpiar el formulario y llevar al inicio de la página
+                 resetForm();
+                 window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                 // dejar el mensaje visible unos segundos
+                 setTimeout(() => { if (msg) msg.remove(); }, 7000);
+                 // re-habilitar el botón después de un tiempo para permitir nuevas creaciones
+                 setTimeout(() => { if (createBtn) createBtn.disabled = false; }, 1000);
+
+             } catch (err) {
+                 // mostrar error y re-habilitar botón
+                 msg.textContent = 'Error al crear la colección: ' + (err.message || err);
+                 msg.style.background = '#ffe6e6';
+                 msg.style.color = '#7a0b0b';
+                 if (createBtn) createBtn.disabled = false;
+             }
          }
 
          // Helper
@@ -496,4 +548,32 @@
              return input;
          }
 
+         // Limpia todos los campos del formulario y listas dinámicas
+         function resetForm() {
+             const form = document.getElementById('createCollectionForm');
+
+             // Reset campos básicos del form sin eliminar el token CSRF
+             form.reset();
+
+             // Quitar inputs ocultos generados dinámicamente
+             document.querySelectorAll('#createCollectionForm .dynamic-input').forEach(el => el.remove());
+
+             // Vaciar listas y reponer placeholder
+             const criteriaList = document.getElementById('criteriaList');
+             if (criteriaList) {
+                 criteriaList.innerHTML = '<div class="empty-list">No hay criterios agregados</div>';
+             }
+             const sourcesList = document.getElementById('sourcesList');
+             if (sourcesList) {
+                 sourcesList.innerHTML = '<div class="empty-list">No hay fuentes agregadas</div>';
+             }
+
+             // Actualizar contadores
+             if (typeof updateListCounts === 'function') {
+                 updateListCounts();
+             }
+         }
+
      </script>
+</body>
+</html>

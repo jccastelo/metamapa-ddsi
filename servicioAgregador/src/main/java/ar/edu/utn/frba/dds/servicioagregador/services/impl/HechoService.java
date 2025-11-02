@@ -1,29 +1,26 @@
 package ar.edu.utn.frba.dds.servicioagregador.services.impl;
 
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.Categoria;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.Coleccion;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.ProxyDto;
-import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
+import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.reactive.function.client.WebClient;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -38,6 +35,8 @@ public class HechoService implements IHechoService {
   private HechoDinamicoMapper hechoDinamicoMapper;
   @Autowired
   private HechoProxyMapper hechoProxyMapper;
+  @Autowired
+  private FuenteFactory fuenteFactory;
 
   @Override
   public List<HechoOutputDTO> obtenerTodosLosHechos() {
@@ -150,4 +149,18 @@ public class HechoService implements IHechoService {
       default -> null;
     };
   }
+
+
+  // COMPLETAR UBICACIONES CADA CIERTAS HS
+  @Override
+  public void completarUbicaciones() {
+
+    List<Hecho> hechosSinProvincia = this.hechoRepository.findHechosByUbicacion_ProvinciaIsNull();
+
+    FuenteEstatica fuenteEstatica = this.fuenteFactory.crearFuenteEstatica();
+    fuenteEstatica.agregarProvincias(hechosSinProvincia);
+
+    this.hechoRepository.saveAll(hechosSinProvincia);
+  }
+
 }

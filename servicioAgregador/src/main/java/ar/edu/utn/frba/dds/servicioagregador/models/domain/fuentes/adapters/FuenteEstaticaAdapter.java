@@ -3,8 +3,6 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
@@ -15,8 +13,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -62,13 +58,17 @@ public class FuenteEstaticaAdapter {
     List<Hecho> hechosImportados = hechoFlux.collectList().block();
 
     // seteo fuentes
-    hechosImportados.forEach(h -> h.setFuente(fuenteEstatica));
+    if (hechosImportados != null) {
+      hechosImportados.forEach(h -> h.setFuente(fuenteEstatica));
+    }
 
     // seteo provincias
-    this.setearProvincias(hechosImportados);
-
+    try {
+      hechosImportados = setearProvincias(hechosImportados);
+    } catch (Exception e) {
+      System.out.println("Error al setear provincias: " + e.getMessage());
+    }
     return hechosImportados;
-
 
   }
 
@@ -85,7 +85,7 @@ public class FuenteEstaticaAdapter {
             .build())
         .retrieve()
         .bodyToFlux(HechoInputDTO.class)
-        .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
+        .map(this.mapper::mapearHecho)
         .collectList()
         .block();
 
@@ -109,7 +109,7 @@ public class FuenteEstaticaAdapter {
   }
 
 
-  private List<Hecho> setearProvincias(List<Hecho> hechos) {
+  public List<Hecho> setearProvincias(List<Hecho> hechos) {
 
     // filtro para ponerles provincia
     List<Hecho> hechosConCoords = hechos.stream()
@@ -126,7 +126,10 @@ public class FuenteEstaticaAdapter {
           ))
           .toList();
 
-      List<String> provincias = conversorCoordenadas.coordsToProvincias(coords).defaultIfEmpty(Collections.emptyList()).block();
+      List<String> provincias = conversorCoordenadas
+          .coordsToProvincias(coords)
+          .defaultIfEmpty(Collections.emptyList())
+          .block();
 
       if (provincias != null) {
         for (int i = 0; i < hechosConCoords.size() && i < provincias.size(); i++) {

@@ -57,4 +57,8 @@ public class FuenteEstatica extends Fuente {
   public void eliminarHecho(Hecho hecho) {
     this.fuenteEstaticaAdapter.eliminarHecho(hecho);
   }
+
+  public void agregarProvincias(List<Hecho> hechos) {
+    this.fuenteEstaticaAdapter.setearProvincias(hechos);
+  }
 }

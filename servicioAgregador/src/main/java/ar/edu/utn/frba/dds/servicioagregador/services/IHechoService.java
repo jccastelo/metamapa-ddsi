@@ -12,4 +12,5 @@ public interface IHechoService {
   HechoOutputDTO obtenerHechoById(String id);
   List<HechoOutputDTO> obtenerHechosDeFuente(Fuente fuente);
   List<Hecho> obtenerHechosRecientes(Fuente fuente);
+  void completarUbicaciones();
 }

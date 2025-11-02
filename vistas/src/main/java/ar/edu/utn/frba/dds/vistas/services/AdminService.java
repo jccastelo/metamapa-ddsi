@@ -53,18 +53,6 @@ public class AdminService {
   }
 
   @Async
-  public void subirArchivoAsync(MultipartFile file) {
-    try {
-      logger.info("Iniciando subida asíncrona de archivo: {}", file.getOriginalFilename());
-      this.subirArchivo(file);
-      logger.info("Subida asíncrona finalizada: {}", file.getOriginalFilename());
-    } catch (Exception e) {
-      // Log the exception so it can be reviewed later. We don't rethrow because this is async.
-      logger.error("Error durante la subida asíncrona del archivo {}: {}", file.getOriginalFilename(), e.getMessage(), e);
-    }
-  }
-
-  @Async
   public void subirArchivoAsyncFromBytes(byte[] bytes, String filename) {
     try {
       logger.info("Iniciando subida asíncrona (bytes) de archivo: {}", filename);
@@ -101,6 +89,17 @@ public class AdminService {
 
   public ColeccionDto crearColeccion(ColeccionDto coleccion) {
     return this.agregadorApiService.crearColeccion(coleccion);
+  }
+
+  @Async
+  public void crearColeccionAsync(ColeccionDto coleccion) {
+    try {
+      logger.info("Iniciando creación asíncrona de colección: {}", coleccion.getNombre());
+      this.agregadorApiService.crearColeccion(coleccion);
+      logger.info("Creación asíncrona de colección finalizada: {}", coleccion.getNombre());
+    } catch (Exception e) {
+      logger.error("Error durante la creación asíncrona de la colección {}: {}", coleccion.getNombre(), e.getMessage(), e);
+    }
   }
 
   public ColeccionDto editarColeccion(ColeccionDto coleccion) {

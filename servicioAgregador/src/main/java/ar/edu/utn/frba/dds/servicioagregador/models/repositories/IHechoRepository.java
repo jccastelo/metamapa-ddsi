@@ -9,4 +9,6 @@ import java.util.Optional;
 public interface IHechoRepository extends JpaRepository<Hecho, String> {
 
   Hecho findHechoById(String id);
+
+  List<Hecho> findHechosByUbicacion_ProvinciaIsNull();
 }

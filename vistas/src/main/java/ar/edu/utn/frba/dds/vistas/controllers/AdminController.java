@@ -106,7 +106,7 @@ public class AdminController {
   public String enviarColeccionCreada(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
       coleccion.getCriterios().forEach(c -> System.out.println(c.getTipo()));
-      this.adminService.crearColeccion(coleccion);
+      this.adminService.crearColeccionAsync(coleccion);
       return "redirect:/admin/crearColeccion";
     } catch (Exception e) {
       model.addAttribute("error", e.getMessage());
