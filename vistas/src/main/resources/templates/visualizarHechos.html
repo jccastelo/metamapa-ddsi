@@ -45,12 +45,12 @@
                         <div class="filter-content">
                             <div class="form-group">
                                 <label>Categoría</label>
-                                <select class="form-select" name="categoriaNombre">
-                                    <option value="" th:selected="${categoriaNombre == null}">-- Selecciona una categoria --</option>
+                                <select class="form-select" name="categoriaId">
+                                    <option value="" th:selected="${categoriaId == null}">-- Selecciona una categoria --</option>
                     <option th:each="categoria : ${categorias}"
-                        th:value="${categoria.nombre}"
+                        th:value="${categoria.id}"
                         th:text="${categoria.nombre}"
-                        th:selected="${#strings.equals(categoriaNombre, categoria.nombre)}">
+                        th:selected="${#strings.equals(categoriaId, categoria.id)}">
                                     </option>
                                 </select>
                             </div>

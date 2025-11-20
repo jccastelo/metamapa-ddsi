@@ -55,7 +55,7 @@ public class HomeController {
                                  @RequestParam(required = false) String modoNavegacion,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoDesde,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoHasta,
-                                 @RequestParam(required = false) String categoriaNombre,
+                                 @RequestParam(required = false) String categoriaId,
                                  Model model) {
 
     List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
@@ -71,7 +71,7 @@ public class HomeController {
     // Persist selected filters
     if (coleccionId != null) model.addAttribute("coleccionId", coleccionId);
     if (modoNavegacion != null) model.addAttribute("modoNavegacion", modoNavegacion);
-    if (categoriaNombre != null) model.addAttribute("categoriaNombre", categoriaNombre);
+    if (categoriaId != null) model.addAttribute("categoriaId", categoriaId);
     if (fechaAcontecimientoDesde != null) model.addAttribute("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
     if (fechaAcontecimientoHasta != null) model.addAttribute("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
 
@@ -82,7 +82,7 @@ public class HomeController {
       filtrosDto.setFechaAcontecimientoDesde(fechaAcontecimientoDesde != null ? fechaAcontecimientoDesde.atTime(0,0) : null);
       filtrosDto.setFechaAcontecimientoHasta(fechaAcontecimientoHasta != null ? fechaAcontecimientoHasta.atTime(0,0) : null);
       //filtrosDto.setEtiqueta(etiqueta);
-      filtrosDto.setCategoria(categoriaNombre);
+      filtrosDto.setCategoria(categoriaId);
 
       List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
 

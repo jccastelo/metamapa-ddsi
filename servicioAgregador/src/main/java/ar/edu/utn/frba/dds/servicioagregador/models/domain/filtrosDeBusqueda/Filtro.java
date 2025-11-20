@@ -33,7 +33,7 @@ public class Filtro {
 
   private Stream<Predicate<Hecho>> filtros() {
     return Stream.of(
-        h -> categoria == null || h.getCategoria().equals(categoria),
+        h -> categoria == null || h.getCategoria().getNombre().equals(categoria.getNombre()),
         h -> ubicacion == null || ubicacion.esIgualA(h.getUbicacion()),
         h -> rangoFechasAcontecimiento == null || rangoFechasAcontecimiento.estaEntre(h.getFechaAcontecimiento()),
         h -> rangoFechasCarga == null || rangoFechasCarga.estaEntre(h.getFechaDeCarga()),

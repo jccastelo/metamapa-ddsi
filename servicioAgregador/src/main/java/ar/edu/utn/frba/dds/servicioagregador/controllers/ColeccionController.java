@@ -71,8 +71,10 @@ public class ColeccionController {
     List<HechoOutputDTO> hechos;
 
     boolean tieneFiltros = hayFiltros(filtrosDto);
+
     System.out.printf("%s", filtrosDto.getCategoria());
-    if(tieneFiltros) System.out.printf("hayaccion");
+
+    if(tieneFiltros) System.out.printf("hayaccion\n");
 
     if (modoNavegacion == null) {
       return tieneFiltros

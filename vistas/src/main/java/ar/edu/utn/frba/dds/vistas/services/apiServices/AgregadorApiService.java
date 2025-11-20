@@ -52,10 +52,10 @@ public class AgregadorApiService {
 
     // Agregamos los filtros solo si no son null
     if (filtros.getFechaAcontecimientoDesde() != null) {
-      builder.queryParam("fechaDesde", filtros.getFechaAcontecimientoDesde());
+      builder.queryParam("fechaAcontecimientoDesde", filtros.getFechaAcontecimientoDesde());
     }
     if (filtros.getFechaAcontecimientoHasta() != null) {
-      builder.queryParam("fechaHasta", filtros.getFechaAcontecimientoHasta());
+      builder.queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta());
     }
     /*if (filtros.getEtiqueta() != null) {
       builder.queryParam("etiqueta", filtros.getEtiqueta());
@@ -68,7 +68,7 @@ public class AgregadorApiService {
     ResponseEntity<HechoDto[]> response = restTemplate.getForEntity(
         builder.toUriString(), HechoDto[].class
     );
-
+    System.out.println(builder.toUriString());
     return Arrays.asList(response.getBody());
   }
 

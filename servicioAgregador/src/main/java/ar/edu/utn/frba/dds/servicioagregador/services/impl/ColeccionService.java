@@ -202,8 +202,10 @@ public class ColeccionService implements IColeccionService {
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
 
+    System.out.printf("%s filtroFromDto", filtrosDto.getCategoria());
+
     if (filtrosDto.getCategoria() != null) {
-      filtro.setCategoria(this.categoriaRepository.findCategoriaByNombre(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
+      filtro.setCategoria(this.categoriaRepository.findCategoriaById(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
     }
 
     if (filtrosDto.getEtiquetasId() != null) {
