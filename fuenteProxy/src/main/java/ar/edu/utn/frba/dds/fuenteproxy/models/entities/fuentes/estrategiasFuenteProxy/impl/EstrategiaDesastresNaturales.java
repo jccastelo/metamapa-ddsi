@@ -23,20 +23,21 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
 
   private final String accessTokenString;
   private WebClient webClient;
-  public EstrategiaDesastresNaturales(WebClient webClient1) {
+  public EstrategiaDesastresNaturales(WebClient webClient) {
     Properties props = new Properties();
+    String ayuda;
     try {
       props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
       this.accessTokenString = props.getProperty("desastres_auto");
+      ayuda = props.getProperty("desastres_url");
     } catch (IOException e) {
       throw new RuntimeException("No se pudo leer el archivo de configuración", e);
     }
-    webClient1 = WebClient.builder()
-        .baseUrl("https://api-ddsi.disilab.ar/public")
+
+    this.webClient = WebClient.builder()
+        .baseUrl(ayuda)
         .defaultHeaders(headers -> headers.set(HttpHeaders.AUTHORIZATION, this.accessTokenString))
         .build();
-
-    this.webClient = webClient1;
 
     System.out.printf("Creando WebClient\n\n\n\n\n%s\n\n\n\n\n\n",this.accessTokenString);
   }
