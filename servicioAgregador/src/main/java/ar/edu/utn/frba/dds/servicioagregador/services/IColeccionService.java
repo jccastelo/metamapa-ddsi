@@ -16,7 +16,7 @@ public interface IColeccionService {
 
   ColeccionOutputDTO obtenerColeccionPorId(String id);
 
-  List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id);
+  List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id,Integer page, Integer size);
 
   void consensuarColecciones(LocalDateTime fecha);
 

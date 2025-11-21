@@ -124,24 +124,21 @@ public class ColeccionService implements IColeccionService {
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id) {
-    return this.coleccionRepository
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id,Integer page, Integer size) {
+    List<Hecho> pagina = paginar(this.coleccionRepository
         .findColeccionById(id)
-        .getHechos()
-        .stream()
-        .map(this::hechoToDto)
-        .collect(Collectors.toList());
+        .getHechos(), page, size);
+    return hechosToDto(pagina);
   }
 
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdPorModo(String id, String modoNavegacion) {
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdPorModo(String id, String modoNavegacion,Integer page, Integer size) {
     ModoDeNavegacion modo = this.mapearModoNavegacion(modoNavegacion);
 
-    return this.coleccionRepository
+    List<Hecho> pagina = paginar(this.coleccionRepository
         .findColeccionById(id)
-        .obtenerHechos(modo)
-        .stream()
-        .map(this::hechoToDto)
-        .collect(Collectors.toList());
+        .obtenerHechos(modo), page, size);
+
+    return hechosToDto(pagina);
   }
 
   public List<ColeccionOutputDTO> obtenerTodasLasColecciones() {
@@ -183,26 +180,30 @@ public class ColeccionService implements IColeccionService {
     return coleccionOutputDto(coleccion);
   }
 
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto) {
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto, Integer page, Integer size) {
     var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
-    return this.hechosToDto(hechosFiltrados);
+
+    List<Hecho> pagina = paginar(hechosFiltrados, page, size);
+
+    return hechosToDto(pagina);
   }
 
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltradosPorModo(String coleccionId, FiltrosDto filtrosDto, String modoNavegacion) {
+  public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltradosPorModo(String coleccionId, FiltrosDto filtrosDto, String modoNavegacion, Integer page, Integer size) {
     var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     var modo = this.mapearModoNavegacion(modoNavegacion);
     List<Hecho> hechos = coleccion.obtenerHechos(modo);
     List<Hecho> hechosFiltrados = this.filtrador.filtrar(hechos, filtro);
-    return this.hechosToDto(hechosFiltrados);
+
+    List<Hecho> pagina = paginar(hechosFiltrados, page, size);
+
+    return hechosToDto(pagina);
   }
 
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
-
-    System.out.printf("%s filtroFromDto", filtrosDto.getCategoria());
 
     if (filtrosDto.getCategoria() != null) {
       filtro.setCategoria(this.categoriaRepository.findCategoriaById(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
@@ -214,7 +215,6 @@ public class ColeccionService implements IColeccionService {
         filtro.agregarEtiqueta(etiqueta);
       });
     }
-
 
     if ((filtrosDto.getLongitud() != null) && (filtrosDto.getLatitud() != null)) {
       filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
@@ -424,6 +424,14 @@ public class ColeccionService implements IColeccionService {
     };
   }
 
+  // PAGINACION MANUAL(Al filtrar en memoria no podemos usar los filtros del jpa)
+  private <T> List<T> paginar(List<T> lista, int page, int size) {
+    int fromIndex = page * size;
+    if (fromIndex >= lista.size()) return List.of();
+
+    int toIndex = Math.min(fromIndex + size, lista.size());
+    return lista.subList(fromIndex, toIndex);
+  }
 
   // INPUT DTO -> COLECCION
   private ICriterioDePertenencia mapearCriterio(CriterioDto criterioDTO) {

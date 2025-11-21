@@ -18,7 +18,7 @@
         <!-- Filtros -->
         <div class="filtros-container">
             <div class="filters-panel">
-                <form class="form-group" th:action="@{/visualizarHechos}" method="get">
+                <form id = "my-form" class="form-group" th:action="@{/visualizarHechos}" method="get">
                     <div class="filter-section" id="fact-filters">
                         <h3>Filtros de Busqueda</h3>
                         <div class="filter-content">
@@ -94,7 +94,10 @@
             <!-- Facts List -->
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
-
+                <div th:if="${hechos != null and !hechos.isEmpty()}">
+                    <p>Número de página (Se muestran 10 hechos por pagina)</p>
+                    <input type="number" name="page" th:value="${pagina}" form="my-form" min="0">
+                </div>
                 <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
                     <p>No hay hechos para mostrar. Selecciona una colección.</p>
                 </div>

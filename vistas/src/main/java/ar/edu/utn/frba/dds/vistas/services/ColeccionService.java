@@ -24,8 +24,8 @@ public class ColeccionService {
     return this.agregadorApiService.obtenerColecciones();
   }
 
-  public List<HechoDto> obtenerHechosDeColeccion(String coleccionId, String modoNavegacion, FiltrosDto filtrosDto){
-   return this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+  public List<HechoDto> obtenerHechosDeColeccion(String coleccionId, String modoNavegacion, FiltrosDto filtrosDto, String page, String size){
+   return this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto, page, size);
   }
 
   public List<CategoriaDto> obtenerCategorias(){

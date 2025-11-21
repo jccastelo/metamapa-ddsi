@@ -41,10 +41,15 @@ public class AgregadorApiService {
 
   public List<HechoDto> obtenerHechosDeColeccion(String idColeccion,
                                                  String modoNavegacion,
-                                                 FiltrosDto filtros) {
+                                                 FiltrosDto filtros,
+                                                 String page,
+                                                 String size) {
 
     UriComponentsBuilder builder = UriComponentsBuilder
         .fromHttpUrl(urlAgregador + "/colecciones/" + idColeccion + "/hechos");
+
+    builder.queryParam("page", page);
+    builder.queryParam("size", size);
 
     if (modoNavegacion != null) {
       builder.queryParam("modoNavegacion", modoNavegacion);

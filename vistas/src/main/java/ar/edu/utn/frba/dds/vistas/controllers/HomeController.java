@@ -56,6 +56,8 @@ public class HomeController {
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoDesde,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoHasta,
                                  @RequestParam(required = false) String categoriaId,
+                                 @RequestParam(defaultValue = "0") String page,
+                                 @RequestParam(defaultValue = "10") String size,
                                  Model model) {
 
     List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
@@ -84,13 +86,15 @@ public class HomeController {
       //filtrosDto.setEtiqueta(etiqueta);
       filtrosDto.setCategoria(categoriaId);
 
-      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+      model.addAttribute("pagina", page);
 
+      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto, page, size);
+/*
       Integer maxHechosAMostrar = 10;
       // todo no hardcodear, solo debug
       if(hechosRed != null && hechosRed.size() > maxHechosAMostrar){
         hechosRed = hechosRed.subList(0, maxHechosAMostrar);
-      }
+      }*/
 
       if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);
