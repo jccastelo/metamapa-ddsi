@@ -277,7 +277,7 @@
                 case 'proxy':
                     const proxysHidden = document.getElementById('proxySelectHidden').innerHTML;
                     html = `
-                <label>Proxy</label>
+                <label>Servicio externo</label>
                 <select id="proxySelect" class="form-select">
                     ${proxysHidden}
                 </select>
@@ -368,7 +368,7 @@
             const select = document.getElementById('proxySelect');
             id = select.value;
             title = select.options[select.selectedIndex].text;
-            if(!id) { alert('Seleccione un proxy'); return; }
+            if(!id) { alert('Seleccione un servicio externo'); return; }
         } else if(type === 'dinamica') {
             title = 'Fuente dinámica';
         } else {
