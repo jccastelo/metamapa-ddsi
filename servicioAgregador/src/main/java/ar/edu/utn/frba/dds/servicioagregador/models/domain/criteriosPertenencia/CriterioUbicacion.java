@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CriterioUbicacion extends ICriterioDePertenencia {
 
-  @OneToOne
+  @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
   private Ubicacion ubicacion;
 

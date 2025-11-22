@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CriterioUbicacionDTO extends CriterioPertenenciaDTO {
-  private String pais;
   private String provincia;
   private String localidad;
 }

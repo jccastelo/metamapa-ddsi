@@ -13,7 +13,6 @@ public class CriterioDto {
   private String tipo;
   private LocalDateTime fechaInicial;
   private LocalDateTime fechaFinal;
-  private String pais;
   private String provincia;
   private String localidad;
   private String categoria;

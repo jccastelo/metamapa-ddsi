@@ -214,8 +214,20 @@ public class ColeccionService implements IColeccionService {
     }
 
 
-    if ((filtrosDto.getLongitud() != null) && (filtrosDto.getLatitud() != null)) {
-      filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
+
+    if ((filtrosDto.getProvincia() != null) || (filtrosDto.getLocalidad() != null)) {
+
+      var ubi = new Ubicacion();
+
+      if (filtrosDto.getProvincia() != null) {
+        ubi.setProvincia(filtrosDto.getProvincia());
+      }
+
+      if (filtrosDto.getLocalidad() != null) {
+        ubi.setLocalidad(filtrosDto.getLocalidad());
+      }
+
+      filtro.setUbicacion(ubi);
     }
 
     if ((filtrosDto.getFechaAcontecimientoDesde() != null) && (filtrosDto.getFechaAcontecimientoHasta() != null)) {
@@ -433,7 +445,7 @@ public class ColeccionService implements IColeccionService {
           criterioDTO.getFechaFinal());
     } else if ("ubicacion".equals(criterioDTO.getTipo())) {
       Ubicacion ubicacion = new Ubicacion();
-      //TODO -> SOPORTE A PAIS
+
       if (criterioDTO.getProvincia() != null) {
         ubicacion.setProvincia(criterioDTO.getProvincia());
       }

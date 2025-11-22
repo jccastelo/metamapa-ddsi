@@ -230,10 +230,6 @@
                 case 'ubicacion':
                     html = `
                 <div class="form-group">
-                    <label>País</label>
-                    <input type="text" id="pais" class="form-input" placeholder="Ej: Argentina">
-                </div>
-                <div class="form-group">
                     <label>Provincia</label>
                     <input type="text" id="provincia" class="form-input" placeholder="Ej: Buenos Aires">
                 </div>
@@ -316,7 +312,6 @@
                 criterio.fechaInicial = fi + 'T00:00:00';
                 criterio.fechaFinal = ff + 'T23:59:59';
             } else if (tipo === 'ubicacion') {
-                criterio.pais = document.getElementById('pais').value;
                 criterio.provincia = document.getElementById('provincia').value;
                 criterio.localidad = document.getElementById('localidad').value;
             } else if (tipo === 'categoria') {
@@ -429,7 +424,6 @@
                      form.appendChild(createHiddenInput(`criterios[${index}].fechaInicial`, data.fechaInicial));
                      form.appendChild(createHiddenInput(`criterios[${index}].fechaFinal`, data.fechaFinal));
                  } else if (tipo === 'ubicacion') {
-                     form.appendChild(createHiddenInput(`criterios[${index}].pais`, data.pais));
                      form.appendChild(createHiddenInput(`criterios[${index}].provincia`, data.provincia));
                      form.appendChild(createHiddenInput(`criterios[${index}].localidad`, data.localidad));
                  } else if (tipo === 'categoria') {
