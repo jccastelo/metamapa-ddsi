@@ -21,7 +21,7 @@ class ServicioAuthApplicationTests {
 
   @Test
   void testAdmin() {
-    Optional<Usuario> usuarioOpt = this.usuarioRepository.findUsuarioByUsername("juancruz");
+    Optional<Usuario> usuarioOpt = this.usuarioRepository.findUsuarioByUsername("bdeangelis");
 
     if (usuarioOpt.isEmpty()) {
       throw new NotFoundException("Usuario", "juancruz");

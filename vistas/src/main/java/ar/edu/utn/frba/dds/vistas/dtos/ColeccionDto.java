@@ -14,4 +14,5 @@ public class ColeccionDto {
   private List<CriterioDto> criterios = new ArrayList<>();
   private List<FuenteDTO> fuentes = new ArrayList<>();
   private String algoritmoConsenso;
+  private int tamanio;
 }

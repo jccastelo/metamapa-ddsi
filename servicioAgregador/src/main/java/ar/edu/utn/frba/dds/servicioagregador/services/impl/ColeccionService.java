@@ -245,6 +245,7 @@ public class ColeccionService implements IColeccionService {
       coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
       coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
       coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
+      coleccionOutputDTO.setTamanio(coleccion.getHechos().size());
       return coleccionOutputDTO;
     } catch (Exception e) {
       throw new RuntimeException("Error obteniendo coleccion", e);

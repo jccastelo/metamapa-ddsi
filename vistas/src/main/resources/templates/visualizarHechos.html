@@ -95,8 +95,11 @@
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
                 <div th:if="${hechos != null and !hechos.isEmpty()}">
-                    <p>Número de página (Se muestran 10 hechos por pagina)</p>
-                    <input type="number" name="page" th:value="${pagina}" form="my-form" min="0">
+                    <p>
+                        Número de página (Se muestran 10 hechos por pagina)
+                        <input type="number" name="page" th:value="${pagina}" form="my-form" min="0" style="width: 60px;"> de  <span th:text="${paginas}"></span>
+
+                    </p>
                 </div>
                 <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
                     <p>No hay hechos para mostrar. Selecciona una colección.</p>

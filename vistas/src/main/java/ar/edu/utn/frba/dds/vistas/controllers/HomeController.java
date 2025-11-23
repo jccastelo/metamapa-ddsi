@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
+import static java.lang.Math.floor;
+
 
 @Controller
 public class HomeController {
@@ -60,12 +62,14 @@ public class HomeController {
                                  @RequestParam(defaultValue = "10") String size,
                                  Model model) {
 
-    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
-    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
-    if (!colecciones.isEmpty()) {
-      System.out.println("HAY COLECCIONES");
-    }else System.out.println("NO HAY COLECCIONES");
+    if ( Integer.parseInt(page) < 0) {
+      page = "0";
+    }
+
+    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
+
+    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
 
     model.addAttribute("categorias", categorias);
@@ -86,15 +90,19 @@ public class HomeController {
       //filtrosDto.setEtiqueta(etiqueta);
       filtrosDto.setCategoria(categoriaId);
 
+      int tamanioC = colecciones.stream().filter(c -> c.getId().equals(coleccionId)).findFirst().map(ColeccionDto::getTamanio).orElse(0);
+
+      int pagina = tamanioC/Integer.parseInt(size);
+
+      if ( Integer.parseInt(page) > pagina) {
+        page = String.valueOf(pagina);
+      }
+
+      model.addAttribute("paginas", pagina);
+
       model.addAttribute("pagina", page);
 
       List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto, page, size);
-/*
-      Integer maxHechosAMostrar = 10;
-      // todo no hardcodear, solo debug
-      if(hechosRed != null && hechosRed.size() > maxHechosAMostrar){
-        hechosRed = hechosRed.subList(0, maxHechosAMostrar);
-      }*/
 
       if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);

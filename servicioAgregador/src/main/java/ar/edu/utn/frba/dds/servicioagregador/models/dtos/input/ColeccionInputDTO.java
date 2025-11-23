@@ -14,4 +14,5 @@ public class ColeccionInputDTO {
   private List<CriterioDto> criterios;
   private List<FuenteDTO> fuentes;
   private String algoritmoConsenso;
+  private int tamanio;
 }
