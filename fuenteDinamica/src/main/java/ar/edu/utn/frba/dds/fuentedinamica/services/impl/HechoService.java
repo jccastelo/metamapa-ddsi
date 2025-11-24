@@ -194,6 +194,7 @@ public class HechoService implements IHechoService {
 
   private ContenidoMultimediaDto multimediaToDto(ContenidoMultimedia contenidoMultimedia) {
     ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
+    multimediaDto.setId(contenidoMultimedia.getId());
     multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
     multimediaDto.setPath(contenidoMultimedia.getPath());
     multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));

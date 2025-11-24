@@ -33,9 +33,6 @@ public class HechoController {
                                Authentication authentication) {
     try {
       String username = authentication.getName();
-      hechoDtoSubir.getContenidoMultimedia().forEach(cm -> {
-        System.out.println(cm.getTipoContenido());
-      });
       this.hechoService.subirHecho(this.hechoDtoSubirMapper.mappearDto(hechoDtoSubir), username);
       return "redirect:/hechos/subir";
     } catch (Exception e) {

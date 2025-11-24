@@ -23,7 +23,6 @@ import lombok.Setter;
 @Builder
 public class ContenidoMultimedia {
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(name = "path", nullable = false)

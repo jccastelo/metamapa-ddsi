@@ -109,34 +109,47 @@
 
                 <div class="form-section">
                     <div class="section-header">
-                        <span>Fecha del Acontecimiento</span>
+                        <span>Fecha y hora del Acontecimiento</span>
                     </div>
                     <div class="section-content">
-                        <div class="time-simple">
-                       <div class="calendar-day"
-                           th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy')} : ''"
-                       >12/10/2015</div>
+                        <div class="time-simple" style="font-size: 0.95rem; color: #495057;">
+                            <span th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy')} : ''">
+                                12/10/2015
+                            </span>
+                            <span style="margin: 0 6px; color: #adb5bd;">•</span>
+                            <span th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'HH:mm')} : ''">
+                                12:00
+                            </span>
                         </div>
                     </div>
                 </div>
 
-
-                <div class="form-section">
+                <!-- Sección de Contenido Multimedia (solo si hay elementos) -->
+                <div class="form-section" th:if="${hecho.contenidoMultimedia != null} and ${#lists.size(hecho.contenidoMultimedia)} > 0">
                     <div class="section-header">
-                        <span>Hora del Acontecimiento</span>
+                        <span>Contenido Multimedia</span>
                     </div>
                     <div class="section-content">
-                        <div class="time-simple">
-                       <div class="time-display"
-                           th:text="${hecho.fechaAcontecimiento != null} ? ${#temporals.format(hecho.fechaAcontecimiento, 'HH:mm')} : ''"
-                       >12:00</div>
+                        <div class="multimedia-list">
+                            <div class="multimedia-item" th:each="cm : ${hecho.contenidoMultimedia}">
+                                <div class="multimedia-meta">
+                                    <span class="multimedia-chip" th:text="${cm.tipoContenido}">FOTO</span>
+                                    <span class="multimedia-desc" th:text="${cm.descripcion} ?: 'Sin descripción'">Descripción</span>
+                                </div>
+                                <a class="multimedia-link"
+                                   th:href="@{'http://localhost:8081/fuenteDinamica/' + ${cm.path}}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Ver recurso
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="info-carga">
-                    <div class="info-item">
-                        <span class="info-label">Fecha de Carga:</span>
+                 <div class="info-carga">
+                     <div class="info-item">
+                         <span class="info-label">Fecha de Carga:</span>
                 <span class="info-value"
                     th:text="${hecho.fechaDeCarga != null} ? ${#temporals.format(hecho.fechaDeCarga, 'dd/MM/yyyy')} : ''"
                 >15/01/2025</span>
@@ -164,24 +177,16 @@
         /*]]>*/
     </script>
     <script>
-        // Inicializar el mapa de Leaflet (solo visualización)
-        const map = L.map('map', {
-            dragging: false,
-            touchZoom: false,
-            scrollWheelZoom: false,
-            doubleClickZoom: false,
-            boxZoom: false,
-            keyboard: false,
-            zoomControl: false
-        }).setView([lat || -34.608418, lng || -58.373161], 15);
+        // Inicializar el mapa de Leaflet (visualización interactiva, marcador fijo)
+        const map = L.map('map').setView([lat || -34.608418, lng || -58.373161], 15);
 
         // Añadir capa de mapa
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
-            maxZoom: 10
+            maxZoom: 19
         }).addTo(map);
 
-        // Marcador fijo
+        // Marcador fijo en la ubicación del hecho
         L.marker([lat || -34.608418, lng || -58.373161]).addTo(map);
 
         // Funciones de acción

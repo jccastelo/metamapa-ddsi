@@ -378,6 +378,7 @@ public class ColeccionService implements IColeccionService {
       hechoOutputDTO.setContenidoMultimedia(new ArrayList<>());
       hecho.getContenidoMultimedia().forEach(contenidoMultimedia -> {
         var multimediaDto = new ContenidoMultimediaDto();
+        multimediaDto.setId(contenidoMultimedia.getId());
         multimediaDto.setPath(contenidoMultimedia.getPath());
         multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
         multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));

@@ -71,7 +71,7 @@ public class HechoController {
     return this.hechoService.subirContenidoMultimedia(archivo);
   }
 
-  @GetMapping("/multimedia/{archivo}")
+  @GetMapping("/multimedia/hechos/{archivo}")
   public ResponseEntity<Resource> verMultimedia(@PathVariable("archivo") String archivo) {
     try {
       Path uploadDir = Paths.get("uploads/multimedia/hechos").toAbsolutePath().normalize();
