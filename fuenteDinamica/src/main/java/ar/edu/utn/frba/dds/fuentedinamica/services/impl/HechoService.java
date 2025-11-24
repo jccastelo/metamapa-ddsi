@@ -13,9 +13,12 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IMultimediaRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -27,6 +30,12 @@ public class HechoService implements IHechoService {
 
   @Autowired
   private IHechoRepository hechoRepository;
+
+  @Autowired
+  private IMultimediaRepository multimediaRepository;
+
+  @Value("${multimedia.upload.dir}")
+  private String uploadDir;
 
   @Override
   public List<HechoOutputDTO> obtenerTodosLosHechos() {
@@ -85,7 +94,8 @@ public class HechoService implements IHechoService {
     if (hechoInputDTO.getContenidoMultimedia() != null) {
       hechoInputDTO.getContenidoMultimedia()
           .forEach(contenidoMultimediaDto -> {
-            hecho.agregarMultimedia(this.multimediaFromDto(contenidoMultimediaDto));
+            ContenidoMultimedia cm = this.multimediaFromDto(contenidoMultimediaDto);
+            hecho.agregarMultimedia(cm);
           });
     }
 
@@ -94,6 +104,57 @@ public class HechoService implements IHechoService {
 
     return this.hechoToDto(hecho);
   }
+
+
+  @Override
+  public ContenidoMultimediaDto subirContenidoMultimedia(MultipartFile file) {
+    if (file == null || file.isEmpty()) {
+      throw new IllegalArgumentException("El archivo multimedia está vacío");
+    }
+
+    try {
+      java.nio.file.Path uploadPath = java.nio.file.Paths.get(uploadDir).toAbsolutePath().normalize();
+      java.nio.file.Files.createDirectories(uploadPath);
+
+      String originalFilename = file.getOriginalFilename();
+      String extension = "";
+      if (originalFilename != null && originalFilename.contains(".")) {
+        extension = originalFilename.substring(originalFilename.lastIndexOf('.'));
+      }
+
+      String uniqueName = java.util.UUID.randomUUID() + extension;
+      java.nio.file.Path targetPath = uploadPath.resolve(uniqueName);
+
+      file.transferTo(targetPath.toFile());
+
+      String logicalPath = "multimedia/hechos/" + uniqueName;
+
+      /* ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia(
+          uniqueName,
+          logicalPath,
+          TipoContenido.FOTO); // todo -> deshardcodear
+
+
+      this.multimediaRepository.save(contenidoMultimedia); TODO -> ver si hace falta guardar
+      */
+
+      ContenidoMultimediaDto dto = new ContenidoMultimediaDto();
+      dto.setId(uniqueName);
+      dto.setPath(logicalPath);
+      dto.setDescripcion("");
+      dto.setTipoContenido("FOTO"); // todo -> deshardcodear
+      return dto;
+    } catch (Exception e) {
+      throw new RuntimeException("Error al guardar archivo multimedia", e);
+    }
+  }
+
+
+
+
+
+
+  // METODOS PRIVADOS
 
   private List<HechoOutputDTO> hechosToDto(List<Hecho> hechos) {
     return hechos.stream().map(this::hechoToDto).collect(Collectors.toList());
@@ -151,6 +212,7 @@ public class HechoService implements IHechoService {
 
   private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
     ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
+    contenidoMultimedia.setId(contenidoMultimediaDto.getId());
     contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
     contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
     contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));

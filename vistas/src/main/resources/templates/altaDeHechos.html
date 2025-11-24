@@ -179,10 +179,11 @@
         const fileInputMultimedia = document.getElementById('file-input-multimedia');
         let multimediaIndex = 0;
 
-        function crearFilaMultimedia(index, filePath) {
+        function crearFilaMultimedia(index, filePath, fileId) {
             const row = document.createElement('div');
             row.className = 'form-row multimedia-row';
             row.innerHTML = `
+              <input type="hidden" name="contenidoMultimedia[${index}].id" value="${fileId || ''}" />
               <div class="form-group">
                 <label>Path</label>
                 <input type="text" name="contenidoMultimedia[${index}].path" placeholder="URL o ruta del contenido" value="${filePath || ''}" />
@@ -218,19 +219,43 @@
             fileInputMultimedia.click();
         });
 
-        fileInputMultimedia.addEventListener('change', function(event) {
+        fileInputMultimedia.addEventListener('change', async function(event) {
             const file = event.target.files[0];
             if (!file) {
                 return;
             }
-            // Usamos el nombre del archivo como "path" lógico; en un escenario real
-            // podrías subirlo a un storage y guardar la URL devuelta.
-            const logicalPath = file.name;
-            const row = crearFilaMultimedia(multimediaIndex++, logicalPath);
-            multimediaContainer.appendChild(row);
 
-            // Limpiar el input file para permitir volver a elegir el mismo archivo si se desea
-            fileInputMultimedia.value = '';
+            const formData = new FormData();
+            // El nombre del parámetro debe coincidir con @RequestParam("archivo") en fuenteDinamica
+            formData.append('archivo', file);
+
+            try {
+              const response = await fetch('http://localhost:8081/fuenteDinamica/multimedia', {
+                method: 'POST',
+                body: formData
+              });
+
+              if (!response.ok) {
+                alert('Error al subir archivo multimedia');
+                fileInputMultimedia.value = '';
+                return;
+              }
+
+              const dto = await response.json();
+              // dto.id y dto.path vienen de Fuente Dinámica (HechoService.subirContenidoMultimedia)
+              const logicalPath = dto.path;
+              const fileId = dto.id;
+
+              const row = crearFilaMultimedia(multimediaIndex++, logicalPath, fileId);
+              multimediaContainer.appendChild(row);
+
+              // Limpiar el input file para permitir volver a elegir el mismo archivo si se desea
+              fileInputMultimedia.value = '';
+            } catch (error) {
+              console.error('Error subiendo multimedia', error);
+              alert('Error al subir archivo multimedia');
+              fileInputMultimedia.value = '';
+            }
         });
 
         // Botón cancelar (solo UX por ahora)
