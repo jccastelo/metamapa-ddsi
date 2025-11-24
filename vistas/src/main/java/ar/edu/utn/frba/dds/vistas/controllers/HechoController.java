@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.vistas.controllers;
 
+import ar.edu.utn.frba.dds.vistas.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDtoSubir;
 import ar.edu.utn.frba.dds.vistas.services.HechoService;
@@ -32,6 +33,9 @@ public class HechoController {
                                Authentication authentication) {
     try {
       String username = authentication.getName();
+      hechoDtoSubir.getContenidoMultimedia().forEach(cm -> {
+        System.out.println(cm.getTipoContenido());
+      });
       this.hechoService.subirHecho(this.hechoDtoSubirMapper.mappearDto(hechoDtoSubir), username);
       return "redirect:/hechos/subir";
     } catch (Exception e) {

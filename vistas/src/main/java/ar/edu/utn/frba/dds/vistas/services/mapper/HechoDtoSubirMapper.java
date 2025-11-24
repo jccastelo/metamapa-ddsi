@@ -27,7 +27,11 @@ public class HechoDtoSubirMapper {
     }
 
     if (hechoDtoSubir.getContenidoMultimedia() != null) {
-      hechoDto.setContenidoMultimedia(hechoDtoSubir.getContenidoMultimedia());
+      hechoDtoSubir.getContenidoMultimedia().forEach(contenidoMultimedia -> {
+        System.out.println("estoy en el mapper :)");
+        System.out.println(contenidoMultimedia);
+        hechoDto.agregarContenidoMultimedia(contenidoMultimedia);
+      });
     }
 
     hechoDto.setLatitud(hechoDtoSubir.getLatitud());

@@ -159,10 +159,10 @@ public class HechoService implements IHechoService {
 
   private TipoContenido tipoContenidoFromDto(String tipoContenido) {
     return switch (tipoContenido) {
-      case "Video" -> TipoContenido.VIDEO;
-      case "Texto" -> TipoContenido.TEXTO;
-      case "Audio" -> TipoContenido.AUDIO;
-      case "Foto" -> TipoContenido.FOTO;
+      case "VIDEO" -> TipoContenido.VIDEO;
+      case "TEXTO" -> TipoContenido.TEXTO;
+      case "AUDIO" -> TipoContenido.AUDIO;
+      case "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
   }
