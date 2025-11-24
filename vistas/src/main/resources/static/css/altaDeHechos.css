@@ -376,6 +376,25 @@
             min-width: 120px;
         }
 
+        /* Estilo específico para el campo de fecha y hora del acontecimiento */
+        .fecha-acontecimiento-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            background-color: #fff;
+            color: #495057;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .fecha-acontecimiento-input:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .nav-menu {

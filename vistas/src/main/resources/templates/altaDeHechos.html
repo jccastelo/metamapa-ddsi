@@ -122,8 +122,14 @@
                         <div class="section-content">
                           <div class="form-row">
                             <div class="form-group">
-                              <label for="fechaAcontecimiento">Fecha y hora</label>
-                              <input type="datetime-local" id="fechaAcontecimiento" th:field="*{fechaAcontecimiento}" class="form-input" required />
+                              <label for="fechaAcontecimiento"></label>
+                              <input
+                                type="datetime-local"
+                                id="fechaAcontecimiento"
+                                th:field="*{fechaAcontecimiento}"
+                                class="form-input fecha-acontecimiento-input"
+                                required
+                              />
                             </div>
                           </div>
                         </div>
