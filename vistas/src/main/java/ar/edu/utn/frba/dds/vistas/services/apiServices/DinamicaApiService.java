@@ -37,4 +37,8 @@ public class DinamicaApiService {
     this.webApiCallerService.post(urlDinamica + "/solicitudes/" + solicitudId + "/estados", estadoRevisionDto, EstadoRevisionDto.class);
   }
 
+  public void subirHecho(HechoDto hechoDto) {
+    this.webApiCallerService.post(urlDinamica + "/hechos", hechoDto, HechoDto.class);
+  }
+
 }

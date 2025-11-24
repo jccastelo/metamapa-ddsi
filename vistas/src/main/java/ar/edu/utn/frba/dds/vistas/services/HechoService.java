@@ -6,8 +6,11 @@ import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
 import ar.edu.utn.frba.dds.vistas.dtos.output.SolicitudEliminacionOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AuthApiService;
+import ar.edu.utn.frba.dds.vistas.services.apiServices.DinamicaApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
 
 @Service
 public class HechoService {
@@ -16,11 +19,26 @@ public class HechoService {
   private AgregadorApiService agregadorApiService;
 
   @Autowired
+  private DinamicaApiService dinamicaApiService;
+
+  @Autowired
   private AuthApiService authApiService;
 
 
   public HechoDto obtenerHecho(String id) {
     return this.agregadorApiService.obtenerHecho(id);
+  }
+
+  public void subirHecho(HechoDto hechoDto, String username) {
+
+    ContribuyenteDto contribuyenteDto = new ContribuyenteDto();
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
+    contribuyenteDto.setNombre(info.getNombre());
+    contribuyenteDto.setApellido(info.getApellido());
+    contribuyenteDto.setFechaDeNacimiento(LocalDate.now()); // TODO -> deshardcodear pq está asi para pruebas
+    hechoDto.setContribuyente(contribuyenteDto);
+
+    this.dinamicaApiService.subirHecho(hechoDto);
   }
 
   public void enviarSolicitudEliminacion(String id, String username, String motivo) {

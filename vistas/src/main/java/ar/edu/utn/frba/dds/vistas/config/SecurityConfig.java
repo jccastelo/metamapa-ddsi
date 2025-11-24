@@ -87,7 +87,7 @@ public class SecurityConfig {
   public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     http
         .csrf(csrf -> csrf
-            .ignoringRequestMatchers("/register", "/admin/archivo") //puse esto para q deje registrar
+            .ignoringRequestMatchers("/register", "/admin/archivo", "/hechos/subir")
         )
         .authorizeHttpRequests(auth -> auth
             // Recursos estáticos y login público
@@ -102,7 +102,7 @@ public class SecurityConfig {
                 "/visualizarHechos",
                 "/visualizarHechos/**",
                 "/legales",
-                "hechos/**"
+                "/hechos/**"
             ).permitAll()
             // ROLES
             .requestMatchers(
