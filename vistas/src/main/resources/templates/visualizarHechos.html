@@ -57,11 +57,11 @@
 
                             <div class="form-group">
                                 <label>Fecha de acontecimiento</label>
-                                <div class="date-range">
-                                    <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
-                                    <span>-</span>
-                                    <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
-                                </div>
+                                    <p>Desde: <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
+                                    </p>
+
+                                    <p>Hasta: <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
+                                    </p>
                             </div>
 
                             <div class="form-group">
@@ -121,7 +121,8 @@
                 <div th:each="hecho : ${hechos}" class="fact-item"
                      th:onclick="'focusOnMap(' + ${hecho.latitud} + ',' + ${hecho.longitud} + ')'">
 
-                    <h4 th:text="${hecho.titulo}"></h4>
+                    <a th:href="@{/verHecho/{id}(id=${hecho.id})}"><h4 th:text="${hecho.titulo}"></h4></a>
+
                     <p th:text="${hecho.descripcion}"> </p>
 
                     <div class="fact-meta">
