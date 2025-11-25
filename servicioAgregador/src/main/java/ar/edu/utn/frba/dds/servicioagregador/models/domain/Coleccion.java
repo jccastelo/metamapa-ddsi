@@ -26,6 +26,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Entity
@@ -81,6 +82,9 @@ public class Coleccion {
   @Column(name = "ultima_modificacion")
   private LocalDateTime ultimaModificacion;
 
+  @Column(name = "cantidad_de_hechos")
+  private Integer cantidadDeHechos;  // lo normalizamos para no calcularlo siempre
+
   public Coleccion(String titulo) {
     this.titulo = titulo;
     this.descripcion = "";
@@ -92,6 +96,8 @@ public class Coleccion {
 
   public void agregarHechosDeFuente() {
     this.fuentes
+        .stream()
+        .filter(f -> !f.getTipo().equals("proxy"))
         .forEach(fuente -> fuente
           .importarHechos()
           .forEach(hecho -> {
@@ -128,27 +134,44 @@ public class Coleccion {
   }
 
   public List<Hecho> getHechos() {
-    return this.hechos
+    List<Hecho> hechos = this.hechos
         .stream()
         .filter(hecho -> !hecho.getEstaEliminado())
         .collect(Collectors.toList());
+
+    var fuentesProxy = this.fuentes
+        .stream()
+        .filter(f -> f.getTipo().equals("proxy"))
+        .toList();
+
+    if (!fuentesProxy.isEmpty()) {
+      List<Hecho> hechosExternos = fuentesProxy
+          .stream()
+          .flatMap(f -> f.importarHechos().stream())
+          .toList();
+
+      hechos.addAll(hechosExternos);
+    }
+
+    return hechos;
+  }
+
+  public List<Hecho> getHechosInternos() {
+    return this.hechos;
   }
 
   public List<Hecho> obtenerHechos(ModoDeNavegacion modoDeNavegacion) {
     if (modoDeNavegacion == null) {
-      return this.hechos;
+      return this.getHechos();
     }
-    switch (modoDeNavegacion) {
-      case IRRESTRICTA:
-        return hechos;
-      case CURADA:
-        if (this.algoritmoDeConsenso != null) {
-          return hechosConsensuados;
-        } else {
-          return hechos;
-        }
-      default: return hechos;
+    if (modoDeNavegacion == ModoDeNavegacion.CURADA) {
+      if (this.algoritmoDeConsenso != null) {
+        return this.hechosConsensuados;
+      } else {
+        return this.getHechos();
+      }
     }
+    return this.getHechos();
   }
 
   public void consensuarHechos() {
@@ -163,6 +186,10 @@ public class Coleccion {
 
   public void actualizarUltimaModificacion() {
     this.ultimaModificacion = LocalDateTime.now();
+  }
+
+  public void actualizarCantidadDeHechos() {
+    this.cantidadDeHechos = this.getHechos().size();
   }
 
   //Para un print

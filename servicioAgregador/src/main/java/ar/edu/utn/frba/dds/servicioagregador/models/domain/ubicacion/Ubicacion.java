@@ -65,7 +65,6 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    //return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
 
     boolean cumple = false;
 
@@ -79,5 +78,9 @@ public class Ubicacion {
 
     return cumple;
 
-    }
+  }
+
+  public boolean estaCercaDe(Ubicacion otraUbicacion) {
+    return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
+  }
 }

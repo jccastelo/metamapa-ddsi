@@ -86,10 +86,17 @@ public class ColeccionController {
           : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion, page, size);
     }
   }
+
+  @GetMapping("/{id}/testConsenso")
+  public void consensuarColecciones(@PathVariable String id) {
+    this.coleccionService.consensuar(id);
+  }
+
   @GetMapping("/{coleccionId}/etiquetas")
-  public List<String> getEtiquetas(@PathVariable String coleccionId){
+  public List<String> getEtiquetas(@PathVariable String coleccionId) {
     return coleccionService.obtenerEtiquetas(coleccionId);
   }
+
   private boolean hayFiltros(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoria() != null)
         || (filtrosDto.getEtiquetasId() != null)

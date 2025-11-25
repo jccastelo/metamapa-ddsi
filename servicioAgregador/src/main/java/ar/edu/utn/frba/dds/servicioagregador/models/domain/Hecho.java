@@ -125,10 +125,17 @@ public class Hecho {
   }
 
   public boolean esIgualA(Hecho otroHecho) {
+    Boolean descripcionesIguales = false;
+
+    if ((this.getDescripcion() == null && otroHecho.getDescripcion() == null)
+        || this.getDescripcion().equalsIgnoreCase(otroHecho.getDescripcion())) {
+      descripcionesIguales = true;
+    }
+
     return this.getTitulo().equalsIgnoreCase(otroHecho.getTitulo())
-        && this.getDescripcion().equalsIgnoreCase(otroHecho.getDescripcion())
+        && descripcionesIguales
         && this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento())
-        && this.getUbicacion().esIgualA(otroHecho.getUbicacion());
+        && this.getUbicacion().estaCercaDe(otroHecho.getUbicacion());
   }
 
   public boolean tieneCategoria() {

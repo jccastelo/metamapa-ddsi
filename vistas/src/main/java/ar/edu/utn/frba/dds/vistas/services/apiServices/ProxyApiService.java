@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.vistas.services.apiServices;
 
+import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +22,10 @@ public class ProxyApiService {
 
   public List<ProxyDto> obtenerProxies() {
     return this.webApiCallerService.getList(this.urlproxy + "/proxys", ProxyDto.class);
+  }
+
+  public HechoDto obtenerHecho(String id) {
+    return this.webApiCallerService.getWithoutAuth(this.urlproxy + "/hechos/" + id, HechoDto.class);
   }
 
 }

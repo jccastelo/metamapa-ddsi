@@ -57,6 +57,7 @@ import reactor.core.publisher.Mono;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -110,9 +111,10 @@ public class ColeccionService implements IColeccionService {
     coleccionCreada.agregarHechosDeFuente();
 
     // Guarda en sus repos y retorna el dto
-    hechoRepository.saveAll(coleccionCreada.getHechos());
+    hechoRepository.saveAll(coleccionCreada.getHechosInternos());
 
     coleccionCreada.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
+    coleccionCreada.actualizarCantidadDeHechos();
 
     this.coleccionRepository.save(coleccionCreada);
     return this.coleccionOutputDto(coleccionCreada);
@@ -120,13 +122,12 @@ public class ColeccionService implements IColeccionService {
 
   @Override
   public ColeccionOutputDTO obtenerColeccionPorId(String id) {
-    return this.coleccionOutputDto(this.coleccionRepository.findColeccionById(id));
+    return this.coleccionOutputDto(this.wrFindColeccionById(id));
   }
 
   @Override
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id,Integer page, Integer size) {
-    List<Hecho> pagina = paginar(this.coleccionRepository
-        .findColeccionById(id)
+    List<Hecho> pagina = paginar(this.wrFindColeccionById(id)
         .getHechos(), page, size);
     return hechosToDto(pagina);
   }
@@ -134,16 +135,14 @@ public class ColeccionService implements IColeccionService {
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdPorModo(String id, String modoNavegacion,Integer page, Integer size) {
     ModoDeNavegacion modo = this.mapearModoNavegacion(modoNavegacion);
 
-    List<Hecho> pagina = paginar(this.coleccionRepository
-        .findColeccionById(id)
+    List<Hecho> pagina = paginar(this.wrFindColeccionById(id)
         .obtenerHechos(modo), page, size);
 
     return hechosToDto(pagina);
   }
 
   public List<ColeccionOutputDTO> obtenerTodasLasColecciones() {
-    return this.coleccionRepository
-        .findAll()
+    return this.wrFindAll()
         .stream()
         .map(this::coleccionOutputDto)
         .collect(Collectors.toList());
@@ -156,7 +155,7 @@ public class ColeccionService implements IColeccionService {
   }
 
   public ColeccionOutputDTO editarColeccion(String id, ColeccionInputDTO coleccionDTO) {
-    var coleccion = this.coleccionRepository.findColeccionById(id);
+    var coleccion = this.wrFindColeccionById(id);
 
     coleccion.setTitulo(coleccionDTO.getNombre());
     coleccion.setDescripcion(coleccionDTO.getDescripcion());
@@ -181,7 +180,7 @@ public class ColeccionService implements IColeccionService {
   }
 
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltrados(String coleccionId, FiltrosDto filtrosDto, Integer page, Integer size) {
-    var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
+    var coleccion = this.wrFindColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     List<Hecho> hechosFiltrados = this.filtrador.filtrar(coleccion, filtro);
 
@@ -191,7 +190,7 @@ public class ColeccionService implements IColeccionService {
   }
 
   public List<HechoOutputDTO> obtenerHechosDeColeccionPorIdFiltradosPorModo(String coleccionId, FiltrosDto filtrosDto, String modoNavegacion, Integer page, Integer size) {
-    var coleccion = this.coleccionRepository.findColeccionById(coleccionId);
+    var coleccion = this.wrFindColeccionById(coleccionId);
     var filtro = this.filtroFromDto(filtrosDto);
     var modo = this.mapearModoNavegacion(modoNavegacion);
     List<Hecho> hechos = coleccion.obtenerHechos(modo);
@@ -246,6 +245,39 @@ public class ColeccionService implements IColeccionService {
   }
 
 
+
+
+
+
+  // WRAPPERS PROXY
+
+  private List<Coleccion> wrFindAll() {
+    List<Coleccion> colecciones = this.coleccionRepository.findAll();
+
+    colecciones.forEach(coleccion -> {
+      coleccion.getFuentes().forEach(fuente -> {
+        if (fuente instanceof FuenteProxy) {
+          this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+        }
+      });
+    });
+
+    return colecciones;
+  }
+
+  private Coleccion wrFindColeccionById(String id) {
+    Coleccion coleccion = this.coleccionRepository.findColeccionById(id);
+
+    coleccion.getFuentes().forEach(fuente -> {
+      if (fuente instanceof FuenteProxy) {
+        this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+      }
+    });
+
+    return coleccion;
+  }
+
+
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
     try {
@@ -256,7 +288,7 @@ public class ColeccionService implements IColeccionService {
       coleccionOutputDTO.setCriterios(this.criteriosToDto(coleccion.getCriterioDePertenencia()));
       coleccionOutputDTO.setFuentes(this.fuentesToDto(coleccion.getFuentes()));
       coleccionOutputDTO.setAlgoritmoConsenso(this.algoritmoToDto(coleccion.getAlgoritmoDeConsenso()));
-      coleccionOutputDTO.setTamanio(coleccion.getHechos().size());
+      coleccionOutputDTO.setTamanio(coleccion.getCantidadDeHechos());
       return coleccionOutputDTO;
     } catch (Exception e) {
       throw new RuntimeException("Error obteniendo coleccion", e);
@@ -305,6 +337,7 @@ public class ColeccionService implements IColeccionService {
 
   private FuenteDTO fuenteToDto(Fuente fuente) {
     FuenteDTO fuenteDto = new FuenteDTO();
+    fuenteDto.setId(fuente.getId());
     fuenteDto.setTipo(fuente.getTipo());
     if (fuente instanceof FuenteEstatica && ((FuenteEstatica) fuente).getArchivo() != null) {
       var archivoDto = new ArchivoDto();
@@ -420,12 +453,13 @@ public class ColeccionService implements IColeccionService {
   }
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
+
     return switch (tipoContenido) {
       case VIDEO -> "VIDEO";
       case TEXTO -> "TEXTO";
       case AUDIO -> "AUDIO";
       case FOTO -> "FOTO";
-      default -> null;
+      default -> "";
     };
   }
 
@@ -545,6 +579,7 @@ public class ColeccionService implements IColeccionService {
           if (hechosActualizados != null) {
             hechosActualizados.forEach(coleccion::agregarHecho);
             coleccion.actualizarUltimaModificacion();
+            coleccion.actualizarCantidadDeHechos();
             this.coleccionRepository.save(coleccion);
           }
         });
@@ -555,6 +590,7 @@ public class ColeccionService implements IColeccionService {
         .forEach(coleccion -> {
           coleccion.revalidarPorCriterio();
           coleccion.actualizarUltimaModificacion();
+          coleccion.actualizarCantidadDeHechos();
           this.coleccionRepository.save(coleccion);
         });
   }
@@ -568,6 +604,21 @@ public class ColeccionService implements IColeccionService {
           coleccion.consensuarHechos();
           this.coleccionRepository.save(coleccion);
         });
+  }
+
+  public void consensuar(String id) {
+    Coleccion coleccion = this.wrFindColeccionById(id);
+    coleccion.consensuarHechos();
+    List<Hecho> hechosConsensuados = coleccion.getHechosConsensuados();
+
+    hechosConsensuados.forEach(hecho -> {
+      if (hecho.getFuente().getTipo().equals("proxy")) {
+        hecho.setId(UUID.randomUUID().toString());
+        //this.hechoRepository.save(hecho);
+      }
+    });
+    this.hechoRepository.saveAll(hechosConsensuados);
+    this.coleccionRepository.save(coleccion);
   }
 
 }
