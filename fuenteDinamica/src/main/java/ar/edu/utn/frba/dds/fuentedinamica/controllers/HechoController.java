@@ -55,6 +55,11 @@ public class HechoController {
     return hechos;
   }
 
+  @GetMapping("/hechos/{hechoId}")
+  public HechoOutputDTO conseguirHechoPorId(@PathVariable String hechoId) {
+    return this.hechoService.obtenerHechoPorId(hechoId);
+  }
+
   @PatchMapping("/hechos/{hechoId}")
   public HechoOutputDTO eliminarHecho(@PathVariable String hechoId, @RequestBody Map<String, Object> body) {
     Boolean estaEliminado = (Boolean) body.get("estaEliminado");

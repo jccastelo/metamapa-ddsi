@@ -15,4 +15,5 @@ public interface IHechoService {
   HechoOutputDTO eliminarHecho(String id, Boolean estaEliminado);
   List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha);
   ContenidoMultimediaDto subirContenidoMultimedia(MultipartFile file);
+  HechoOutputDTO obtenerHechoPorId(String id);
 }

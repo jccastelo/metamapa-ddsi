@@ -44,8 +44,35 @@ public class HechoController {
 
   @GetMapping("/hechos/{id}/editar")
   public String editarHecho(@PathVariable("id") String id, Model model) {
-    model.addAttribute("hechoId", id);
-    return "editorHechos";
+    try {
+      HechoDto hecho = this.hechoService.obtenerHechoDinamico(id);
+      model.addAttribute("hechoId", id);
+      model.addAttribute("hecho", hecho);
+      return "editorHechos";
+    } catch (Exception e) {
+      model.addAttribute("error", "Error al obtener hecho: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+      return "editorHechos"; //TODO -> MANEJAR ESTE ERROR DE SOLO DINAMICOS
+    }
+  }
+
+  @PostMapping("/hechos/{id}/editar")
+  public String editarHechoPost(@PathVariable("id") String id,
+                                @ModelAttribute("hecho") HechoDto hechoDto,
+                                Authentication authentication,
+                                Model model) {
+    try {
+      String username = authentication.getName();
+      System.out.println(hechoDto.getFechaDeCarga());
+      System.out.println(hechoDto.getContribuyente());
+      System.out.println(hechoDto.getEstaEliminado());
+      this.hechoService.enviarSolicitudModificacion(id, hechoDto, username);
+      return "redirect:/hechos/" + id;
+    } catch (Exception e) {
+      model.addAttribute("error", "Error al enviar solicitud de modificacion: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+      model.addAttribute("hechoId", id);
+      model.addAttribute("hecho", hechoDto);
+      return "editorHechos";
+    }
   }
 
   @GetMapping("/hechos/{id}")

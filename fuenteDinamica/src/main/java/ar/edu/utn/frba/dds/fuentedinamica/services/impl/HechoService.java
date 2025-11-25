@@ -149,6 +149,16 @@ public class HechoService implements IHechoService {
     }
   }
 
+  @Override
+  public HechoOutputDTO obtenerHechoPorId(String id) {
+    var hechoOpt = this.hechoRepository.findById(id);
+
+    Hecho hecho = hechoOpt.orElseThrow(() ->
+        new RuntimeException("Hecho no encontrado con id: " + id));
+
+    return this.hechoToDto(hecho);
+  }
+
 
 
 
@@ -203,10 +213,10 @@ public class HechoService implements IHechoService {
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
     return switch (tipoContenido) {
-      case VIDEO -> "Video";
-      case TEXTO -> "Texto";
-      case AUDIO -> "Audio";
-      case FOTO -> "Foto";
+      case VIDEO -> "VIDEO";
+      case TEXTO -> "TEXTO";
+      case AUDIO -> "AUDIO";
+      case FOTO -> "FOTO";
       default -> null;
     };
   }

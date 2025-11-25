@@ -41,4 +41,12 @@ public class DinamicaApiService {
     this.webApiCallerService.post(urlDinamica + "/hechos", hechoDto, HechoDto.class);
   }
 
+  public HechoDto obtenerHecho(String id) {
+    return this.webApiCallerService.get(urlDinamica + "/hechos/" + id, HechoDto.class);
+  }
+
+  public void enviarSolicitudModificacion(SolicitudModificacionDto solicitudModificacionDto) {
+    this.webApiCallerService.post(urlDinamica + "/solicitudes", solicitudModificacionDto, SolicitudModificacionDto.class);
+  }
+
 }

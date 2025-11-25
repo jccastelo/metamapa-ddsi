@@ -419,10 +419,10 @@ public class ColeccionService implements IColeccionService {
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
     return switch (tipoContenido) {
-      case VIDEO -> "Video";
-      case TEXTO -> "Texto";
-      case AUDIO -> "Audio";
-      case FOTO -> "Foto";
+      case VIDEO -> "VIDEO";
+      case TEXTO -> "TEXTO";
+      case AUDIO -> "AUDIO";
+      case FOTO -> "FOTO";
       default -> null;
     };
   }

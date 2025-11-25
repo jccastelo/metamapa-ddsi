@@ -110,8 +110,17 @@
 
                 solicitudIdInput.value = solicitud.id;
                 fechaSolicitud.textContent = fmtFecha(solicitud.fechaDeAlta);
-                const contribuyente = solicitud.hechoModificado?.contribuyente;
-                usuarioSolicitud.textContent = contribuyente?.nombre ?? 'Desconocido';
+                // Mostrar el solicitante real de la solicitud (no el contribuyente del hecho)
+                const solicitante = solicitud.solicitante;
+                if (solicitante) {
+                    const nombreCompleto = [solicitante.nombre, solicitante.apellido]
+                        .filter(v => v != null && v !== '')
+                        .join(' ')
+                        .trim();
+                    usuarioSolicitud.textContent = nombreCompleto || 'Desconocido';
+                } else {
+                    usuarioSolicitud.textContent = 'Desconocido';
+                }
 
                 // Link al detalle del hecho original
                 if (btnVerHecho) {
@@ -271,30 +280,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

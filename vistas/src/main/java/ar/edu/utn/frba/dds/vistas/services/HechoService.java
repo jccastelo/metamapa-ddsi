@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.vistas.services;
 
 import ar.edu.utn.frba.dds.vistas.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
+import ar.edu.utn.frba.dds.vistas.dtos.SolicitudModificacionDto;
 import ar.edu.utn.frba.dds.vistas.dtos.auth.RegisterRequest;
 import ar.edu.utn.frba.dds.vistas.dtos.output.SolicitudEliminacionOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
@@ -41,6 +42,10 @@ public class HechoService {
     this.dinamicaApiService.subirHecho(hechoDto);
   }
 
+  public HechoDto obtenerHechoDinamico(String id) {
+    return this.dinamicaApiService.obtenerHecho(id);
+  }
+
   public void enviarSolicitudEliminacion(String id, String username, String motivo) {
 
     RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
@@ -56,6 +61,30 @@ public class HechoService {
 
     this.agregadorApiService.enviarSolicitudEliminacion(solicitud);
 
+  }
+
+  public void enviarSolicitudModificacion(String id, HechoDto hechoDto, String username) {
+
+    try {
+      RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
+
+      ContribuyenteDto contribuyente = new ContribuyenteDto();
+      contribuyente.setNombre(info.getNombre());
+      contribuyente.setApellido(info.getApellido());
+      contribuyente.setFechaDeNacimiento(LocalDate.now()); // TODO -> deshardcodear pq está asi para pruebas
+      contribuyente.setEstaRegistrado(true);
+
+
+      SolicitudModificacionDto solicitud = new SolicitudModificacionDto();
+      solicitud.setIdHecho(id);
+      solicitud.setHechoModificado(hechoDto);
+      solicitud.setSolicitante(contribuyente);
+
+      this.dinamicaApiService.enviarSolicitudModificacion(solicitud);
+
+    } catch (Exception e) {
+      throw new RuntimeException("Error al obtener datos del usuario: " + e.getMessage()); // todo -> not registrado exception
+    }
   }
 
 

@@ -57,6 +57,12 @@
             color: white;
         }
 
+        .action-icons .action-icon-disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
         /* MAIN CONTENT */
         .main-wrapper {
             flex: 1;
