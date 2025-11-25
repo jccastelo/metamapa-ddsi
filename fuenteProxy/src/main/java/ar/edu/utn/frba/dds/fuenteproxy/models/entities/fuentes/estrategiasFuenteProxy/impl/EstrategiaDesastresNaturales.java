@@ -93,4 +93,18 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
     } while (listaDePagina != null && !listaDePagina.isEmpty());
     return listaCompleta;
   }
+
+  @Override
+  public HechoOutputDTO obtenerHechoParticular(String url, String idHecho) {
+    return this.webClient
+        .get()
+        .uri(uriBuilder -> uriBuilder
+            .path("/api/desastres/{id}")
+            .build(idHecho))
+        .header(HttpHeaders.AUTHORIZATION, this.accessTokenString)
+        .retrieve()
+        .bodyToMono(DesastresNaturalesInputDTO.class)
+        .map(this::convertirAHecho)
+        .block();
+  }
 }

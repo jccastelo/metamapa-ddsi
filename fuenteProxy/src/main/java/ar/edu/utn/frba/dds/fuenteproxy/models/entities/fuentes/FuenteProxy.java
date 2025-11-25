@@ -58,6 +58,12 @@ public class FuenteProxy implements Fuente {
   }
 
   @Override
+  public HechoOutputDTO traerHechoParticular(String id) {
+    return servicioDeImportacion.obtenerHechoParticular(this.direccionDelaFuente,id);
+  }
+
+
+  @Override
   public EstrategiaImportacionProxy getEstrategia() {
     return this.servicioDeImportacion;
   }

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 
@@ -11,5 +12,9 @@ public interface IHechoService {
 
   HechoDto eliminarHecho(HechoDto hechoDto);
 
+  HechoOutputDTO obtenerHecho(String hechoId);
+
   List<Hecho> buscarPorProxy(Proxy proxy);
+
+  void guardarTodos(List<HechoDto> hechos);
 }

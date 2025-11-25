@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.output.SolicitudEliminacionOutputDto;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AuthApiService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.DinamicaApiService;
+import ar.edu.utn.frba.dds.vistas.services.apiServices.ProxyApiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -23,11 +24,18 @@ public class HechoService {
   private DinamicaApiService dinamicaApiService;
 
   @Autowired
+  private ProxyApiService proxyApiService;
+
+  @Autowired
   private AuthApiService authApiService;
 
 
   public HechoDto obtenerHecho(String id) {
-    return this.agregadorApiService.obtenerHecho(id);
+    try {
+      return this.agregadorApiService.obtenerHecho(id);
+    } catch (Exception e) {
+      return this.proxyApiService.obtenerHecho(id);
+    }
   }
 
   public void subirHecho(HechoDto hechoDto, String username) {

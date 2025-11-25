@@ -14,7 +14,7 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
   List<Hecho> findAllByTitulo(String titulo);
 
   List<Hecho> findByProxy(Proxy proxy);
-
+  Hecho findHechoByProxyAndIdExterna(String proxy, String idExterna);
   Hecho save(Hecho hecho);
 
   void delete(Hecho hecho);

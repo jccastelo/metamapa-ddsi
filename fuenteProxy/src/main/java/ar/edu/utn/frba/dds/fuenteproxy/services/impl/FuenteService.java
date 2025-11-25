@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.EstrategiaDesastresNaturales;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 
@@ -27,6 +28,8 @@ public class FuenteService implements IFuenteService {
   private IProxyRepository proxyRepository;
   @Autowired
   private IHechoService hechoService;
+  @Autowired
+  private IHechoRepository hechoRepository;
 
   public Fuente buscarPorId(String id) {
     return this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));
@@ -54,6 +57,18 @@ public class FuenteService implements IFuenteService {
     List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
     Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
     List<HechoOutputDTO> hechos = fuente.importarHechos();
+
+    //guardamos los hechos que no tenemos referencia
+    hechos.forEach(hecho -> {
+      Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy().getNombre(), hecho.getId());
+      if (hechoNuevo != null) {
+        hechoNuevo = new Hecho();
+        hechoNuevo.setIdExterna(hecho.getId());
+        hechoNuevo.setProxy(fuente.getProxy());
+        this.hechoRepository.save(hechoNuevo);
+      }
+      hecho.setId(hechoNuevo.getId());
+    });
 
     hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId()));
     System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
