@@ -11,5 +11,6 @@ public class SolicitudModificacionDto {
   private String idHecho;
   private HechoDto hechoModificado;
   private LocalDateTime fechaDeAlta;
+  private ContribuyenteDto solicitante;
   private List<EstadoRevisionDto> estadosRevision;
 }

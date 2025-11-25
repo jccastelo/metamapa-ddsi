@@ -175,6 +175,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitudDto.setHechoModificado(hechoSnapToDto(solicitud.getHechoModificado()));
     solicitudDto.setFechaDeAlta(solicitud.getFechaDeAlta());
     solicitudDto.setEstadosRevision(this.estadosToDto(solicitud.getEstadosRevision()));
+    solicitudDto.setSolicitante(this.contribuyenteToDto(solicitud.getSolicitante()));
     //solicitud.setHistorialModificados(solicitud.getHistorialModificados());
     return solicitudDto;
   }
@@ -271,6 +272,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   private ContenidoMultimediaDto multimediaToDto(ContenidoMultimedia contenidoMultimedia) {
     ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
+    multimediaDto.setId(contenidoMultimedia.getId());
     multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
     multimediaDto.setPath(contenidoMultimedia.getPath());
     multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
@@ -278,17 +280,29 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   }
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    if (tipoContenido == null) {
+      return null;
+    }
     return switch (tipoContenido) {
-      case VIDEO -> "Video";
-      case TEXTO -> "Texto";
-      case AUDIO -> "Audio";
-      case FOTO -> "Foto";
-      default -> null;
+      case VIDEO -> "VIDEO";
+      case TEXTO -> "TEXTO";
+      case AUDIO -> "AUDIO";
+      case FOTO -> "FOTO";
     };
   }
 
   private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
     ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
+    if (contenidoMultimediaDto.getId() != null && !contenidoMultimediaDto.getId().isBlank()) {
+      contenidoMultimedia.setId(contenidoMultimediaDto.getId());
+    } else {
+      String extension = "";
+      if (contenidoMultimediaDto.getPath() != null && contenidoMultimediaDto.getPath().contains(".")) {
+        extension = contenidoMultimediaDto.getPath().substring(contenidoMultimediaDto.getPath().lastIndexOf('.'));
+      }
+      String generatedId = java.util.UUID.randomUUID() + extension;
+      contenidoMultimedia.setId(generatedId);
+    }
     contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
     contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
     contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
@@ -296,11 +310,14 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   }
 
   private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    if (tipoContenido == null) {
+      return null;
+    }
     return switch (tipoContenido) {
-      case "Video" -> TipoContenido.VIDEO;
-      case "Texto" -> TipoContenido.TEXTO;
-      case "Audio" -> TipoContenido.AUDIO;
-      case "Foto" -> TipoContenido.FOTO;
+      case "Video", "VIDEO" -> TipoContenido.VIDEO;
+      case "Texto", "TEXTO" -> TipoContenido.TEXTO;
+      case "Audio", "AUDIO" -> TipoContenido.AUDIO;
+      case "Foto", "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
   }
@@ -314,8 +331,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     HechoSnapshot hechoSnapshot = new HechoSnapshot();
 
     if (hechoDto.getId() != null) {
-      hechoSnapshot.setId(hechoDto.getId());
+      hechoSnapshot.setIdHechoOriginal(hechoDto.getId());
     }
+
 
     if (hechoDto.getTitulo() != null) {
       hechoSnapshot.setTitulo(hechoDto.getTitulo());
@@ -376,9 +394,15 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     }
 
     if (hechoDto.getContenidoMultimedia() != null) {
-      hechoSnapshot.setContenidoMultimedia(
-          this.multimediasFromDto(hechoDto.getContenidoMultimedia())
-      );
+      hechoDto.getContenidoMultimedia()
+          .forEach(contenidoMultimediaDto -> {
+            ContenidoMultimedia cm = this.multimediaFromDto(contenidoMultimediaDto);
+            hechoSnapshot.agregarMultimedia(cm);
+          });
+    }
+
+    if (hechoDto.getEstaEliminado() != null) {
+      hechoSnapshot.setEstaEliminado(hechoDto.getEstaEliminado());
     }
 
     return hechoSnapshot;
@@ -386,7 +410,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   private HechoOutputDTO hechoSnapToDto(HechoSnapshot hecho) {
     HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-    hechoOutputDTO.setId(hecho.getId());
+    hechoOutputDTO.setId(hecho.getIdHechoOriginal());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
     if (hecho.getCategoria() != null) {
@@ -415,7 +439,14 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
 
     var contribuyente = hecho.getContribuyente();
-    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    if (contribuyente != null) {
+      hechoOutputDTO.setContribuyente(new ContribuyenteDto(
+          contribuyente.getNombre(),
+          contribuyente.getApellido(),
+          contribuyente.getFechaNacimiento(),
+          contribuyente.getEstaRegistrado()
+      ));
+    }
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }

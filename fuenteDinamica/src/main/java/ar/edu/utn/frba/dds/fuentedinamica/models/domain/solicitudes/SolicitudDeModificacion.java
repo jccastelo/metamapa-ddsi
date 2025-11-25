@@ -110,6 +110,7 @@ public class SolicitudDeModificacion {
 
   private Hecho snapshotAHecho(HechoSnapshot hecho) {
     Hecho copia = new Hecho();
+    copia.setId(hecho.getIdHechoOriginal());
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
     copia.setCategoria(hecho.getCategoria());
@@ -124,6 +125,7 @@ public class SolicitudDeModificacion {
 
   private HechoSnapshot hechoASnapshot(Hecho hecho) {
     HechoSnapshot copia = new HechoSnapshot();
+    copia.setIdHechoOriginal(hecho.getId());
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
     copia.setCategoria(hecho.getCategoria());

@@ -109,6 +109,7 @@ public class HechoDinamicoMapper implements HechoMapper {
           hechoDto.getContenidoMultimedia().stream()
               .map(dto -> {
                 ContenidoMultimedia cm = new ContenidoMultimedia();
+                cm.setId(dto.getId());
                 cm.setPath(dto.getPath());
                 cm.setDescripcion(dto.getDescripcion());
                 cm.setTipoContenido(this.tipoContenidoFromDto(dto.getTipoContenido()));

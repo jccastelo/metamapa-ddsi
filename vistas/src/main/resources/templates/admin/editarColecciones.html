@@ -123,7 +123,7 @@
     <option th:each="archivo : ${archivos}" th:value="${archivo.id}" th:text="${archivo.nombre}"></option>
 </select>
 <select id="proxySelectHidden" class="hidden">
-    <option value="">Seleccione un proxy</option>
+    <option value="">Seleccione un servicio externo</option>
     <option th:each="proxy : ${proxies}" th:value="${proxy.id}" th:text="${proxy.nombre}"></option>
 </select>
 <select id="categoriaSelectHidden" class="hidden">
@@ -239,7 +239,7 @@
                 break;
             case 'proxy':
                 const proxysHidden = document.getElementById('proxySelectHidden').innerHTML;
-                html = `<label>Proxy</label><select id="proxySelect" class="form-select">${proxysHidden}</select>`;
+                html = `<label>Servicio externo</label><select id="proxySelect" class="form-select">${proxysHidden}</select>`;
                 break;
             case 'dinamica':
                 html = `<label>Fuente dinámica</label><span>Se agregará como fuente dinámica</span>`;
@@ -294,7 +294,7 @@
             const select = document.getElementById('proxySelect');
             id = select.value;
             title = select.options[select.selectedIndex].text;
-            if (!id) { alert('Seleccione un proxy'); return; }
+            if (!id) { alert('Seleccione un servicio externo'); return; }
         } else if (type === 'dinamica') {
             title = 'Fuente dinámica';
         } else { alert('Seleccione un tipo de fuente'); return; }

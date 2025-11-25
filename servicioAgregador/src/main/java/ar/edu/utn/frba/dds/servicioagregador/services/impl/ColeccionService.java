@@ -214,8 +214,20 @@ public class ColeccionService implements IColeccionService {
     }
 
 
-    if ((filtrosDto.getLongitud() != null) && (filtrosDto.getLatitud() != null)) {
-      filtro.setUbicacion(new Ubicacion(new Coordenadas(filtrosDto.getLatitud(), filtrosDto.getLongitud())));
+
+    if ((filtrosDto.getProvincia() != null) || (filtrosDto.getLocalidad() != null)) {
+
+      var ubi = new Ubicacion();
+
+      if (filtrosDto.getProvincia() != null) {
+        ubi.setProvincia(filtrosDto.getProvincia());
+      }
+
+      if (filtrosDto.getLocalidad() != null) {
+        ubi.setLocalidad(filtrosDto.getLocalidad());
+      }
+
+      filtro.setUbicacion(ubi);
     }
 
     if ((filtrosDto.getFechaAcontecimientoDesde() != null) && (filtrosDto.getFechaAcontecimientoHasta() != null)) {
@@ -366,6 +378,7 @@ public class ColeccionService implements IColeccionService {
       hechoOutputDTO.setContenidoMultimedia(new ArrayList<>());
       hecho.getContenidoMultimedia().forEach(contenidoMultimedia -> {
         var multimediaDto = new ContenidoMultimediaDto();
+        multimediaDto.setId(contenidoMultimedia.getId());
         multimediaDto.setPath(contenidoMultimedia.getPath());
         multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
         multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
@@ -406,10 +419,10 @@ public class ColeccionService implements IColeccionService {
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
     return switch (tipoContenido) {
-      case VIDEO -> "Video";
-      case TEXTO -> "Texto";
-      case AUDIO -> "Audio";
-      case FOTO -> "Foto";
+      case VIDEO -> "VIDEO";
+      case TEXTO -> "TEXTO";
+      case AUDIO -> "AUDIO";
+      case FOTO -> "FOTO";
       default -> null;
     };
   }
@@ -433,7 +446,7 @@ public class ColeccionService implements IColeccionService {
           criterioDTO.getFechaFinal());
     } else if ("ubicacion".equals(criterioDTO.getTipo())) {
       Ubicacion ubicacion = new Ubicacion();
-      //TODO -> SOPORTE A PAIS
+
       if (criterioDTO.getProvincia() != null) {
         ubicacion.setProvincia(criterioDTO.getProvincia());
       }

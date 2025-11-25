@@ -29,6 +29,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -43,6 +44,9 @@ public class HechoSnapshot {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
+
+  @Column(name = "idHechoOriginal")
+  private String idHechoOriginal;
 
   @Column(name = "titulo")
   private String titulo;
@@ -78,12 +82,20 @@ public class HechoSnapshot {
   )
   private List<Etiqueta> etiquetas;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
   @JoinColumn(name = "hecho_snap_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "contribuyente_id")
   private Contribuyente contribuyente;
+
+  public void agregarMultimedia(ContenidoMultimedia contenido) {
+
+    if (this.contenidoMultimedia == null) {
+      this.contenidoMultimedia = new ArrayList<>();
+    }
+    this.contenidoMultimedia.add(contenido);
+  }
 
 }
