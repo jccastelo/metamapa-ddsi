@@ -10,6 +10,8 @@ public interface Fuente {
 
   public List<HechoOutputDTO> importarHechos();
 
+  public HechoOutputDTO traerHechoParticular(String id);
+
   public EstrategiaImportacionProxy getEstrategia();
 
   public String getDireccionDeLaFuente();

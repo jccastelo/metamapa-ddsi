@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
@@ -43,9 +44,24 @@ public class HechoService implements IHechoService {
   }
 
   @Override
+  public HechoOutputDTO obtenerHecho(String hechoId) {
+    Hecho hecho = this.hechoRepository.findById(hechoId).orElse(null);
+
+    Fuente fuente = fuenteRepository.findByProxy(hecho.getProxy()).orElse(null);
+
+    return fuente.getEstrategia().obtenerHechoParticular(fuente.getDireccionDeLaFuente(), hecho.getIdExterna());
+  }
+
+  @Override
   public List<Hecho> buscarPorProxy(Proxy proxy) {
     return this.hechoRepository.findByProxy(proxy);
   }
+
+  @Override
+  public void guardarTodos(List<HechoDto> hechos) {
+
+  }
+
 
   public Hecho buscarPorId(String id){return this.hechoRepository.findById(id).orElse(null);}
 }

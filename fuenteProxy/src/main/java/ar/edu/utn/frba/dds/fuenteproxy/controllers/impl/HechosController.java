@@ -46,6 +46,12 @@ public class HechosController {
 
   }
 
+  @GetMapping("/hechos/{idHecho}}")
+  public HechoOutputDTO hechoParticular(@PathVariable String idHecho){
+
+    return this.hechoService.obtenerHecho(idHecho);
+  }
+
   @GetMapping("/seederTest")
   public void iniciarSeeder() {
     this.seederService.init2();

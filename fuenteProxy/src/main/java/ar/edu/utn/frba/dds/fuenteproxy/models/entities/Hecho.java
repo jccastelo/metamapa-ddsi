@@ -32,7 +32,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class Hecho {
-  @Id
+  @Id @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(nullable = false, name = "titulo")
@@ -59,6 +59,9 @@ public class Hecho {
   private Contribuyente contribuyente;
   @Transient
   private Archivo archivoOrigen;
+
+  @Column(nullable = false, name = "id_externa")
+  private String idExterna;
 
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "proxy_id")
