@@ -44,11 +44,6 @@ public class HechosController {
 
     return fuenteSolicitada.importarHechos();
 
-//  @PostMapping("/hechosEliminados")
-//  public void eliminarUnHecho(@RequestParam String titulo,
-//                              @RequestParam Long id){
-//
-//  }
   }
 
   @GetMapping("/seederTest")

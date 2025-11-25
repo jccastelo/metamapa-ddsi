@@ -26,14 +26,14 @@ class FuenteProxyApplicationTests {
   @Test
   @DisplayName("Test para ver si funciona el mock de una instancia de Metamapa")
   void traerHechosDeMetamapa(){
-    WebClient webCLientPrueba = WebClient.builder().build();
+    WebClient webCLientPrueba = WebClient.builder().baseUrl("https://1906810b-764c-44e4-a887-b1daa0d7c9db.mock.pstmn.io").build();
 
     EstrategiaImportacionProxy estrategiaMetamapa = new EstrategiaMetamapa(webCLientPrueba);
 
     Fuente fuenteMetamapa = new FuenteProxy(new Proxy("Metamapa"), estrategiaMetamapa,"https://1906810b-764c-44e4-a887-b1daa0d7c9db.mock.pstmn.io");
 
     for(HechoOutputDTO hecho : fuenteMetamapa.importarHechos()){
-      System.out.printf("%d\n", hecho.getId());
+      System.out.printf("%s\n", hecho.getId());
     }
   }
 
@@ -46,7 +46,7 @@ class FuenteProxyApplicationTests {
     Fuente fuenteDesastres = new FuenteProxy(new Proxy("api-desastres"), miEstrategia,"https://api-ddsi.disilab.ar/public");
 
     for(HechoOutputDTO hecho : fuenteDesastres.importarHechos()){
-      System.out.printf("%d\n", hecho.getId());
+      System.out.printf("%s\n", hecho.getId());
     }
   }
 
@@ -62,5 +62,10 @@ class FuenteProxyApplicationTests {
     for(HechoOutputDTO hecho : fuenteDesastres.importarHechos()){
       System.out.printf("%d\n", hecho.getId());
     }*/
+  }
+
+  @Test
+  void armadoDeRutaWeb(){
+    //EstrategiaDesastresNaturales miEstrategia = new EstrategiaDesastresNaturales(webClient);
   }
 }

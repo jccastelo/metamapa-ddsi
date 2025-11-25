@@ -66,22 +66,24 @@ public class ColeccionController {
   public List<HechoOutputDTO> getHechos(
       @PathVariable String coleccionId,
       @ModelAttribute FiltrosDto filtrosDto,
-      @RequestParam(required = false) String modoNavegacion) {
+      @RequestParam(required = false) String modoNavegacion,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "20") int size) {
 
     List<HechoOutputDTO> hechos;
 
     boolean tieneFiltros = hayFiltros(filtrosDto);
+
     System.out.printf("%s", filtrosDto.getCategoria());
-    if(tieneFiltros) System.out.printf("hayaccion");
 
     if (modoNavegacion == null) {
       return tieneFiltros
-          ? coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto)
-          : coleccionService.obtenerHechosDeColeccionPorId(coleccionId);
+          ? coleccionService.obtenerHechosDeColeccionPorIdFiltrados(coleccionId, filtrosDto, page, size)
+          : coleccionService.obtenerHechosDeColeccionPorId(coleccionId, page, size);
     } else {
       return tieneFiltros
-          ? coleccionService.obtenerHechosDeColeccionPorIdFiltradosPorModo(coleccionId, filtrosDto, modoNavegacion)
-          : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion);
+          ? coleccionService.obtenerHechosDeColeccionPorIdFiltradosPorModo(coleccionId, filtrosDto, modoNavegacion, page, size)
+          : coleccionService.obtenerHechosDeColeccionPorIdPorModo(coleccionId, modoNavegacion, page, size);
     }
   }
   @GetMapping("/{coleccionId}/etiquetas")

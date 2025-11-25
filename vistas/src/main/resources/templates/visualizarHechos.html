@@ -12,13 +12,13 @@
 <body>
     <!-- Include navbar fragment -->
     <div th:replace="fragments/navbar :: navbar"></div>
+    <form id = "my-form" class="form-group" th:action="@{/visualizarHechos}" method="get">
 
     <!-- Main Content -->
     <div class="map-and-facts">
         <!-- Filtros -->
         <div class="filtros-container">
             <div class="filters-panel">
-                <form class="form-group" th:action="@{/visualizarHechos}" method="get">
                     <div class="filter-section" id="fact-filters">
                         <h3>Filtros de Busqueda</h3>
                         <div class="filter-content">
@@ -45,23 +45,23 @@
                         <div class="filter-content">
                             <div class="form-group">
                                 <label>Categoría</label>
-                                <select class="form-select" name="categoriaNombre">
-                                    <option value="" th:selected="${categoriaNombre == null}">-- Selecciona una categoria --</option>
+                                <select class="form-select" name="categoriaId">
+                                    <option value="" th:selected="${categoriaId == null}">-- Selecciona una categoria --</option>
                     <option th:each="categoria : ${categorias}"
-                        th:value="${categoria.nombre}"
+                        th:value="${categoria.id}"
                         th:text="${categoria.nombre}"
-                        th:selected="${#strings.equals(categoriaNombre, categoria.nombre)}">
+                        th:selected="${#strings.equals(categoriaId, categoria.id)}">
                                     </option>
                                 </select>
                             </div>
 
                             <div class="form-group">
                                 <label>Fecha de acontecimiento</label>
-                                <div class="date-range">
-                                    <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
-                                    <span>-</span>
-                                    <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
-                                </div>
+                                    <p>Desde: <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
+                                    </p>
+
+                                    <p>Hasta: <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
+                                    </p>
                             </div>
 
                             <div class="form-group">
@@ -82,7 +82,6 @@
                             Explorar colección
                         </button>
                     </div>
-                </form>
             </div>
         </div>
 
@@ -94,7 +93,27 @@
             <!-- Facts List -->
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
+                <div th:if="${hechos != null and !hechos.isEmpty()}">
+                    <p>
 
+                        Número de página (Se muestran 10 hechos por pagina)
+
+                        <button style="width: 20px;" form="my-form" type="button" onclick="document.getElementById('page').value = parseInt(document.getElementById('page').value) - 1; this.form.submit();">
+                            <
+                        </button>
+
+                        <input type="text" id="page" name="page" th:value="${pagina}" form="my-form" min="0" style="width: 60px;">
+
+                        <button style="width: 20px;" form="my-form" type="button" onclick=" this.form.submit();">
+                            *
+                        </button>
+
+                        <button style="width: 20px;" form="my-form" type="button" onclick="document.getElementById('page').value = parseInt(document.getElementById('page').value) + 1; this.form.submit();">
+                            >
+                        </button>
+                        <span>de  <span th:text="${paginas}"></span></span>
+                    </p>
+                </div>
                 <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
                     <p>No hay hechos para mostrar. Selecciona una colección.</p>
                 </div>
@@ -102,7 +121,8 @@
                 <div th:each="hecho : ${hechos}" class="fact-item"
                      th:onclick="'focusOnMap(' + ${hecho.latitud} + ',' + ${hecho.longitud} + ')'">
 
-                    <h4 th:text="${hecho.titulo}"></h4>
+                    <a th:href="@{/verHecho/{id}(id=${hecho.id})}"><h4 th:text="${hecho.titulo}"></h4></a>
+
                     <p th:text="${hecho.descripcion}"> </p>
 
                     <div class="fact-meta">
@@ -111,7 +131,8 @@
                     </div>
                 </div>
             </div>
-        </div>
+    </form>
+    </div>
     </div>
 
     <!-- Include footer fragment -->

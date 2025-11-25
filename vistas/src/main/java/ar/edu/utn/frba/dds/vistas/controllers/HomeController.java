@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
 
+import static java.lang.Math.floor;
+
 
 @Controller
 public class HomeController {
@@ -55,15 +57,19 @@ public class HomeController {
                                  @RequestParam(required = false) String modoNavegacion,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoDesde,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoHasta,
-                                 @RequestParam(required = false) String categoriaNombre,
+                                 @RequestParam(required = false) String categoriaId,
+                                 @RequestParam(defaultValue = "0") String page,
+                                 @RequestParam(defaultValue = "10") String size,
                                  Model model) {
 
-    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
-    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
-    if (!colecciones.isEmpty()) {
-      System.out.println("HAY COLECCIONES");
-    }else System.out.println("NO HAY COLECCIONES");
+    if ( Integer.parseInt(page) < 0) {
+      page = "0";
+    }
+
+    List<CategoriaDto> categorias = this.agregadorApiService.obtenerCategoriasSinAut();
+
+    List<ColeccionDto> colecciones = this.coleccionService.obtenerColecciones();
 
 
     model.addAttribute("categorias", categorias);
@@ -71,7 +77,7 @@ public class HomeController {
     // Persist selected filters
     if (coleccionId != null) model.addAttribute("coleccionId", coleccionId);
     if (modoNavegacion != null) model.addAttribute("modoNavegacion", modoNavegacion);
-    if (categoriaNombre != null) model.addAttribute("categoriaNombre", categoriaNombre);
+    if (categoriaId != null) model.addAttribute("categoriaId", categoriaId);
     if (fechaAcontecimientoDesde != null) model.addAttribute("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
     if (fechaAcontecimientoHasta != null) model.addAttribute("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
 
@@ -82,15 +88,21 @@ public class HomeController {
       filtrosDto.setFechaAcontecimientoDesde(fechaAcontecimientoDesde != null ? fechaAcontecimientoDesde.atTime(0,0) : null);
       filtrosDto.setFechaAcontecimientoHasta(fechaAcontecimientoHasta != null ? fechaAcontecimientoHasta.atTime(0,0) : null);
       //filtrosDto.setEtiqueta(etiqueta);
-      filtrosDto.setCategoria(categoriaNombre);
+      filtrosDto.setCategoria(categoriaId);
 
-      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto);
+      int tamanioC = colecciones.stream().filter(c -> c.getId().equals(coleccionId)).findFirst().map(ColeccionDto::getTamanio).orElse(0);
 
-      Integer maxHechosAMostrar = 10;
-      // todo no hardcodear, solo debug
-      if(hechosRed != null && hechosRed.size() > maxHechosAMostrar){
-        hechosRed = hechosRed.subList(0, maxHechosAMostrar);
+      int pagina = tamanioC/Integer.parseInt(size);
+
+      if ( Integer.parseInt(page) > pagina) {
+        page = String.valueOf(pagina);
       }
+
+      model.addAttribute("paginas", pagina);
+
+      model.addAttribute("pagina", page);
+
+      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto, page, size);
 
       if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);
@@ -103,4 +115,12 @@ public class HomeController {
 
     return "visualizarHechos";
   }
+
+  @GetMapping("/verHecho/{id}")
+  public String verHecho(@PathVariable String id, Model model){
+    HechoDto hecho = this.agregadorApiService.obtenerHecho(id);
+    model.addAttribute("hecho", hecho);
+    return "verHechos";
+  }
+
 }
