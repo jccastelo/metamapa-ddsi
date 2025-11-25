@@ -26,4 +26,5 @@ public class HechoInputDTO {
   private String origen;
   private ContribuyenteDto contribuyente;
   private List<String> etiquetasId;
+  private Boolean estaEliminado;
 }

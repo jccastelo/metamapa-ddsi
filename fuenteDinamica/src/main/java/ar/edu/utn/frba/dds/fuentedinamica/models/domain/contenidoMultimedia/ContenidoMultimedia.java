@@ -22,7 +22,6 @@ import lombok.Setter;
 public class ContenidoMultimedia {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(name = "path")
@@ -35,9 +34,10 @@ public class ContenidoMultimedia {
   @Column(name = "tipoContenido")
   private TipoContenido tipoContenido;
 
-  public ContenidoMultimedia(String descripcion) {
-    this.path = "";
-    this.descripcion = descripcion;
-    this.tipoContenido = null;
+  public ContenidoMultimedia(String id, String path, TipoContenido tipoContenido) {
+    this.id = id;
+    this.path = path;
+    this.descripcion = "";
+    this.tipoContenido = tipoContenido;
   }
 }

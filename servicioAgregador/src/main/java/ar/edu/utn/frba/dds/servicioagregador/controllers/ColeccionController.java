@@ -93,8 +93,8 @@ public class ColeccionController {
   private boolean hayFiltros(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoria() != null)
         || (filtrosDto.getEtiquetasId() != null)
-        || filtrosDto.getLatitud() != null
-        || filtrosDto.getLongitud() != null
+        || filtrosDto.getProvincia() != null
+        || filtrosDto.getLocalidad() != null
         || filtrosDto.getFechaDeCargaDesde() != null
         || filtrosDto.getFechaDeCargaHasta() != null
         || filtrosDto.getFechaAcontecimientoDesde() != null

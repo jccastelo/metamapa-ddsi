@@ -230,10 +230,6 @@
                 case 'ubicacion':
                     html = `
                 <div class="form-group">
-                    <label>País</label>
-                    <input type="text" id="pais" class="form-input" placeholder="Ej: Argentina">
-                </div>
-                <div class="form-group">
                     <label>Provincia</label>
                     <input type="text" id="provincia" class="form-input" placeholder="Ej: Buenos Aires">
                 </div>
@@ -281,7 +277,7 @@
                 case 'proxy':
                     const proxysHidden = document.getElementById('proxySelectHidden').innerHTML;
                     html = `
-                <label>Proxy</label>
+                <label>Servicio externo</label>
                 <select id="proxySelect" class="form-select">
                     ${proxysHidden}
                 </select>
@@ -313,10 +309,11 @@
                 const fi = document.getElementById('fechaInicial').value;
                 const ff = document.getElementById('fechaFinal').value;
                 if (!fi || !ff) return alert('Complete ambas fechas');
+                // Nueva validación: fecha final no puede ser anterior a fecha inicial
+                if (ff < fi) return alert('La fecha final no puede ser anterior a la fecha inicial');
                 criterio.fechaInicial = fi + 'T00:00:00';
                 criterio.fechaFinal = ff + 'T23:59:59';
             } else if (tipo === 'ubicacion') {
-                criterio.pais = document.getElementById('pais').value;
                 criterio.provincia = document.getElementById('provincia').value;
                 criterio.localidad = document.getElementById('localidad').value;
             } else if (tipo === 'categoria') {
@@ -371,7 +368,7 @@
             const select = document.getElementById('proxySelect');
             id = select.value;
             title = select.options[select.selectedIndex].text;
-            if(!id) { alert('Seleccione un proxy'); return; }
+            if(!id) { alert('Seleccione un servicio externo'); return; }
         } else if(type === 'dinamica') {
             title = 'Fuente dinámica';
         } else {
@@ -429,7 +426,6 @@
                      form.appendChild(createHiddenInput(`criterios[${index}].fechaInicial`, data.fechaInicial));
                      form.appendChild(createHiddenInput(`criterios[${index}].fechaFinal`, data.fechaFinal));
                  } else if (tipo === 'ubicacion') {
-                     form.appendChild(createHiddenInput(`criterios[${index}].pais`, data.pais));
                      form.appendChild(createHiddenInput(`criterios[${index}].provincia`, data.provincia));
                      form.appendChild(createHiddenInput(`criterios[${index}].localidad`, data.localidad));
                  } else if (tipo === 'categoria') {
@@ -537,6 +533,39 @@
                  if (createBtn) createBtn.disabled = false;
              }
          }
+
+         // Añadimos listeners cuando se muestran campos de fecha para evitar selección inválida
+         document.addEventListener('change', function(e){
+             if(e.target && e.target.id === 'criteriaType'){
+                 // tras cambiar tipo, si es fecha, agregamos listeners
+                 const type = e.target.value;
+                 if(type === 'fecha'){
+                     // Ejecutar después de pintar campos
+                     setTimeout(()=>{
+                         const fiInput = document.getElementById('fechaInicial');
+                         const ffInput = document.getElementById('fechaFinal');
+                         if(fiInput && ffInput){
+                             fiInput.addEventListener('change', ()=>{
+                                 if(fiInput.value){
+                                     ffInput.min = fiInput.value; // impide selección anterior vía UI
+                                     if(ffInput.value && ffInput.value < fiInput.value){
+                                         ffInput.value = '';
+                                     }
+                                 } else {
+                                     ffInput.min = '';
+                                 }
+                             });
+                             ffInput.addEventListener('change', ()=>{
+                                 if(fiInput.value && ffInput.value < fiInput.value){
+                                     alert('La fecha final no puede ser anterior a la fecha inicial');
+                                     ffInput.value = '';
+                                 }
+                             });
+                         }
+                     },50);
+                 }
+             }
+         });
 
          // Helper
          function createHiddenInput(name, value) {

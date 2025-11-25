@@ -51,6 +51,11 @@ public class Ubicacion {
     this.altura = altura;
   }
 
+  public Ubicacion(String provincia, String localidad) {
+    this.provincia = provincia;
+    this.localidad = localidad;
+  }
+
   public Double getLatitud() {
     return coordenadas.getLatitud();
   }
@@ -75,16 +80,4 @@ public class Ubicacion {
     return cumple;
 
     }
-
-
-
-
-//Para un print
-  @Override
-  public String toString() {
-    return "{ " +
-        "lat:" + this.coordenadas.getLatitud() +
-        ", long:" + this.coordenadas.getLongitud() +
-        " }";
-  }
 }
