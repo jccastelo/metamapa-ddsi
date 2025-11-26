@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.services.impl.SeederService;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:8085")
 @RequestMapping("/fuenteProxy")
 public class HechosController {
   private final SeederService seederService;
@@ -46,8 +48,8 @@ public class HechosController {
 
   }
 
-  @GetMapping("/hechos/{idHecho}}")
-  public HechoOutputDTO hechoParticular(@PathVariable String idHecho){
+  @GetMapping("/hechos/{idHecho}")
+  public HechoOutputDTO hechoParticular(@PathVariable String idHecho) {
 
     return this.hechoService.obtenerHecho(idHecho);
   }

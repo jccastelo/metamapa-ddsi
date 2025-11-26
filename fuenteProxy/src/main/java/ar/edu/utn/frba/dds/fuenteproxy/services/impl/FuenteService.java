@@ -54,15 +54,16 @@ public class FuenteService implements IFuenteService {
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n",fuente.getProxy().getNombre());
 
-    List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
-    Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
+    //List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
+    //Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
     List<HechoOutputDTO> hechos = fuente.importarHechos();
 
     //guardamos los hechos que no tenemos referencia
     hechos.forEach(hecho -> {
-      Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy().getNombre(), hecho.getId());
-      if (hechoNuevo != null) {
+      Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy(), hecho.getId());
+      if (hechoNuevo == null) {
         hechoNuevo = new Hecho();
+        hechoNuevo.setTitulo(hecho.getTitulo());
         hechoNuevo.setIdExterna(hecho.getId());
         hechoNuevo.setProxy(fuente.getProxy());
         this.hechoRepository.save(hechoNuevo);
@@ -70,7 +71,7 @@ public class FuenteService implements IFuenteService {
       hecho.setId(hechoNuevo.getId());
     });
 
-    hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId()));
+    //hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId())); TODO ARMAR OTRA TABLA PARA HECHOS ELIMINADOS o columna eliminado booleana
     System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
     return hechos;
   }

@@ -34,7 +34,11 @@ public class HechoService {
     try {
       return this.agregadorApiService.obtenerHecho(id);
     } catch (Exception e) {
-      return this.proxyApiService.obtenerHecho(id);
+      try {
+        return this.proxyApiService.obtenerHecho(id);
+      } catch (Exception ex) {
+        throw new RuntimeException("Error al obtener hecho de ambas fuentes: " + e.getMessage() + " | " + ex.getMessage());
+      }
     }
   }
 

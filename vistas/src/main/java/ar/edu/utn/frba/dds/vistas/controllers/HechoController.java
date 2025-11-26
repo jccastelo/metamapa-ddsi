@@ -80,6 +80,8 @@ public class HechoController {
 
     HechoDto hecho = this.hechoService.obtenerHecho(id);
 
+    System.out.println("HECHO OBTENIDO: " + hecho);
+
     model.addAttribute("hecho", hecho);
 
     return "verHechos";

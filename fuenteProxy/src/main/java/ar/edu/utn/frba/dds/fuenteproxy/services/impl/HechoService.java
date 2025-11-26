@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
@@ -47,9 +48,14 @@ public class HechoService implements IHechoService {
   public HechoOutputDTO obtenerHecho(String hechoId) {
     Hecho hecho = this.hechoRepository.findById(hechoId).orElse(null);
 
-    Fuente fuente = fuenteRepository.findByProxy(hecho.getProxy()).orElse(null);
+    Proxy proxy = hecho.getProxy();
 
-    return fuente.getEstrategia().obtenerHechoParticular(fuente.getDireccionDeLaFuente(), hecho.getIdExterna());
+    Fuente fuente = fuenteRepository.findByProxy(proxy).orElse(null);
+
+    HechoOutputDTO hechoDto = fuente.getEstrategia().obtenerHechoParticular(fuente.getDireccionDeLaFuente(), hecho.getIdExterna());
+    hechoDto.setId(hecho.getId());
+    hechoDto.setProxy(this.proxyToDto(proxy));
+    return hechoDto;
   }
 
   @Override
@@ -60,6 +66,10 @@ public class HechoService implements IHechoService {
   @Override
   public void guardarTodos(List<HechoDto> hechos) {
 
+  }
+
+  private ProxyDto proxyToDto(Proxy proxy) {
+    return new ProxyDto(proxy.getId(), proxy.getNombre());
   }
 
 

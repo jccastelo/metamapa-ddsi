@@ -121,7 +121,7 @@
                 <div th:each="hecho : ${hechos}" class="fact-item"
                      th:onclick="'focusOnMap(' + ${hecho.latitud} + ',' + ${hecho.longitud} + ')'">
 
-                    <a th:href="@{/verHecho/{id}(id=${hecho.id})}"><h4 th:text="${hecho.titulo}"></h4></a>
+                    <a th:href="@{/hechos/{id}(id=${hecho.id})}"><h4 th:text="${hecho.titulo}"></h4></a>
 
                     <p th:text="${hecho.descripcion}"> </p>
 

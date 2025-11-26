@@ -116,12 +116,4 @@ public class HomeController {
     return "visualizarHechos";
   }
 
-  @GetMapping("/verHecho/{id}")
-  public String verHecho(@PathVariable String id,
-                         Model model){
-    HechoDto hecho = this.agregadorApiService.obtenerHecho(id);
-    model.addAttribute("hecho", hecho);
-    return "verHechos";
-  }
-
 }

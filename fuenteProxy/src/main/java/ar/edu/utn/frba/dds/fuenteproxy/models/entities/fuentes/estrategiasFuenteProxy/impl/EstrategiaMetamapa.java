@@ -48,11 +48,12 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
   @Override
   public HechoOutputDTO obtenerHechoParticular(String url, String idHecho) {
     this.webClient = WebClient.builder().baseUrl(url).build();
+    var ruta = "/hechos/" + idHecho;
 
     return webClient
         .get()
         .uri(uriBuilder -> uriBuilder
-            .path("/hechos/{id}")
+            .path(ruta)
             .build())
         .retrieve()
         .bodyToMono(HechoOutputDTO.class)
