@@ -62,9 +62,6 @@ public class HechoController {
                                 Model model) {
     try {
       String username = authentication.getName();
-      System.out.println(hechoDto.getFechaDeCarga());
-      System.out.println(hechoDto.getContribuyente());
-      System.out.println(hechoDto.getEstaEliminado());
       this.hechoService.enviarSolicitudModificacion(id, hechoDto, username);
       return "redirect:/hechos/" + id;
     } catch (Exception e) {
