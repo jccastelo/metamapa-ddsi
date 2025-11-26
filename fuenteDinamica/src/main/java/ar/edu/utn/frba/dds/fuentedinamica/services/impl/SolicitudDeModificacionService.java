@@ -28,6 +28,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModifi
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -40,8 +41,12 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   @Autowired
   private ISolicitudDeModificacionRepository solicitudRepository;
+
   @Autowired
   private IHechoRepository hechoRepository;
+
+  @Autowired
+  private ApiWebService apiWebService;
 
   @Override
   public SolicitudDeModificacionOutputDTO crearSolicitud(SolicitudDeModificacionInputDTO solicitudDto) {
@@ -108,8 +113,10 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
       throw new SolicitudNoEncontradaException();
     }
     solicitud.aceptarRevision(LocalDateTime.now(), administrador);
-    solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoARevisar());
+    this.solicitudRepository.save(solicitud);
+    Hecho hecho = solicitud.getHechoARevisar();
+    this.hechoRepository.save(hecho);
+    this.apiWebService.editarHechoEnAgregador(this.hechoToDto(hecho));
   }
 
   @Override
@@ -124,7 +131,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     }
     solicitud.aceptarConSugerencia(LocalDateTime.now(), administrador, comentario);
     solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoARevisar());
+    Hecho hecho = solicitud.getHechoARevisar();
+    this.hechoRepository.save(hecho);
+    this.apiWebService.editarHechoEnAgregador(this.hechoToDto(hecho));
   }
 
   @Override
@@ -242,7 +251,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
     hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    //hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     var contenidoMultimedia = hecho.getContenidoMultimedia();
