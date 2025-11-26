@@ -48,7 +48,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
     hechoDTO.setId(inputOriginal.getId());
     hechoDTO.setTitulo(inputOriginal.getTitulo());
     hechoDTO.setDescripcion(inputOriginal.getDescripcion());
-    hechoDTO.setCategoriasId(List.of(inputOriginal.getCategoria()));
+    hechoDTO.setCategoria(inputOriginal.getCategoria());
     hechoDTO.setLatitud(inputOriginal.getLatitud());
     hechoDTO.setLongitud(inputOriginal.getLongitud());
     hechoDTO.setFechaAcontecimiento(inputOriginal.getFecha_hecho());

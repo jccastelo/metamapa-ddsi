@@ -31,15 +31,14 @@ public class HechoService {
 
 
   public HechoDto obtenerHecho(String id) {
-    try {
-      return this.agregadorApiService.obtenerHecho(id);
-    } catch (Exception e) {
-      try {
-        return this.proxyApiService.obtenerHecho(id);
-      } catch (Exception ex) {
-        throw new RuntimeException("Error al obtener hecho de ambas fuentes: " + e.getMessage() + " | " + ex.getMessage());
-      }
+    HechoDto hechoDto;
+    hechoDto = this.agregadorApiService.obtenerHecho(id);
+
+    if (hechoDto == null) {
+      hechoDto = this.proxyApiService.obtenerHecho(id);
     }
+
+    return hechoDto;
   }
 
   public void subirHecho(HechoDto hechoDto, String username) {
