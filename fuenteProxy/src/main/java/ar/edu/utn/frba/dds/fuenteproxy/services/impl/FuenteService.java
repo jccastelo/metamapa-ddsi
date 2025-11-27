@@ -54,20 +54,6 @@ public class FuenteService implements IFuenteService {
 
     List<HechoOutputDTO> hechos = hechoService.obtenerHechos(fuente);
 
-    //guardamos los hechos que no tenemos referencia para luego saber a que fuente proxy ir a buscarlo
-    hechos.forEach(hecho -> {
-      Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy(), hecho.getId());
-      if (hechoNuevo == null) {
-        hechoNuevo = new Hecho();
-        hechoNuevo.setTitulo(hecho.getTitulo());
-        hechoNuevo.setIdExterna(hecho.getId());
-        hechoNuevo.setProxy(fuente.getProxy());
-        hechoNuevo.setEstaEliminado(false);
-        this.hechoRepository.save(hechoNuevo);
-      }
-      hecho.setId(hechoNuevo.getId());
-    });
-
     hechos.removeIf(HechoOutputDTO::getEstaEliminado);
     return hechos;
   }

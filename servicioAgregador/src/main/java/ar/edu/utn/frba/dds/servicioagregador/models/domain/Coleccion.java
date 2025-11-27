@@ -140,13 +140,13 @@ public class Coleccion {
         .filter(hecho -> !hecho.getEstaEliminado())
         .collect(Collectors.toList());
 
-    var fuentesProxy = this.fuentes
+    var fuentesMetamapa = this.fuentes
         .stream()
-        .filter(f -> f.getTipo().equals("proxy"))
+        .filter(this::esFuenteMetamapa)
         .toList();
 
-    if (!fuentesProxy.isEmpty()) {
-      List<Hecho> hechosExternos = fuentesProxy
+    if (!fuentesMetamapa.isEmpty()) {
+      List<Hecho> hechosExternos = fuentesMetamapa
           .stream()
           .flatMap(f -> f.importarHechos().stream())
           .toList();

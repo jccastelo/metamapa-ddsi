@@ -21,5 +21,5 @@ public interface IHechoService {
 
   List<Hecho> buscarPorProxy(Proxy proxy);
 
-  void guardarTodos(List<HechoDto> hechos);
+  void guardarTodos(List<HechoOutputDTO> hechos, Proxy proxy);
 }

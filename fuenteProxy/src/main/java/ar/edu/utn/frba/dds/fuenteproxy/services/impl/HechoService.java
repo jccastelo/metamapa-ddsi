@@ -4,10 +4,13 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Categoria;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Coordenadas;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
@@ -35,18 +38,35 @@ public class HechoService implements IHechoService {
   public List<HechoOutputDTO> obtenerHechos(FuenteProxy fuente) {
 
     Proxy proxy = fuente.getProxy();
+    List<HechoOutputDTO> hechos;
 
     if (proxy.getNombre().equals("metamapa")) {
 
-      return fuente.importarHechos();
+      hechos = fuente.importarHechos();
 
+      //guardamos los hechos que no tenemos referencia para luego saber a que fuente proxy ir a buscarlo
+      hechos.forEach(hecho -> {
+        Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy(), hecho.getId());
+
+        if (hechoNuevo == null) {
+          hechoNuevo = new Hecho();
+          hechoNuevo.setTitulo(hecho.getTitulo());
+          hechoNuevo.setIdExterna(hecho.getId());
+          hechoNuevo.setProxy(fuente.getProxy());
+          hechoNuevo.setEstaEliminado(false);
+          this.hechoRepository.save(hechoNuevo);
+        }
+        hecho.setId(hechoNuevo.getId());
+      });
     } else {
 
-      return this.hechoRepository
+      hechos = this.hechoRepository
           .findByProxy(proxy)
           .stream().map(this::hechoToDto)
           .collect(Collectors.toList());
     }
+
+    return hechos;
   }
 
   @Override
@@ -87,8 +107,10 @@ public class HechoService implements IHechoService {
   }
 
   @Override
-  public void guardarTodos(List<HechoDto> hechos) {
-
+  public void guardarTodos(List<HechoOutputDTO> hechos, Proxy proxy) {
+    List<Hecho> hechosCreados = hechos.stream().map(this::hechoFromDto).collect(Collectors.toList());
+    hechosCreados.forEach(h -> h.setProxy(proxy));
+    this.hechoRepository.saveAll(hechosCreados);
   }
 
   private ProxyDto proxyToDto(Proxy proxy) {
@@ -110,25 +132,25 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
 
     if (hecho.getCategoria() != null) {
-      hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
+      hechoOutputDTO.setCategoria(hecho.getCategoria());
     }
 
-    hechoOutputDTO.setLatitud(hecho.getUbicacion().getCoordenadas().getLatitud());
-    hechoOutputDTO.setLongitud(hecho.getUbicacion().getCoordenadas().getLongitud());
+    hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
+    hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
 
 
-    if (hecho.getUbicacion().getProvincia() != null) {
-      hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
-    }
-
-    if (hecho.getUbicacion().getLocalidad() != null) {
-      hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
-    }
-
-    if (hecho.getUbicacion().getCalle() != null && hecho.getUbicacion().getAltura() != null) {
-      hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
-      hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
-    }
+//    if (hecho.getUbicacion().getProvincia() != null) {
+//      hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+//    }
+//
+//    if (hecho.getUbicacion().getLocalidad() != null) {
+//      hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+//    }
+//
+//    if (hecho.getUbicacion().getCalle() != null && hecho.getUbicacion().getAltura() != null) {
+//      hechoOutputDTO.setCalle(hecho.getUbicacion().getCalle());
+//      hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
+//    }
 
 
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
@@ -144,5 +166,18 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
 
     return hechoOutputDTO;
+  }
+
+  private Hecho hechoFromDto(HechoOutputDTO hechoDto) {
+    Hecho hecho = new Hecho();
+    hecho.setIdExterna(hechoDto.getId());
+    hecho.setTitulo(hechoDto.getTitulo());
+    hecho.setDescripcion(hechoDto.getDescripcion());
+    hecho.setCategoria(hechoDto.getCategoria());
+    hecho.setUbicacion(new Coordenadas(hechoDto.getLatitud(), hechoDto.getLongitud()));
+    hecho.setFechaAcontecimiento(hechoDto.getFechaAcontecimiento());
+    hecho.setFechaDeCarga(hechoDto.getFechaDeCarga());
+    hecho.setEstaEliminado(false);
+    return hecho;
   }
 }

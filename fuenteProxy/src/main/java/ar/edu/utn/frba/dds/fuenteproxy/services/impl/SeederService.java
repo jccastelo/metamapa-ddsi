@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
@@ -7,9 +8,12 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuente
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.*;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import java.util.List;
 
 @Service
 public class SeederService {
@@ -17,6 +21,8 @@ public class SeederService {
   private IFuenteRepository repositorioDeFuentes;
   @Autowired
   private IHechoRepository repositorioDeHechos;
+  @Autowired
+  private IHechoService hechoService;
 
   public void init(){
     WebClient webClient = WebClient.builder().build();
@@ -41,7 +47,10 @@ public class SeederService {
         "https://api-ddsi.disilab.ar/public");
     this.repositorioDeFuentes.save(fuenteDesastre);
 
-    fuenteDesastre.getEstrategia().obtenerHechosDeFuente(fuenteDesastre.getDireccionDeLaFuente(), desastresProxy);
+    List<HechoOutputDTO> hechosDesastre = fuenteDesastre
+        .getEstrategia()
+        .obtenerHechosDeFuente(fuenteDesastre.getDireccionDeLaFuente(), desastresProxy);
+    this.hechoService.guardarTodos(hechosDesastre, desastresProxy);
 
     FuenteProxy fuenteMetamapa = new FuenteProxy(new Proxy("metamapa"),
         new EstrategiaMetamapa(WebClient.builder().build()),
