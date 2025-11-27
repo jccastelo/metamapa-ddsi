@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,9 @@ public class HechoDinamicoMapper implements HechoMapper {
 
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
+
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
 
   @Autowired
   private INormalizadorService normalizadorService;
@@ -97,10 +101,15 @@ public class HechoDinamicoMapper implements HechoMapper {
     }
 
     if (hechoDto.getContribuyente() != null) {
-      Contribuyente contribuyente = new Contribuyente();
-      contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
-      contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
-      contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+      Contribuyente contribuyente = this.contribuyenteRepository.findById(hechoDto.getContribuyente().getId()).orElse(new Contribuyente());
+      if (contribuyente.getId() == null) {
+        contribuyente.setId(hechoDto.getContribuyente().getId());
+        contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
+        contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
+        contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+        this.contribuyenteRepository.save(contribuyente);
+      }
+
       hecho.setContribuyente(contribuyente);
     }
 

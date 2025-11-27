@@ -97,9 +97,11 @@ public class LoginService {
     Usuario usuario = usuarioOpt.get();
 
     RegisterDto registerDto = new RegisterDto();
+    registerDto.setId(usuario.getId());
     registerDto.setUsername(usuario.getUsername());
     registerDto.setNombre(usuario.getNombre());
     registerDto.setApellido(usuario.getApellido());
+    registerDto.setFechaNacimiento(usuario.getFechaNacimiento());
     return registerDto;
   }
 

@@ -36,7 +36,7 @@ public class SolicitudEliminacion {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) // TODO sacar cdo armemos bn esto
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "solicitante_id")
   private Contribuyente solicitante;
 

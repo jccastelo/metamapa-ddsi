@@ -38,7 +38,7 @@ public class SolicitudDeModificacion {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE,  CascadeType.PERSIST})
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "contribuyente_id")
   private Contribuyente solicitante;
 

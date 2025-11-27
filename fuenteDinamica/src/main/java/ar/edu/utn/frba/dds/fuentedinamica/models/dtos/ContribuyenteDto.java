@@ -12,6 +12,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @Builder
 public class ContribuyenteDto {
+  private String id;
   private String nombre;
   private String apellido;
   private LocalDate fechaDeNacimiento;

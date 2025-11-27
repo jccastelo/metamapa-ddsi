@@ -23,6 +23,8 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.SolicitudDeModificacionInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModificacionOutputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IAdministradorRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
@@ -47,6 +49,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   @Autowired
   private ApiWebService apiWebService;
+
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
 
   @Override
   public SolicitudDeModificacionOutputDTO crearSolicitud(SolicitudDeModificacionInputDTO solicitudDto) {
@@ -213,26 +218,30 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   private AdministradorDto administradorToDto(Administrador administrador) {
     AdministradorDto administradorDto = new AdministradorDto();
+    administradorDto.setId(administrador.getId());
     administradorDto.setNombre(administrador.getNombre());
     administradorDto.setApellido(administrador.getApellido());
     return administradorDto;
   }
 
   private Contribuyente contribuyenteFromDto(ContribuyenteDto contribuyenteDto) {
-    Contribuyente contribuyente = new Contribuyente();
-    contribuyente.setNombre(contribuyenteDto.getNombre());
-    if (contribuyenteDto.getApellido() != null) {
+    Contribuyente contribuyente = this.contribuyenteRepository.findById(contribuyenteDto.getId()).orElse(new Contribuyente());
+
+    if (contribuyente.getId() == null) {
+      contribuyente.setId(contribuyenteDto.getId());
+      contribuyente.setNombre(contribuyenteDto.getNombre());
       contribuyente.setApellido(contribuyenteDto.getApellido());
-    }
-    if (contribuyenteDto.getFechaDeNacimiento() != null) {
       contribuyente.setFechaNacimiento(contribuyenteDto.getFechaDeNacimiento());
+      contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+      this.contribuyenteRepository.save(contribuyente);
     }
-    contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+
     return contribuyente;
   }
 
   private ContribuyenteDto contribuyenteToDto(Contribuyente contribuyente) {
     ContribuyenteDto contribuyenteDto = new ContribuyenteDto();
+    contribuyenteDto.setId(contribuyente.getId());
     contribuyenteDto.setNombre(contribuyente.getNombre());
     if (contribuyente.getApellido() != null) {
       contribuyenteDto.setApellido(contribuyente.getApellido());
@@ -274,7 +283,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
 
     var contribuyente = hecho.getContribuyente();
-    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    hechoOutputDTO.setContribuyente(this.contribuyenteToDto(contribuyente));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }
@@ -323,10 +332,10 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
       return null;
     }
     return switch (tipoContenido) {
-      case "Video", "VIDEO" -> TipoContenido.VIDEO;
-      case "Texto", "TEXTO" -> TipoContenido.TEXTO;
-      case "Audio", "AUDIO" -> TipoContenido.AUDIO;
-      case "Foto", "FOTO" -> TipoContenido.FOTO;
+      case "VIDEO" -> TipoContenido.VIDEO;
+      case "TEXTO" -> TipoContenido.TEXTO;
+      case "AUDIO" -> TipoContenido.AUDIO;
+      case "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
   }
@@ -449,12 +458,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
     var contribuyente = hecho.getContribuyente();
     if (contribuyente != null) {
-      hechoOutputDTO.setContribuyente(new ContribuyenteDto(
-          contribuyente.getNombre(),
-          contribuyente.getApellido(),
-          contribuyente.getFechaNacimiento(),
-          contribuyente.getEstaRegistrado()
-      ));
+      hechoOutputDTO.setContribuyente(this.contribuyenteToDto(contribuyente));
     }
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;

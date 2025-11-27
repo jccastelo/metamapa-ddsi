@@ -21,6 +21,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoDinamicoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
@@ -48,6 +49,8 @@ public class HechoService implements IHechoService {
   private FuenteFactory fuenteFactory;
   @Autowired
   private ICategoriaRepository categoriaRepository;
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
   @Autowired
   private INormalizadorService normalizadorService;
 
@@ -128,10 +131,15 @@ public class HechoService implements IHechoService {
     }
 
     if (hechoDto.getContribuyente() != null) {
-      Contribuyente contribuyente = new Contribuyente();
-      contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
-      contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
-      contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+      Contribuyente contribuyente = this.contribuyenteRepository.findById(hechoDto.getContribuyente().getId()).orElse(new Contribuyente());
+      if (contribuyente.getId() == null) {
+        contribuyente.setId(hechoDto.getContribuyente().getId());
+        contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
+        contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
+        contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+        this.contribuyenteRepository.save(contribuyente);
+      }
+
       hecho.setContribuyente(contribuyente);
     }
 
@@ -203,7 +211,13 @@ public class HechoService implements IHechoService {
 
     if (hecho.getContribuyente() != null) {
       var contribuyente = hecho.getContribuyente();
-      hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
+      hechoOutputDTO.setContribuyente(ContribuyenteDto
+          .builder()
+          .id(contribuyente.getId())
+          .nombre(contribuyente.getNombre())
+          .apellido(contribuyente.getApellido())
+          .fechaDeNacimiento(contribuyente.getFechaNacimiento())
+          .build());
     }
 
     if (hecho.getProxy() != null) {

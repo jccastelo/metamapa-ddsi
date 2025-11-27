@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class AdministradorDto {
-  String nombre;
-  String apellido;
+  private String id;
+  private String nombre;
+  private String apellido;
 }

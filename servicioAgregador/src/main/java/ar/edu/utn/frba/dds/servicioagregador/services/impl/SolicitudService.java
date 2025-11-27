@@ -23,6 +23,8 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.EstadoSolicitudIn
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.SolicitudEliminacionInputDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.EstadoSolicitudOutputDto;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.SolicitudEliminacionOutputDto;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IAdministradorRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ISolicitudRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.ISolicitudService;
@@ -39,27 +41,42 @@ import java.util.stream.Collectors;
 public class SolicitudService implements ISolicitudService {
   private final ISolicitudRepository solicitudRepository;
   private final IHechoRepository hechoRepository;
+  private final IContribuyenteRepository contribuyenteRepository;
+  private final IAdministradorRepository administradorRepository;
   private final DetectorDeSpam detectorDeSpam;
 
   @Autowired
   private FuenteFactory fuenteFactory;
 
-  public SolicitudService(ISolicitudRepository solicitudRepository, IHechoRepository hechoRepository, DetectorDeSpam detectorDeSpam) {
+  public SolicitudService(ISolicitudRepository solicitudRepository,
+                          IHechoRepository hechoRepository,
+                          IContribuyenteRepository contribuyenteRepository,
+                          IAdministradorRepository administradorRepository,
+                          DetectorDeSpam detectorDeSpam) {
     this.solicitudRepository = solicitudRepository;
     this.hechoRepository = hechoRepository;
+    this.contribuyenteRepository = contribuyenteRepository;
+    this.administradorRepository = administradorRepository;
     this.detectorDeSpam = detectorDeSpam;
   }
 
   @Override
   public SolicitudEliminacionOutputDto crearSolicitud(SolicitudEliminacionInputDto solicitud) {
+
+    Contribuyente contribuyente = this.contribuyenteRepository.findById(solicitud.getContribuyente().getId()).orElse(new Contribuyente());
+    if (contribuyente.getId() == null) {
+      contribuyente.setId(solicitud.getContribuyente().getId());
+      contribuyente.setNombre(solicitud.getContribuyente().getNombre());
+      contribuyente.setApellido(solicitud.getContribuyente().getApellido());
+      contribuyente.setFechaNacimiento(solicitud.getContribuyente().getFechaDeNacimiento());
+      this.contribuyenteRepository.save(contribuyente);
+    }
+
     SolicitudEliminacion solicitudEliminacion = new SolicitudEliminacion(
-        Contribuyente.builder()
-            .nombre(solicitud.getContribuyente().getNombre())
-            .apellido(solicitud.getContribuyente().getApellido())
-            .fechaNacimiento(solicitud.getContribuyente().getFechaDeNacimiento())
-            .build(),
+        contribuyente,
         this.hechoRepository.findHechoById(solicitud.getHechoId()),
-        new MotivoSolicitud(solicitud.getMotivo()));
+        new MotivoSolicitud(solicitud.getMotivo())
+    );
 
     if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
       solicitudEliminacion.rechazarPorSpam();
@@ -81,14 +98,22 @@ public class SolicitudService implements ISolicitudService {
   public EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitudDto) {
     SolicitudEliminacion solicitudEliminacion = this.solicitudRepository.findSolicitudById(solicitudId);
     Hecho hechoEliminado = solicitudEliminacion.getHechoAEliminar();
-    var administrador = estadoSolicitudDto.getAdministrador();
+    var administradorDto = estadoSolicitudDto.getAdministrador();
+    Administrador admin = this.administradorRepository.findById(administradorDto.getId()).orElse(new Administrador());
+
+    if (admin.getId() == null) {
+      admin.setId(administradorDto.getId());
+      admin.setNombre(administradorDto.getNombre());
+      admin.setApellido(administradorDto.getApellido());
+      this.administradorRepository.save(admin);
+    }
 
     if (estadoSolicitudDto.getEstado().equals("CONFIRMADA")) {
-      solicitudEliminacion.aceptarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido())); //TODO CAMBIAR A ID
+      solicitudEliminacion.aceptarSolicitud(admin);
       this.configurarAdapter(hechoEliminado.getFuente());
       hechoEliminado.getFuente().eliminarHecho(hechoEliminado);
     } else if (estadoSolicitudDto.getEstado().equals("RECHAZADA")) {
-      solicitudEliminacion.rechazarSolicitud(new Administrador(administrador.getNombre(), administrador.getApellido()));
+      solicitudEliminacion.rechazarSolicitud(admin);
     } else {
       throw new IllegalArgumentException("El estado no es valido");
     }
@@ -130,7 +155,8 @@ public class SolicitudService implements ISolicitudService {
     outputDto.setId(solicitud.getId());
     outputDto.setHechoId(solicitud.getHechoAEliminar().getId());
     outputDto.setHechoTitulo(solicitud.getHechoAEliminar().getTitulo());
-    outputDto.setContribuyente(new ContribuyenteDto().builder() //TODO ver el new aca tmb
+    outputDto.setContribuyente(new ContribuyenteDto().builder()
+        .id(solicitud.getSolicitante().getId())
         .nombre(solicitud.getSolicitante().getNombre())
         .apellido(solicitud.getSolicitante().getApellido())
         .fechaDeNacimiento(solicitud.getSolicitante().getFechaNacimiento())
@@ -144,7 +170,9 @@ public class SolicitudService implements ISolicitudService {
     EstadoSolicitudOutputDto outputDto = new EstadoSolicitudOutputDto();
 
     if (outputDto.getAdministrador() != null) {
-      outputDto.setAdministrador(new AdministradorDto(estadoSolicitud.getAdministrador().getNombre(), estadoSolicitud.getAdministrador().getApellido()));
+      var admin = estadoSolicitud.getAdministrador();
+      AdministradorDto adminDto = new AdministradorDto(admin.getId(),  admin.getNombre(), admin.getApellido());
+      outputDto.setAdministrador(adminDto);
 
     }
 

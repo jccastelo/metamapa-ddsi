@@ -43,12 +43,8 @@ public class HechoService {
 
   public void subirHecho(HechoDto hechoDto, String username) {
 
-    ContribuyenteDto contribuyenteDto = new ContribuyenteDto();
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
-    contribuyenteDto.setNombre(info.getNombre());
-    contribuyenteDto.setApellido(info.getApellido());
-    contribuyenteDto.setFechaDeNacimiento(LocalDate.now()); // TODO -> deshardcodear pq está asi para pruebas
-    hechoDto.setContribuyente(contribuyenteDto);
+    ContribuyenteDto contribuyente = this.armarContribuyente(username);
+    hechoDto.setContribuyente(contribuyente);
 
     this.dinamicaApiService.subirHecho(hechoDto);
   }
@@ -61,9 +57,7 @@ public class HechoService {
 
     RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
 
-    ContribuyenteDto contribuyente = new ContribuyenteDto();
-    contribuyente.setNombre(info.getNombre());
-    contribuyente.setApellido(info.getApellido());
+    ContribuyenteDto contribuyente = this.armarContribuyente(username);
 
     SolicitudEliminacionOutputDto solicitud = new SolicitudEliminacionOutputDto();
     solicitud.setContribuyente(contribuyente);
@@ -79,10 +73,7 @@ public class HechoService {
     try {
       RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
 
-      ContribuyenteDto contribuyente = new ContribuyenteDto();
-      contribuyente.setNombre(info.getNombre());
-      contribuyente.setApellido(info.getApellido());
-      contribuyente.setFechaDeNacimiento(LocalDate.now()); // TODO -> deshardcodear pq está asi para pruebas
+      ContribuyenteDto contribuyente = this.armarContribuyente(username);
       contribuyente.setEstaRegistrado(true);
 
 
@@ -96,6 +87,18 @@ public class HechoService {
     } catch (Exception e) {
       throw new RuntimeException("Error al obtener datos del usuario: " + e.getMessage()); // todo -> not registrado exception
     }
+  }
+
+  private ContribuyenteDto armarContribuyente(String username) {
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(username);
+
+    ContribuyenteDto contribuyente = new ContribuyenteDto();
+    contribuyente.setId(info.getId());
+    contribuyente.setNombre(info.getNombre());
+    contribuyente.setApellido(info.getApellido());
+    contribuyente.setFechaDeNacimiento(info.getFechaNacimiento());
+
+    return contribuyente;
   }
 
 
