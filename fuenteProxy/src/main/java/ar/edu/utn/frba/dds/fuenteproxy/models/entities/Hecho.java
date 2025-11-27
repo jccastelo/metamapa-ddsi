@@ -43,8 +43,10 @@ public class Hecho {
   private LocalDateTime fechaAcontecimiento;
   @Transient
   private LocalDateTime fechaDeCarga;
+
   @Column(nullable = false, name = "eliminado")
   private Boolean estaEliminado;
+
   @Transient
   private List<Etiqueta> etiquetas;
   @Transient

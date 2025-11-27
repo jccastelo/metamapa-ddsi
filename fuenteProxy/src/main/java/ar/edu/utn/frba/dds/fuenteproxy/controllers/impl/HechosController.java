@@ -37,20 +37,8 @@ public class HechosController {
     this.fuenteService = fuenteService;
   }
 
-  @GetMapping("/hechos")
-  //todo agregar request param categoría, fecha_reporte_desde, fecha_reporte_hasta, DIRECCIONDELAFUENTE, TIPOFUENTE, fecha_acontecimiento_desde, fecha_acontecimiento_hasta, ubicacion.
-  public List<HechoOutputDTO> obtenerHechos(@RequestParam String direccionDeLaFuente,
-                                            @RequestParam String tipoFuente) {
-
-    Fuente fuenteSolicitada = fuenteService.buscarPorDireccion(direccionDeLaFuente);
-
-    return this.fuenteService.importarSinEliminados(((FuenteProxy)fuenteSolicitada).getProxy().getId());
-
-  }
-
   @GetMapping("/hechos/{idHecho}")
   public HechoOutputDTO hechoParticular(@PathVariable String idHecho) {
-
     return this.hechoService.obtenerHecho(idHecho);
   }
 
@@ -60,7 +48,7 @@ public class HechosController {
   }
 
   @GetMapping("/{proxyId}/hechos")
-  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoPorProxy(@PathVariable String proxyId) {
+  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoDesdeProxy(@PathVariable String proxyId) {
     List<HechoOutputDTO> hechos = fuenteService.importarSinEliminados(proxyId);
     return ResponseEntity.ok(hechos);
   }

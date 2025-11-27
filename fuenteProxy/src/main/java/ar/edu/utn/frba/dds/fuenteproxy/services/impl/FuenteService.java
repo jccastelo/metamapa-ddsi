@@ -49,12 +49,12 @@ public class FuenteService implements IFuenteService {
 
   @Override
   public List<HechoOutputDTO> importarSinEliminados(String proxyId) {
-    Proxy proxy = this.proxyRepository.findById(proxyId).orElseThrow(() -> new RuntimeException("No se encontró el proxy con ID: " + proxyId));
-    FuenteProxy fuente = this.fuenteRepository.findByProxy(proxy).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
 
-    List<HechoOutputDTO> hechos = this.hechoService.obtenerHechos(fuente);
-    System.out.println(">>> FINALIZADO IMPORT REAL <<<");
-    //guardamos los hechos que no tenemos referencia
+    FuenteProxy fuente = this.fuenteRepository.findByProxyId(proxyId).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
+
+    List<HechoOutputDTO> hechos = hechoService.obtenerHechos(fuente);
+
+    //guardamos los hechos que no tenemos referencia para luego saber a que fuente proxy ir a buscarlo
     hechos.forEach(hecho -> {
       Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy(), hecho.getId());
       if (hechoNuevo == null) {
@@ -69,7 +69,6 @@ public class FuenteService implements IFuenteService {
     });
 
     hechos.removeIf(HechoOutputDTO::getEstaEliminado);
-    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
     return hechos;
   }
 
