@@ -117,11 +117,7 @@ public class AdminService {
   public void aceptarModificacion(String solicitudId, String adminUser) {
     EstadoRevisionDto estado = new EstadoRevisionDto();
 
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
-
-    AdministradorDto administrador = new AdministradorDto();
-    administrador.setNombre(info.getNombre());
-    administrador.setApellido(info.getApellido());
+    AdministradorDto administrador = this.armarAdministrador(adminUser);
 
     estado.setEstadoRevision("CONFIRMADA");
     estado.setQuienReviso(administrador);
@@ -132,11 +128,7 @@ public class AdminService {
   public void rechazarModificacion(String solicitudId, String adminUser) {
     EstadoRevisionDto estado = new EstadoRevisionDto();
 
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
-
-    AdministradorDto administrador = new AdministradorDto();
-    administrador.setNombre(info.getNombre());
-    administrador.setApellido(info.getApellido());
+    AdministradorDto administrador = this.armarAdministrador(adminUser);
 
     estado.setEstadoRevision("RECHAZADA");
     estado.setQuienReviso(administrador);
@@ -147,11 +139,7 @@ public class AdminService {
   public void aceptarModificacionConSugerencia(String solicitudId, String adminUser, String sugerencia) {
     EstadoRevisionDto estado = new EstadoRevisionDto();
 
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
-
-    AdministradorDto administrador = new AdministradorDto();
-    administrador.setNombre(info.getNombre());
-    administrador.setApellido(info.getApellido());
+    AdministradorDto administrador = this.armarAdministrador(adminUser);
 
     estado.setEstadoRevision("CONFIRMADA_SUGERENCIA");
     estado.setComentarioSugerencia(sugerencia);
@@ -167,11 +155,7 @@ public class AdminService {
   public void confirmarSolicitudEliminacion(String solicitudId, String adminUser) {
     EstadoSolicitudOutputDto estado = new EstadoSolicitudOutputDto();
 
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
-
-    AdministradorDto administrador = new AdministradorDto();
-    administrador.setNombre(info.getNombre());
-    administrador.setApellido(info.getApellido());
+    AdministradorDto administrador = this.armarAdministrador(adminUser);
 
     estado.setEstado("CONFIRMADA");
     estado.setAdministrador(administrador);
@@ -181,15 +165,22 @@ public class AdminService {
   public void rechazarSolicitudEliminacion(String solicitudId, String adminUser) {
     EstadoSolicitudOutputDto estado = new EstadoSolicitudOutputDto();
 
-    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
-
-    AdministradorDto administrador = new AdministradorDto();
-    administrador.setNombre(info.getNombre());
-    administrador.setApellido(info.getApellido());
+    AdministradorDto administrador = this.armarAdministrador(adminUser);
 
     estado.setEstado("RECHAZADA");
     estado.setAdministrador(administrador);
     this.agregadorApiService.actualizarEstadoSolicitud(solicitudId, estado);
+  }
+
+  private AdministradorDto armarAdministrador(String adminUser) {
+    RegisterRequest info = this.authApiService.conseguirNombreApellido(adminUser);
+
+    AdministradorDto administrador = new AdministradorDto();
+    administrador.setId(info.getId());
+    administrador.setNombre(info.getNombre());
+    administrador.setApellido(info.getApellido());
+
+    return administrador;
   }
 
 

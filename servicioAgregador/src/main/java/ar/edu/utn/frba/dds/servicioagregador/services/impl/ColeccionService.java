@@ -310,7 +310,6 @@ public class ColeccionService implements IColeccionService {
         criteriosDto.add(criterioDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         criterioDto.setTipo("ubicacion");
-        //TODO SOPORTE A PAIS
 
         if (criterioUbicacion.getProvincia() != null) {
           criterioDto.setProvincia(criterioUbicacion.getProvincia());
@@ -399,7 +398,13 @@ public class ColeccionService implements IColeccionService {
 
     if (hecho.getContribuyente() != null) {
       var contribuyente = hecho.getContribuyente();
-      hechoOutputDTO.setContribuyente(ContribuyenteDto.builder().nombre(contribuyente.getNombre()).apellido(contribuyente.getApellido()).fechaDeNacimiento(contribuyente.getFechaNacimiento()).build());
+      hechoOutputDTO.setContribuyente(ContribuyenteDto
+          .builder()
+          .id(contribuyente.getId())
+          .nombre(contribuyente.getNombre())
+          .apellido(contribuyente.getApellido())
+          .fechaDeNacimiento(contribuyente.getFechaNacimiento())
+          .build());
     }
 
     if (hecho.getProxy() != null) {

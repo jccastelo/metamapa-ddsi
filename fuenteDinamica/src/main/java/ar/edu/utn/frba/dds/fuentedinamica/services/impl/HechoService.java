@@ -12,6 +12,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContribuyenteDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IMultimediaRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
@@ -33,6 +34,9 @@ public class HechoService implements IHechoService {
 
   @Autowired
   private IMultimediaRepository multimediaRepository;
+
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
 
   @Value("${multimedia.upload.dir}")
   private String uploadDir;
@@ -88,8 +92,18 @@ public class HechoService implements IHechoService {
     hecho.setUbicacion(ubicacion);
 
     hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
+
     var contribuyenteDto = hechoInputDTO.getContribuyente();
-    hecho.setContribuyente(new Contribuyente(contribuyenteDto.getNombre(), contribuyenteDto.getApellido(), contribuyenteDto.getFechaDeNacimiento(), contribuyenteDto.getEstaRegistrado()));
+    Contribuyente contribuyente = this.contribuyenteRepository.findById(contribuyenteDto.getId()).orElse(new Contribuyente());
+    if (contribuyente.getId() == null) {
+      contribuyente.setId(hechoInputDTO.getId());
+      contribuyente.setNombre(contribuyenteDto.getNombre());
+      contribuyente.setApellido(contribuyenteDto.getApellido());
+      contribuyente.setFechaNacimiento(contribuyenteDto.getFechaDeNacimiento());
+      contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+      this.contribuyenteRepository.save(contribuyente);
+    }
+    hecho.setContribuyente(contribuyente);
 
     if (hechoInputDTO.getContenidoMultimedia() != null) {
       hechoInputDTO.getContenidoMultimedia()
@@ -129,20 +143,11 @@ public class HechoService implements IHechoService {
 
       String logicalPath = "multimedia/hechos/" + uniqueName;
 
-      /* ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia(
-          uniqueName,
-          logicalPath,
-          TipoContenido.FOTO); // todo -> deshardcodear
-
-
-      this.multimediaRepository.save(contenidoMultimedia); TODO -> ver si hace falta guardar
-      */
-
       ContenidoMultimediaDto dto = new ContenidoMultimediaDto();
       dto.setId(uniqueName);
       dto.setPath(logicalPath);
       dto.setDescripcion("");
-      dto.setTipoContenido("FOTO"); // todo -> deshardcodear
+      dto.setTipoContenido("FOTO"); // TODO -> DETECTAR QUE TIPO ES AUTOMATICAMENTE
       return dto;
     } catch (Exception e) {
       throw new RuntimeException("Error al guardar archivo multimedia", e);
@@ -197,7 +202,12 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
 
     var contribuyente = hecho.getContribuyente();
-    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    hechoOutputDTO.setContribuyente(new ContribuyenteDto(
+        contribuyente.getId(),
+        contribuyente.getNombre(),
+        contribuyente.getApellido(),
+        contribuyente.getFechaNacimiento(),
+        contribuyente.getEstaRegistrado()));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }

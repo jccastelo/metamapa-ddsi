@@ -98,7 +98,7 @@ public class AuthController {
 
     if (request.getNombre() == null
         || request.getApellido() == null
-        || request.getPais() == null
+        || request.getFechaNacimiento() == null
         || request.getEmail() == null
         || request.getTelefono() == null) {
       return ResponseEntity.badRequest().body("Faltan campos de contribuyente");

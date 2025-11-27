@@ -4,6 +4,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @Data
 public class HechoDto {
@@ -18,7 +19,9 @@ public class HechoDto {
   private String localidad;
   private String calle;
   private Integer altura;
+  @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime fechaAcontecimiento;
+  @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
   private LocalDateTime fechaDeCarga;
   private String origen;
   private ContribuyenteDto contribuyente;

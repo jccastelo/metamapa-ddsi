@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.AdministradorDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.EstadoRevisionDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.SolicitudDeModificacionInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModificacionOutputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IAdministradorRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -27,6 +28,9 @@ public class SolicitudController {
 
   @Autowired
   private ISolicitudDeModificacionService solicitudService;
+
+  @Autowired
+  private IAdministradorRepository administradorRepository;
 
   @PostMapping("/solicitudes")
   public SolicitudDeModificacionOutputDTO crearSolicitud(@RequestBody SolicitudDeModificacionInputDTO solicitudDto) {
@@ -82,9 +86,12 @@ public class SolicitudController {
   }
 
   private Administrador mapAdmin(AdministradorDto administradorDto) {
-    Administrador administrador = new Administrador();
-    administrador.setNombre(administradorDto.getNombre());
-    administrador.setApellido(administradorDto.getApellido());
+    Administrador administrador = this.administradorRepository.findById(administradorDto.getId()).orElse(new Administrador());
+    if (administrador.getId() == null) {
+      administrador.setId(administradorDto.getId());
+      administrador.setNombre(administradorDto.getNombre());
+      administrador.setApellido(administradorDto.getApellido());
+    }
     return administrador;
   }
 }

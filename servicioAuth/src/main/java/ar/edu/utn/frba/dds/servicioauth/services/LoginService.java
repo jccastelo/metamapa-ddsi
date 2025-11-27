@@ -64,7 +64,7 @@ public class LoginService {
         .apellido(request.getApellido())
         .correo(request.getEmail())
         .telefono(request.getTelefono())
-        .pais(this.paisFromStr(request.getPais()))
+        .fechaNacimiento(request.getFechaNacimiento())
         .rol(Rol.CONTRIBUYENTE)
         .build();
 
@@ -97,27 +97,12 @@ public class LoginService {
     Usuario usuario = usuarioOpt.get();
 
     RegisterDto registerDto = new RegisterDto();
+    registerDto.setId(usuario.getId());
     registerDto.setUsername(usuario.getUsername());
     registerDto.setNombre(usuario.getNombre());
     registerDto.setApellido(usuario.getApellido());
+    registerDto.setFechaNacimiento(usuario.getFechaNacimiento());
     return registerDto;
-  }
-
-  private Pais paisFromStr(String paisStr) {
-    return switch (paisStr) {
-      case "AR" -> Pais.ARGENTINA;
-      case "BR" -> Pais.BRASIL;
-      case "CL" -> Pais.CHILE;
-      case "CO" -> Pais.COLOMBIA;
-      case "MX" -> Pais.MEXICO;
-      case "PE" -> Pais.PERU;
-      case "UY" -> Pais.URUGUAY;
-      case "VE" -> Pais.VENEZUELA;
-      case "ES" -> Pais.ESPANIA;
-      case "US" -> Pais.ESTADOS_UNIDOS;
-      case "OTHER" -> Pais.OTRO;
-      default -> null;
-    };
   }
 
 }
