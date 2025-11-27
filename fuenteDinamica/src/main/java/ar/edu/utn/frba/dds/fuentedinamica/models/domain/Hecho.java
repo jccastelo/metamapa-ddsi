@@ -80,7 +80,7 @@ public class Hecho {
   )
   private List<Etiqueta> etiquetas;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @OneToMany(fetch = FetchType.LAZY)
   @JoinColumn(name = "hecho_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 

@@ -232,11 +232,15 @@ public class HechoService implements IHechoService {
   }
 
   private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
-    ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
-    contenidoMultimedia.setId(contenidoMultimediaDto.getId());
+    var id = contenidoMultimediaDto.getId();
+    ContenidoMultimedia contenidoMultimedia = this.multimediaRepository.findById(id).orElse(new ContenidoMultimedia());
+    if (contenidoMultimedia.getId() == null) {
+      contenidoMultimedia.setId(id);
+    }
     contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
     contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
     contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
+    this.multimediaRepository.save(contenidoMultimedia);
     return contenidoMultimedia;
   }
 
