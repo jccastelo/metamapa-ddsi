@@ -2,6 +2,8 @@ package ar.edu.utn.frba.dds.vistas.dtos.auth;
 
 import lombok.Data;
 
+import java.time.LocalDate;
+
 @Data
 public class RegisterRequest {
   private String username;
@@ -10,5 +12,5 @@ public class RegisterRequest {
   private String apellido;
   private String email;
   private String telefono;
-  private String pais;
+  private LocalDate fechaNacimiento;
 }

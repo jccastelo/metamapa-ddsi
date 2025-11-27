@@ -105,23 +105,18 @@
                     <div class="error-message" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
                 </div>
 
+                <!-- Campo de fecha de nacimiento -->
                 <div class="form-group">
-                    <label for="pais" class="form-label">País</label>
-                    <select th:field="*{pais}" id="pais" class="form-select" required>
-                        <option value="">Seleccionar país</option>
-                        <option value="AR">Argentina</option>
-                        <option value="BR">Brasil</option>
-                        <option value="CL">Chile</option>
-                        <option value="CO">Colombia</option>
-                        <option value="MX">México</option>
-                        <option value="PE">Perú</option>
-                        <option value="UY">Uruguay</option>
-                        <option value="VE">Venezuela</option>
-                        <option value="ES">España</option>
-                        <option value="US">Estados Unidos</option>
-                        <option value="OTHER">Otro</option>
-                    </select>
-                    <div class="error-message" th:if="${#fields.hasErrors('pais')}" th:errors="*{pais}"></div>
+                    <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
+                    <div class="input-with-icon">
+                        <input type="date" th:field="*{fechaNacimiento}" id="fechaNacimiento" class="form-input" required>
+                        <div class="input-icon">
+                            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 13H5V9h14v8z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="error-message" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}"></div>
                 </div>
             </div>
 
@@ -242,18 +237,25 @@
                     isValid = emailRegex.test(value);
                     break;
                 case 'tel':
-                    isValid = value.length >= 8; // Basic phone validation
+                    isValid = value.length >= 8; // Validación básica de teléfono
                     break;
                 case 'password':
                     isValid = checkPasswordStrength(value);
                     break;
+                case 'date':
+                    // Fecha requerida y no futura
+                    if (!value) {
+                        isValid = false;
+                    } else {
+                        const selectedDate = new Date(value);
+                        const today = new Date();
+                        selectedDate.setHours(0,0,0,0);
+                        today.setHours(0,0,0,0);
+                        isValid = selectedDate <= today;
+                    }
+                    break;
                 default:
                     isValid = value.length > 0;
-            }
-
-            // Special validation for select
-            if (input.tagName === 'SELECT') {
-                isValid = input.value !== '';
             }
 
             if (isValid) {
@@ -266,7 +268,7 @@
         }
 
         // Real-time validation for all inputs
-        const inputs = document.querySelectorAll('.form-input, .form-select');
+        const inputs = document.querySelectorAll('.form-input');
         inputs.forEach(input => {
             input.addEventListener('input', () => validateField(input));
             input.addEventListener('blur', () => validateField(input));
@@ -274,7 +276,7 @@
 
         // Form submission
         registerForm.addEventListener('submit', function(e) {
-            const inputs = this.querySelectorAll('.form-input, .form-select');
+            const inputs = this.querySelectorAll('.form-input');
             let isFormValid = true;
 
             inputs.forEach(input => {
@@ -284,7 +286,7 @@
             });
 
             if (!isFormValid) {
-                e.preventDefault(); // solo cancela si hay errores
+                e.preventDefault();
             }
         });
 

@@ -20,6 +20,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Entity
@@ -52,9 +53,8 @@ public class Usuario {
   @Column(name = "telefono")
   private String telefono;
 
-  @Enumerated(EnumType.STRING)
-  @Column(name = "pais")
-  private Pais pais;
+  @Column(name = "fecha_nacimiento")
+  private LocalDate fechaNacimiento;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "rol")
