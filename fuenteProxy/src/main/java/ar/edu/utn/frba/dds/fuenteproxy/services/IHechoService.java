@@ -4,10 +4,15 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
+import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 
 import java.util.List;
 
 public interface IHechoService {
+
+  List<HechoOutputDTO> obtenerHechos(FuenteProxy fuente);
+
   List<Hecho> buscarTodosLosEliminados();
 
   HechoDto eliminarHecho(HechoDto hechoDto);

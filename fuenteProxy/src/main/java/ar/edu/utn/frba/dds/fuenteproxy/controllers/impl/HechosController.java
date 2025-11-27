@@ -42,9 +42,9 @@ public class HechosController {
   public List<HechoOutputDTO> obtenerHechos(@RequestParam String direccionDeLaFuente,
                                             @RequestParam String tipoFuente) {
 
-    Fuente fuenteSolicitada = fuenteService.buscarPorDireccion(direccionDeLaFuente);//O por id, elegir bien como me mandan desde agregador
+    Fuente fuenteSolicitada = fuenteService.buscarPorDireccion(direccionDeLaFuente);
 
-    return fuenteSolicitada.importarHechos();
+    return this.fuenteService.importarSinEliminados(((FuenteProxy)fuenteSolicitada).getProxy().getId());
 
   }
 

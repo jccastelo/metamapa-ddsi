@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Coleccion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
@@ -60,17 +59,7 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
         .block();
   }
 
-  public List<Coleccion> obtenerColecciones(){
-    return null;
-  }
 
-  public List<Hecho> obtenerHechosDeColeccion(String identificadorColeccion) {
-    return null;
-  }
-
-  public void enviarSolicitudDeEliminacion(){
-
-  }
   @Override
   public HechoOutputDTO convertirAHecho(IInputDTO input) {
     return null;

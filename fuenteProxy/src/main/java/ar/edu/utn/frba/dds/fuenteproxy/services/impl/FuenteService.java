@@ -52,7 +52,7 @@ public class FuenteService implements IFuenteService {
     Proxy proxy = this.proxyRepository.findById(proxyId).orElseThrow(() -> new RuntimeException("No se encontró el proxy con ID: " + proxyId));
     FuenteProxy fuente = this.fuenteRepository.findByProxy(proxy).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
 
-    List<HechoOutputDTO> hechos = cacheFuenteService.importarHechos(fuente.getId());
+    List<HechoOutputDTO> hechos = this.hechoService.obtenerHechos(fuente);
     System.out.println(">>> FINALIZADO IMPORT REAL <<<");
     //guardamos los hechos que no tenemos referencia
     hechos.forEach(hecho -> {
@@ -65,7 +65,7 @@ public class FuenteService implements IFuenteService {
         hechoNuevo.setEstaEliminado(false);
         this.hechoRepository.save(hechoNuevo);
       }
-      //hecho.setId(hechoNuevo.getId());
+      hecho.setId(hechoNuevo.getId());
     });
 
     hechos.removeIf(HechoOutputDTO::getEstaEliminado);
