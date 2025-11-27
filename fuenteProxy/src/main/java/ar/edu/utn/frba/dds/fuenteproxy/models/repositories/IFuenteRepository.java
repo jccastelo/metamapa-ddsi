@@ -13,8 +13,8 @@ import org.springframework.stereotype.Repository;
 public interface IFuenteRepository  extends JpaRepository<FuenteProxy, String> {
 
   Optional<FuenteProxy> findByProxy(Proxy proxy);
+  Optional<FuenteProxy> findByProxyId(String proxyId);
   Optional<FuenteProxy> findById(String id);
-
   FuenteProxy findByDireccionDelaFuente(String url);
 
   FuenteProxy save(FuenteProxy fuente);

@@ -33,11 +33,19 @@ public class HechoService implements IHechoService {
 
   @Override
   public List<HechoOutputDTO> obtenerHechos(FuenteProxy fuente) {
+
     Proxy proxy = fuente.getProxy();
+
     if (proxy.getNombre().equals("metamapa")) {
+
       return fuente.importarHechos();
+
     } else {
-      return this.cacheFuenteService.importarHechos(fuente.getId());
+
+      return this.hechoRepository
+          .findByProxy(proxy)
+          .stream().map(this::hechoToDto)
+          .collect(Collectors.toList());
     }
   }
 
@@ -56,8 +64,6 @@ public class HechoService implements IHechoService {
       hechoDto.setEstaEliminado(true);
       hechoRepository.save(hechoEliminado);
     }
-    //Proxy proxy = this.proxyRepository.findProxyByNombre(hechoDto.getProxy().getNombre());
-    //hechoEliminado.setProxy(proxy);
     return hechoDto;
   }
 
