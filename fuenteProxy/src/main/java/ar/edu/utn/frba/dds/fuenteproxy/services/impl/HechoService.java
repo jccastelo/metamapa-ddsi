@@ -33,14 +33,15 @@ public class HechoService implements IHechoService {
   @Override
   public HechoDto eliminarHecho(HechoDto hechoDto) {
 
-    Hecho hechoEliminado = new Hecho(hechoDto.getTitulo());
-    hechoEliminado.setId(hechoDto.getId());
-    hechoEliminado.setEstaEliminado(true);
-    Proxy proxy = this.proxyRepository.findProxyByNombre(hechoDto.getProxy().getNombre());
-    hechoEliminado.setProxy(proxy);
+    Hecho hechoEliminado = this.hechoRepository.findById(hechoDto.getId()).orElse(null);
 
-    hechoRepository.save(hechoEliminado);
-    hechoDto.setEstaEliminado(true);
+    if(hechoEliminado != null){
+      hechoEliminado.setEstaEliminado(true);
+      hechoDto.setEstaEliminado(true);
+      hechoRepository.save(hechoEliminado);
+    }
+    //Proxy proxy = this.proxyRepository.findProxyByNombre(hechoDto.getProxy().getNombre());
+    //hechoEliminado.setProxy(proxy);
     return hechoDto;
   }
 

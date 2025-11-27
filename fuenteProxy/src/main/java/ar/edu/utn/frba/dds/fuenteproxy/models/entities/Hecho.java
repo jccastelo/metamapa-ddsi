@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "hechoEliminado")
+@Table(name = "hecho")
 @NoArgsConstructor
 @Getter
 @Setter
@@ -49,7 +49,7 @@ public class Hecho {
   private LocalDate fechaAcontecimiento;
   @Transient
   private LocalDate fechaDeCarga;
-  @Transient
+  @Column(nullable = false, name = "eliminado")
   private Boolean estaEliminado;
   @Transient
   private List<Etiqueta> etiquetas;

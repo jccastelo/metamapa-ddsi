@@ -35,10 +35,13 @@ public class SeederService {
   }
 
   public void init2() {
-    FuenteProxy fuenteDesastre = new FuenteProxy(new Proxy("desastres-api"),
+    Proxy desastresProxy = new Proxy("desastres-api");
+    FuenteProxy fuenteDesastre = new FuenteProxy(desastresProxy,
         new EstrategiaDesastresNaturales(WebClient.builder().build()),
         "https://api-ddsi.disilab.ar/public");
     this.repositorioDeFuentes.save(fuenteDesastre);
+
+    fuenteDesastre.getEstrategia().obtenerHechosDeFuente(fuenteDesastre.getDireccionDeLaFuente(), desastresProxy);
 
     FuenteProxy fuenteMetamapa = new FuenteProxy(new Proxy("metamapa"),
         new EstrategiaMetamapa(WebClient.builder().build()),

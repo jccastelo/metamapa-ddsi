@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dds.fuenteproxy.services.IFuenteService;
 
 import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,6 +31,8 @@ public class FuenteService implements IFuenteService {
   private IHechoService hechoService;
   @Autowired
   private IHechoRepository hechoRepository;
+  @Autowired
+  private CacheFuenteService cacheFuenteService;
 
   public Fuente buscarPorId(String id) {
     return this.fuenteRepository.findById(id).orElseThrow(() -> new RuntimeException("No se encontró la fuente con ID: " + id));
@@ -39,7 +42,6 @@ public class FuenteService implements IFuenteService {
   public Fuente buscarPorProxy(Proxy proxy) {
     return this.fuenteRepository.findByProxy(proxy).orElse(null);
   }
-
   @Override
   public List<ProxyDto> obtenerTodosLosProxies() {
     return this.proxyRepository.findAll().stream().map(this::proxyToDto).collect(Collectors.toList());
@@ -50,14 +52,8 @@ public class FuenteService implements IFuenteService {
     Proxy proxy = this.proxyRepository.findById(proxyId).orElseThrow(() -> new RuntimeException("No se encontró el proxy con ID: " + proxyId));
     FuenteProxy fuente = this.fuenteRepository.findByProxy(proxy).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
 
-    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n                  %s             \n\n\n\n\n\n\n\n\n\n\n", fuente.getDireccionDeLaFuente());
-    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n", ((EstrategiaDesastresNaturales)fuente.getServicioDeImportacion()).getAccessTokenString());
-    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nadios%shola\n\n\n\n\n\n\n\n\n\n\n",fuente.getProxy().getNombre());
-
-    //List<Hecho> hechosEliminados = this.hechoService.buscarPorProxy(fuente.getProxy());
-    //Set<String> idsEliminados = hechosEliminados.stream().map(Hecho::getId).collect(Collectors.toSet());
-    List<HechoOutputDTO> hechos = fuente.importarHechos();
-
+    List<HechoOutputDTO> hechos = cacheFuenteService.importarHechos(fuente.getId());
+    System.out.println(">>> FINALIZADO IMPORT REAL <<<");
     //guardamos los hechos que no tenemos referencia
     hechos.forEach(hecho -> {
       Hecho hechoNuevo = this.hechoRepository.findHechoByProxyAndIdExterna(fuente.getProxy(), hecho.getId());
@@ -66,13 +62,14 @@ public class FuenteService implements IFuenteService {
         hechoNuevo.setTitulo(hecho.getTitulo());
         hechoNuevo.setIdExterna(hecho.getId());
         hechoNuevo.setProxy(fuente.getProxy());
+        hechoNuevo.setEstaEliminado(false);
         this.hechoRepository.save(hechoNuevo);
       }
-      hecho.setId(hechoNuevo.getId());
+      //hecho.setId(hechoNuevo.getId());
     });
 
-    //hechos.removeIf(hecho -> idsEliminados.contains(hecho.getId())); TODO ARMAR OTRA TABLA PARA HECHOS ELIMINADOS o columna eliminado booleana
-    System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
+    hechos.removeIf(HechoOutputDTO::getEstaEliminado);
+    //System.out.printf("\n\n\n\n\n\n\n\n\n\n\n%d\n\n\n\n\n\n\n\n\n\n\n",hechos.size());
     return hechos;
   }
 

@@ -9,7 +9,6 @@ import java.util.List;
 
 public interface EstrategiaImportacionProxy {
   List<HechoOutputDTO> obtenerHechosDeFuente(String url, Proxy proxy);
-
   HechoOutputDTO obtenerHechoParticular(String url, String idHecho);
   HechoOutputDTO convertirAHecho(IInputDTO input);
 }
