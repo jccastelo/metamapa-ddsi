@@ -1,5 +1,4 @@
-
-        * {
+* {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -148,38 +147,41 @@
             border-radius: 8px;
             font-size: 0.9rem;
         }
-/* Contenedor general de filtros y mapa */
-.map-and-facts {
-    display: flex;
-    flex-direction: row;   /* en fila, uno al lado del otro */
-    align-items: flex-start;
-    gap: 2rem;
-}
 
-/* Contenedor de filtros */
-.filtros-container {
-    flex: 1; /* ocupa un espacio proporcional */
-    max-width: 350px; /* opcional, para limitar el ancho */
-}
+        /* Contenedor general de filtros y mapa */
+        .map-and-facts {
+            display: flex;
+            flex-direction: row;   /* en fila, uno al lado del otro */
+            align-items: flex-start;
+            gap: 2rem;             /* separación entre filtros y mapa */
+            margin: 1.5rem 0;      /* margen solo vertical, sin centrar (sin auto) */
+            padding-left: 1rem;    /* pequeña separación desde el borde izquierdo */
+        }
 
-/* Contenedor del mapa */
-.map-container {
-    flex: 2;  /* el mapa ocupa más espacio que los filtros */
-    background: white;
-    border-radius: 15px;
-    padding: 0; /* sin padding para que el mapa encaje exacto */
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    height: 520px; /* alto fijo razonable */
-    position: relative;
-    overflow: hidden; /* evita que el mapa se desborde */
-}
+        /* Contenedor de filtros */
+        .filtros-container {
+            flex: 0 0 auto;
+            max-width: 350px;
+        }
 
-/* El mapa ocupa todo el contenedor */
-#mi_mapa {
-    width: 100%;
-    height: 100%; /* igual al contenedor, no 240% */
-    border-radius: 15px;
-}
+        /* Contenedor del mapa */
+        .map-container {
+            flex: 1 1 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: 800px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* El mapa ocupa todo el contenedor */
+        #mi_mapa {
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+        }
 
 
         /* Facts List */
