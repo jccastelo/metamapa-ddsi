@@ -21,8 +21,8 @@ public class CacheFuenteService {
 
   @Cacheable(
       value = "hechosDesastres",
-      key = "#fuenteId"/*,
-      condition = "@tipoFuenteEvaluator.esDesastre(#fuenteId)"*/)
+      key = "#fuenteId",
+      condition = "@tipoFuenteEvaluator.esDesastre(#fuenteId)")
   public List<HechoOutputDTO> importarHechos(String fuenteId){
     System.out.println(">>> EJECUTANDO IMPORT REAL <<<");
 

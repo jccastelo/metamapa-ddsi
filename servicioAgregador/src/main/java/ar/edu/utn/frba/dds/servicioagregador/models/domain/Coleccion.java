@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDe
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.exceptions.HechoEliminadoException;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -97,7 +98,7 @@ public class Coleccion {
   public void agregarHechosDeFuente() {
     this.fuentes
         .stream()
-        .filter(f -> !f.getTipo().equals("proxy"))
+        .filter(f -> !this.esFuenteMetamapa(f))
         .forEach(fuente -> fuente
           .importarHechos()
           .forEach(hecho -> {
@@ -208,5 +209,13 @@ public class Coleccion {
 //    }
 
     return sb.toString();
+  }
+
+  private Boolean esFuenteMetamapa(Fuente fuente) {
+    Boolean esMetamapa = false;
+    if (fuente.getTipo().equals("proxy")) {
+      esMetamapa = ((FuenteProxy) fuente).getProxy().getNombre().equals("metamapa");
+    }
+    return esMetamapa;
   }
 }
