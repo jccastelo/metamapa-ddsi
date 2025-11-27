@@ -54,6 +54,8 @@ import org.springframework.transaction.annotation.Transactional;
 import reactor.core.publisher.Mono;
 
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -217,14 +219,14 @@ public class ColeccionService implements IColeccionService {
 
     if ((filtrosDto.getProvincia() != null) || (filtrosDto.getLocalidad() != null)) {
 
-      var ubi = new Ubicacion();
+      Ubicacion ubi = new Ubicacion();
 
       if (filtrosDto.getProvincia() != null) {
-        ubi.setProvincia(filtrosDto.getProvincia());
+        ubi.setProvincia(URLDecoder.decode(filtrosDto.getProvincia(), StandardCharsets.UTF_8));
       }
 
       if (filtrosDto.getLocalidad() != null) {
-        ubi.setLocalidad(filtrosDto.getLocalidad());
+        ubi.setLocalidad(URLDecoder.decode(filtrosDto.getLocalidad(), StandardCharsets.UTF_8));
       }
 
       filtro.setUbicacion(ubi);
