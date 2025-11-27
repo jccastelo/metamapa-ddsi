@@ -27,6 +27,7 @@ public class HechoController {
     return "altaDeHechos";
   }
 
+  @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR')")
   @PostMapping("/hechos/subir")
   public String subirHechoPost(@ModelAttribute("hechoDtoSubir") HechoDtoSubir hechoDtoSubir,
                                Model model,
@@ -51,10 +52,11 @@ public class HechoController {
       return "editorHechos";
     } catch (Exception e) {
       model.addAttribute("error", "Error al obtener hecho: " + e.getClass().getSimpleName() + " - " + e.getMessage());
-      return "editorHechos"; //TODO -> MANEJAR ESTE ERROR DE SOLO DINAMICOS
+      return "editorHechos";
     }
   }
 
+  @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR')")
   @PostMapping("/hechos/{id}/editar")
   public String editarHechoPost(@PathVariable("id") String id,
                                 @ModelAttribute("hecho") HechoDto hechoDto,

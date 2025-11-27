@@ -58,12 +58,14 @@ public class HomeController {
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoDesde,
                                  @RequestParam(required = false) LocalDate fechaAcontecimientoHasta,
                                  @RequestParam(required = false) String categoriaId,
+                                 @RequestParam(required = false) String provincia,
+                                 @RequestParam(required = false) String localidad,
                                  @RequestParam(defaultValue = "0") String page,
                                  @RequestParam(defaultValue = "10") String size,
                                  Model model) {
 
 
-    if ( Integer.parseInt(page) < 0) {
+    if (Integer.parseInt(page) < 0) {
       page = "0";
     }
 
@@ -74,27 +76,31 @@ public class HomeController {
 
     model.addAttribute("categorias", categorias);
     model.addAttribute("colecciones", colecciones);
-    // Persist selected filters
+
     if (coleccionId != null) model.addAttribute("coleccionId", coleccionId);
     if (modoNavegacion != null) model.addAttribute("modoNavegacion", modoNavegacion);
     if (categoriaId != null) model.addAttribute("categoriaId", categoriaId);
     if (fechaAcontecimientoDesde != null) model.addAttribute("fechaAcontecimientoDesde", fechaAcontecimientoDesde);
     if (fechaAcontecimientoHasta != null) model.addAttribute("fechaAcontecimientoHasta", fechaAcontecimientoHasta);
+    if (provincia != null) model.addAttribute("provincia", provincia);
+    if (localidad != null) model.addAttribute("localidad", localidad);
 
     if (coleccionId != null) {
-      List<String> etiquetas = this.agregadorApiService.obtenerEtiquetas(coleccionId);
 
       FiltrosDto filtrosDto = new FiltrosDto();
       filtrosDto.setFechaAcontecimientoDesde(fechaAcontecimientoDesde != null ? fechaAcontecimientoDesde.atTime(0,0) : null);
       filtrosDto.setFechaAcontecimientoHasta(fechaAcontecimientoHasta != null ? fechaAcontecimientoHasta.atTime(0,0) : null);
-      //filtrosDto.setEtiqueta(etiqueta);
       filtrosDto.setCategoria(categoriaId);
+      filtrosDto.setProvincia(provincia);
+      filtrosDto.setLocalidad(localidad);
+
+      System.out.println(filtrosDto);
 
       int tamanioC = colecciones.stream().filter(c -> c.getId().equals(coleccionId)).findFirst().map(ColeccionDto::getTamanio).orElse(0);
 
       int pagina = tamanioC/Integer.parseInt(size);
 
-      if ( Integer.parseInt(page) > pagina) {
+      if (Integer.parseInt(page) > pagina) {
         page = String.valueOf(pagina);
       }
 
@@ -107,9 +113,6 @@ public class HomeController {
       if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);
       }
-      if(!etiquetas.isEmpty()){
-        model.addAttribute("etiquetas", etiquetas);
-      } else System.out.println("NO HAY ETIQUETAS PARA LA COLECCION");
     }
 
 

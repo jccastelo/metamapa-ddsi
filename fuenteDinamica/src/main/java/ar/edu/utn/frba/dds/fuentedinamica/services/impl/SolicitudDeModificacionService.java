@@ -26,6 +26,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModifica
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IAdministradorRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IMultimediaRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +53,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   @Autowired
   private IContribuyenteRepository contribuyenteRepository;
+
+  @Autowired
+  private IMultimediaRepository multimediaRepository;
 
   @Override
   public SolicitudDeModificacionOutputDTO crearSolicitud(SolicitudDeModificacionInputDTO solicitudDto) {
@@ -310,20 +314,15 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   }
 
   private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
-    ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
-    if (contenidoMultimediaDto.getId() != null && !contenidoMultimediaDto.getId().isBlank()) {
-      contenidoMultimedia.setId(contenidoMultimediaDto.getId());
-    } else {
-      String extension = "";
-      if (contenidoMultimediaDto.getPath() != null && contenidoMultimediaDto.getPath().contains(".")) {
-        extension = contenidoMultimediaDto.getPath().substring(contenidoMultimediaDto.getPath().lastIndexOf('.'));
-      }
-      String generatedId = java.util.UUID.randomUUID() + extension;
-      contenidoMultimedia.setId(generatedId);
+    var id = contenidoMultimediaDto.getId();
+    ContenidoMultimedia contenidoMultimedia = this.multimediaRepository.findById(id).orElse(new ContenidoMultimedia());
+    if (contenidoMultimedia.getId() == null) {
+      contenidoMultimedia.setId(id);
     }
     contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
     contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
     contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
+    this.multimediaRepository.save(contenidoMultimedia);
     return contenidoMultimedia;
   }
 

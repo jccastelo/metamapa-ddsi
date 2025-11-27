@@ -82,7 +82,7 @@ public class HechoSnapshot {
   )
   private List<Etiqueta> etiquetas;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE})
+  @OneToMany(fetch = FetchType.LAZY)
   @JoinColumn(name = "hecho_snap_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 

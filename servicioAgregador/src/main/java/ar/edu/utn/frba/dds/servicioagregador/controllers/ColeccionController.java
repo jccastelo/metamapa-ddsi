@@ -74,7 +74,7 @@ public class ColeccionController {
 
     boolean tieneFiltros = hayFiltros(filtrosDto);
 
-    System.out.printf("%s", filtrosDto.getCategoria());
+    System.out.println(">>> FILTROS EN COLECCION CONTROLLER: " + filtrosDto);
 
     if (modoNavegacion == null) {
       return tieneFiltros

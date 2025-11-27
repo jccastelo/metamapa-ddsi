@@ -114,7 +114,7 @@ public class SolicitudDeModificacion {
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
     copia.setCategoria(hecho.getCategoria());
-    copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
+    hecho.getContenidoMultimedia().forEach(copia::agregarMultimedia);
     copia.setUbicacion(hecho.getUbicacion());
     copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     copia.setOrigen(Origen.CONTRIBUYENTE);

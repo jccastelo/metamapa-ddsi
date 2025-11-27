@@ -68,12 +68,18 @@ public class Ubicacion {
 
     boolean cumple = false;
 
-    if (this.provincia != null && otraUbicacion.getProvincia() != null) {
-      cumple = this.provincia.equals(otraUbicacion.getProvincia());
+    if (this.provincia != null) {
+      if (otraUbicacion.getProvincia() != null) {
+        cumple = this.provincia.equals(otraUbicacion.getProvincia());
+      }
     }
 
-    if (this.localidad != null && otraUbicacion.getLocalidad() != null) {
-      cumple = this.localidad.equals(otraUbicacion.getLocalidad());
+    if (this.localidad != null) {
+      if (otraUbicacion.getLocalidad() != null) {
+        cumple = this.localidad.equals(otraUbicacion.getLocalidad());
+      } else {
+        cumple = false;
+      }
     }
 
     return cumple;

@@ -65,18 +65,15 @@
                             </div>
 
                             <div class="form-group">
-                                <label>Etiquetas</label>
-                                <div id="etiquetasSeleccionadas" style="min-height:40px; border:1px solid #ccc; padding:5px; display:flex; flex-wrap: wrap; gap:5px;"></div>
-                                <input type="text" id="inputEtiqueta" class="form-input" placeholder="Escribe para buscar..." autocomplete="off">
-                                <div id="etiquetasDropdown" class="dropdown-content" style="display:none; border:1px solid #ccc; max-height:150px; overflow-y:auto; position:absolute; background:white; z-index:1000;"></div>
+                                <label>Provincia</label>
+                                <input type="text" name="provincia" class="form-input" placeholder="Provincia" th:value="${provincia}">
                             </div>
 
-                            <script th:inline="javascript">
-                                /*<![CDATA[*/
-                                let etiquetas = /*[[${etiquetas}]]*/ [];
-                                if (etiquetas == null) { etiquetas = []; }
-                                /*]]>*/
-                            </script>
+                            <div class="form-group">
+                                <label>Localidad</label>
+                                <input type="text" name="localidad" class="form-input" placeholder="Localidad" th:value="${localidad}">
+                            </div>
+
                         </div>
                         <button class="btn-explorar" style="width: 75%; padding: 0.75rem; margin-top: 0.5rem;" onclick="this.form.submit()">
                             Explorar colección
@@ -151,5 +148,3 @@
     <script src="/js/visualizarHechos.js"></script>
 </body>
 </html>
-
-

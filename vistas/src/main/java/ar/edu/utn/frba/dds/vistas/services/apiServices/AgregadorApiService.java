@@ -65,12 +65,19 @@ public class AgregadorApiService {
     if (filtros.getFechaAcontecimientoHasta() != null) {
       builder.queryParam("fechaAcontecimientoHasta", filtros.getFechaAcontecimientoHasta());
     }
-    /*if (filtros.getEtiqueta() != null) {
-      builder.queryParam("etiqueta", filtros.getEtiqueta());
-    }*/
-    if (filtros.getCategoria() != null) {
+
+    if (filtros.getCategoria() != null && !filtros.getCategoria().isEmpty()) {
       builder.queryParam("categoria", filtros.getCategoria());
     }
+
+    if (filtros.getProvincia() != null && !filtros.getProvincia().isEmpty()) {
+      builder.queryParam("provincia", filtros.getProvincia());
+    }
+
+    if (filtros.getLocalidad() != null && !filtros.getLocalidad().isEmpty()) {
+      builder.queryParam("localidad", filtros.getLocalidad());
+    }
+
     // Hacemos la llamada HTTP usando RestTemplate
     RestTemplate restTemplate = new RestTemplate();
     ResponseEntity<HechoDto[]> response = restTemplate.getForEntity(
