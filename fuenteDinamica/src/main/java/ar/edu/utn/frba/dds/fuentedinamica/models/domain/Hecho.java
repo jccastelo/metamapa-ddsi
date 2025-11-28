@@ -84,7 +84,7 @@ public class Hecho {
   @JoinColumn(name = "hecho_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "contribuyente_id")
   private Contribuyente contribuyente;
 

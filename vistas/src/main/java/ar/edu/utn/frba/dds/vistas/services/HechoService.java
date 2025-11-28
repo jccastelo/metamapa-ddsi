@@ -97,6 +97,7 @@ public class HechoService {
     contribuyente.setNombre(info.getNombre());
     contribuyente.setApellido(info.getApellido());
     contribuyente.setFechaDeNacimiento(info.getFechaNacimiento());
+    contribuyente.setEstaRegistrado(true);
 
     return contribuyente;
   }

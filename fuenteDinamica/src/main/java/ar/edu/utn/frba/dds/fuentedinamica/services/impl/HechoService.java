@@ -93,10 +93,10 @@ public class HechoService implements IHechoService {
 
     hecho.setFechaAcontecimiento(hechoInputDTO.getFechaAcontecimiento());
 
-    var contribuyenteDto = hechoInputDTO.getContribuyente();
+    ContribuyenteDto contribuyenteDto = hechoInputDTO.getContribuyente();
     Contribuyente contribuyente = this.contribuyenteRepository.findById(contribuyenteDto.getId()).orElse(new Contribuyente());
     if (contribuyente.getId() == null) {
-      contribuyente.setId(hechoInputDTO.getId());
+      contribuyente.setId(contribuyenteDto.getId());
       contribuyente.setNombre(contribuyenteDto.getNombre());
       contribuyente.setApellido(contribuyenteDto.getApellido());
       contribuyente.setFechaNacimiento(contribuyenteDto.getFechaDeNacimiento());
