@@ -2,21 +2,17 @@ package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
-import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Categoria;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.Fuente;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Coordenadas;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IFuenteRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.models.repositories.IProxyRepository;
 import ar.edu.utn.frba.dds.fuenteproxy.services.IHechoService;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -96,8 +92,11 @@ public class HechoService implements IHechoService {
     Fuente fuente = fuenteRepository.findByProxy(proxy).orElse(null);
 
     HechoOutputDTO hechoDto = fuente.getEstrategia().obtenerHechoParticular(fuente.getDireccionDeLaFuente(), hecho.getIdExterna());
+
     hechoDto.setId(hecho.getId());
+
     hechoDto.setProxy(this.proxyToDto(proxy));
+
     return hechoDto;
   }
 

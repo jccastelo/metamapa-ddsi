@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDtoSubir;
 import ar.edu.utn.frba.dds.vistas.services.HechoService;
 import ar.edu.utn.frba.dds.vistas.services.mapper.HechoDtoSubirMapper;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -79,7 +81,20 @@ public class HechoController {
 
     HechoDto hecho = this.hechoService.obtenerHecho(id);
 
+    if(hecho.getContenidoMultimedia() != null) {
+      List<ContenidoMultimediaDto> audios = hecho.getContenidoMultimedia().stream().filter(cm -> cm.getTipoContenido().equals("AUDIO")).toList();
+      List<ContenidoMultimediaDto> fotos = hecho.getContenidoMultimedia().stream().filter(cm -> cm.getTipoContenido().equals("FOTO")).toList();
+      List<ContenidoMultimediaDto> videos = hecho.getContenidoMultimedia().stream().filter(cm -> cm.getTipoContenido().equals("VIDEO")).toList();
+      List<ContenidoMultimediaDto> notas = hecho.getContenidoMultimedia().stream().filter(cm -> cm.getTipoContenido().equals("TEXTO")).toList();
+
+      model.addAttribute("fotos", fotos);
+      model.addAttribute("videos", videos);
+      model.addAttribute("audios", audios);
+      model.addAttribute("notas", notas);
+    }
     model.addAttribute("hecho", hecho);
+
+
 
     return "verHechos";
   }

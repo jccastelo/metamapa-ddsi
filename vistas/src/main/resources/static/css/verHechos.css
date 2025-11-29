@@ -289,3 +289,15 @@
                 text-align: center;
             }
         }
+
+        .multimedia-container {
+            display: flex;
+            flex-wrap: wrap;         /* Que salten de línea si no entran */
+            gap: 16px;               /* Separación entre elementos */
+            align-items: flex-start;
+        }
+
+        .multimedia-item {
+            display: flex;
+            flex-direction: column;
+        }
