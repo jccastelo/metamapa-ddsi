@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.Coordenada;
+import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Ubicacion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -111,7 +112,6 @@ public class FuenteEstaticaAdapter {
 
   public List<Hecho> setearProvincias(List<Hecho> hechos) {
 
-    // filtro para ponerles provincia
     List<Hecho> hechosConCoords = hechos.stream()
         .filter(h -> h.getUbicacion() != null
             && h.getUbicacion().getProvincia() == null
@@ -126,25 +126,34 @@ public class FuenteEstaticaAdapter {
           ))
           .toList();
 
-      List<String> provincias = conversorCoordenadas
-          .coordsToProvincias(coords)
+      List<Ubicacion> ubicaciones = conversorCoordenadas
+          .coordsToUbicaciones(coords)
           .defaultIfEmpty(Collections.emptyList())
           .block();
 
-      if (provincias != null) {
-        for (int i = 0; i < hechosConCoords.size() && i < provincias.size(); i++) {
-          String provincia = provincias.get(i);
-          if (provincia != null) {
-            hechosConCoords.get(i).getUbicacion().setProvincia(provincia);
+      if (ubicaciones != null) {
+        for (int i = 0; i < hechosConCoords.size() && i < ubicaciones.size(); i++) {
+          Ubicacion ubicacionGeoref = ubicaciones.get(i);
+          if (ubicacionGeoref == null) {
+            continue;
+          }
+
+          if (ubicacionGeoref.getProvincia() != null
+              && ubicacionGeoref.getProvincia().getNombre() != null
+              && !ubicacionGeoref.getProvincia().getNombre().isEmpty()) {
+            hechosConCoords.get(i).getUbicacion().setProvincia(ubicacionGeoref.getProvincia().getNombre());
+          }
+
+          if (ubicacionGeoref.getMunicipio() != null
+              && ubicacionGeoref.getMunicipio().getNombre() != null
+              && !ubicacionGeoref.getMunicipio().getNombre().isEmpty()) {
+            hechosConCoords.get(i).getUbicacion().setLocalidad(ubicacionGeoref.getMunicipio().getNombre());
           }
         }
       }
-
     }
 
     return hechos;
-
   }
-
 
 }
