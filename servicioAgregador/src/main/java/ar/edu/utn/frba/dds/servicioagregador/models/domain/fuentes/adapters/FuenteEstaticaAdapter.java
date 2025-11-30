@@ -65,7 +65,7 @@ public class FuenteEstaticaAdapter {
 
     // seteo provincias
     try {
-      hechosImportados = setearProvincias(hechosImportados);
+      hechosImportados = this.conversorCoordenadas.setearProvincias(hechosImportados);
     } catch (Exception e) {
       System.out.println("Error al setear provincias: " + e.getMessage());
     }
@@ -109,51 +109,8 @@ public class FuenteEstaticaAdapter {
         .block();
   }
 
-
-  public List<Hecho> setearProvincias(List<Hecho> hechos) {
-
-    List<Hecho> hechosConCoords = hechos.stream()
-        .filter(h -> h.getUbicacion() != null
-            && h.getUbicacion().getProvincia() == null
-            && h.getUbicacion().getCoordenadas() != null)
-        .toList();
-
-    if (!hechosConCoords.isEmpty()) {
-      List<Coordenada> coords = hechosConCoords.stream()
-          .map(h -> new Coordenada(
-              h.getUbicacion().getCoordenadas().getLatitud(),
-              h.getUbicacion().getCoordenadas().getLongitud()
-          ))
-          .toList();
-
-      List<Ubicacion> ubicaciones = conversorCoordenadas
-          .coordsToUbicaciones(coords)
-          .defaultIfEmpty(Collections.emptyList())
-          .block();
-
-      if (ubicaciones != null) {
-        for (int i = 0; i < hechosConCoords.size() && i < ubicaciones.size(); i++) {
-          Ubicacion ubicacionGeoref = ubicaciones.get(i);
-          if (ubicacionGeoref == null) {
-            continue;
-          }
-
-          if (ubicacionGeoref.getProvincia() != null
-              && ubicacionGeoref.getProvincia().getNombre() != null
-              && !ubicacionGeoref.getProvincia().getNombre().isEmpty()) {
-            hechosConCoords.get(i).getUbicacion().setProvincia(ubicacionGeoref.getProvincia().getNombre());
-          }
-
-          if (ubicacionGeoref.getMunicipio() != null
-              && ubicacionGeoref.getMunicipio().getNombre() != null
-              && !ubicacionGeoref.getMunicipio().getNombre().isEmpty()) {
-            hechosConCoords.get(i).getUbicacion().setLocalidad(ubicacionGeoref.getMunicipio().getNombre());
-          }
-        }
-      }
-    }
-
-    return hechos;
+  public void setearProvincias(List<Hecho> hechos) {
+    this.conversorCoordenadas.setearProvincias(hechos);
   }
 
 }

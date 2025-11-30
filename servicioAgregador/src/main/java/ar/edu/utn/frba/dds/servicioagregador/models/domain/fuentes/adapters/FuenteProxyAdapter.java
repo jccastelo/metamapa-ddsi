@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoProxyMapper;
+import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -22,6 +23,9 @@ public class FuenteProxyAdapter {
   private String baseUrl;
   @Autowired
   private HechoProxyMapper mapper;
+
+  @Autowired
+  private ConversorCoordenadas conversorCoordenadas;
 
   public FuenteProxyAdapter(@Value("${url.fuente.proxy}") String baseUrl) {
     this.baseUrl = baseUrl;
@@ -42,6 +46,12 @@ public class FuenteProxyAdapter {
     if (hechos != null) {
       hechos.forEach(hecho -> hecho.setFuente(fuente));
     }
+
+    try {
+      hechos = this.conversorCoordenadas.setearProvincias(hechos);
+    } catch (Exception e) {
+      System.out.println("Error al setear provincias: " + e.getMessage());
+    }
     return hechos;
   }
 
@@ -59,5 +69,9 @@ public class FuenteProxyAdapter {
         .retrieve()
         .toBodilessEntity()
         .block();
+  }
+
+  public void setearProvincias(List<Hecho> hechos) {
+    this.conversorCoordenadas.setearProvincias(hechos);
   }
 }

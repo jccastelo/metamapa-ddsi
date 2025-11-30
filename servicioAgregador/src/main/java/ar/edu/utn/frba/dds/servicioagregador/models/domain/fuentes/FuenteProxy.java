@@ -59,4 +59,8 @@ public class FuenteProxy extends Fuente {
   public void eliminarHecho(Hecho hecho) {
     this.adapter.eliminarHecho(hecho);
   }
+
+  public void agregarProvincias(List<Hecho> hechos) {
+    this.adapter.setearProvincias(hechos);
+  }
 }
