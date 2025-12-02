@@ -156,6 +156,7 @@ public class AdminController {
   @PostMapping("/admin/editarColeccion")
   public String actualizarColeccion(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
+      System.out.println(coleccion);
       this.adminService.editarColeccion(coleccion);
       return "redirect:/admin/editarColeccion";
     } catch (Exception e) {

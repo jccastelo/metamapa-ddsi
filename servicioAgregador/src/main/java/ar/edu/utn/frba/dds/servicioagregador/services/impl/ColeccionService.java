@@ -618,12 +618,12 @@ public class ColeccionService implements IColeccionService {
     coleccion.consensuarHechos();
     List<Hecho> hechosConsensuados = coleccion.getHechosConsensuados();
 
-    hechosConsensuados.forEach(hecho -> {
-      if (hecho.getFuente().getTipo().equals("proxy")) {
-        hecho.setId(UUID.randomUUID().toString());
-        //this.hechoRepository.save(hecho);
-      }
-    });
+//    hechosConsensuados.forEach(hecho -> {
+//      if (hecho.getFuente().getTipo().equals("proxy")) {
+//        hecho.setId(UUID.randomUUID().toString());
+//        //this.hechoRepository.save(hecho);
+//      }
+//    });
     this.hechoRepository.saveAll(hechosConsensuados);
     this.coleccionRepository.save(coleccion);
   }

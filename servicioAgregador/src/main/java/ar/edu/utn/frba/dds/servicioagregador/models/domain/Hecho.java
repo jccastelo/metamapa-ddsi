@@ -49,7 +49,7 @@ public class Hecho {
   @Column(name = "descripcion", columnDefinition = "text")
   private String descripcion;
 
-  @ManyToOne(fetch = FetchType.LAZY)
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "categoria_id")
   private Categoria categoria;
 
@@ -57,7 +57,7 @@ public class Hecho {
   @JoinColumn(name = "hecho_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
   private Ubicacion ubicacion;
 
@@ -125,15 +125,8 @@ public class Hecho {
   }
 
   public boolean esIgualA(Hecho otroHecho) {
-    Boolean descripcionesIguales = false;
-
-    if ((this.getDescripcion() == null && otroHecho.getDescripcion() == null)
-        || this.getDescripcion().equalsIgnoreCase(otroHecho.getDescripcion())) {
-      descripcionesIguales = true;
-    }
 
     return this.getTitulo().equalsIgnoreCase(otroHecho.getTitulo())
-        && descripcionesIguales
         && this.getFechaAcontecimiento().equals(otroHecho.getFechaAcontecimiento())
         && this.getUbicacion().estaCercaDe(otroHecho.getUbicacion());
   }

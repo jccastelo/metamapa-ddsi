@@ -176,6 +176,7 @@ public class Coleccion {
   }
 
   public void consensuarHechos() {
+    this.limpiarHechosConsensuados();
     if (algoritmoDeConsenso != null) {
       this.hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
     }
@@ -183,6 +184,10 @@ public class Coleccion {
 
   private void limpiarHechos() {
     this.hechos.clear();
+  }
+
+  private void limpiarHechosConsensuados() {
+    this.hechosConsensuados.clear();
   }
 
   public void actualizarUltimaModificacion() {

@@ -16,7 +16,7 @@ public class AlgoMayoriaSimple implements IAlgoritmoDeConsenso {
     List<Hecho> hechos = coleccionAConsensuar.getHechos();
     List<Hecho> consensuados = new ArrayList<>();
 
-    int totalFuentes = (int) hechos.stream().map(h -> h.getFuente().getId()).distinct().count();
+    int totalFuentes = coleccionAConsensuar.getFuentes().size();
     int minimoConsenso = (int) Math.ceil(totalFuentes / 2.0);
 
     System.out.println(totalFuentes);
