@@ -102,7 +102,8 @@ public class SecurityConfig {
                 "/visualizarHechos",
                 "/visualizarHechos/**",
                 "/legales",
-                "/hechos/**"
+                "/hechos/**",
+                "/error/**"
             ).permitAll()
             // ROLES
             .requestMatchers(
@@ -133,7 +134,7 @@ public class SecurityConfig {
             .authenticationEntryPoint(new LoginUrlAuthenticationEntryPoint("/login"))
             // Usuario autenticado pero sin permisos → redirigir a página de error
             .accessDeniedHandler((request, response, accessDeniedException) ->
-                response.sendRedirect("/403")
+                response.sendRedirect("/error/403")
             )
         );
 
