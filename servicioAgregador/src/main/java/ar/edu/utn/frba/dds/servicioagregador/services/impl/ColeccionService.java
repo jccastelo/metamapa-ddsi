@@ -270,6 +270,20 @@ public class ColeccionService implements IColeccionService {
     return coleccion;
   }
 
+  private List<Coleccion> wrFindColeccionsByUltimaModificacionIsAfter(LocalDateTime fecha) {
+    List<Coleccion> colecciones = this.coleccionRepository.findColeccionsByUltimaModificacionIsAfter(fecha);
+
+    colecciones.forEach(coleccion -> {
+      coleccion.getFuentes().forEach(fuente -> {
+        if (fuente instanceof FuenteProxy) {
+          this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+        }
+      });
+    });
+
+    return colecciones;
+  }
+
 
   // COLECCION -> OUTPUT DTO
   private ColeccionOutputDTO coleccionOutputDto(Coleccion coleccion) {
@@ -597,7 +611,7 @@ public class ColeccionService implements IColeccionService {
   // CONSENSUAR COLECCIONES CADA CIERTAS HS
   @Override
   public void consensuarColecciones(LocalDateTime fecha) {
-    this.coleccionRepository.findColeccionsByUltimaModificacionIsAfter(fecha)
+    this.wrFindColeccionsByUltimaModificacionIsAfter(fecha)
         .forEach(coleccion -> {
           coleccion.consensuarHechos();
           this.coleccionRepository.save(coleccion);

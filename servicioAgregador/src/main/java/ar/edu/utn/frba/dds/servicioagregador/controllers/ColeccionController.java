@@ -87,9 +87,10 @@ public class ColeccionController {
     }
   }
 
-  @GetMapping("/{id}/testConsenso")
-  public void consensuarColecciones(@PathVariable String id) {
-    this.coleccionService.consensuar(id);
+  @GetMapping("/testConsenso")
+  public void consensuarColecciones() {
+    var ayer = LocalDateTime.now().minusDays(1);
+    this.coleccionService.consensuarColecciones(ayer);
   }
 
   private boolean hayFiltros(FiltrosDto filtrosDto) {
