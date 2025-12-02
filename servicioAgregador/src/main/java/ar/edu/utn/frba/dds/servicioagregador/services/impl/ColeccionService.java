@@ -80,6 +80,8 @@ public class ColeccionService implements IColeccionService {
   private IArchivoRepository archivoRepository;
   @Autowired
   private IProxyRepository proxyRepository;
+  @Autowired
+  private jakarta.persistence.EntityManager entityManager;
 
 
   @Autowired
@@ -210,13 +212,6 @@ public class ColeccionService implements IColeccionService {
       filtro.setCategoria(this.categoriaRepository.findCategoriaById(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
     }
 
-    if (filtrosDto.getEtiquetasId() != null) {
-      filtrosDto.getEtiquetasId().forEach(etiquetaId -> {
-        var etiqueta = this.etiquetaRepository.findEtiquetaById(etiquetaId);
-        filtro.agregarEtiqueta(etiqueta);
-      });
-    }
-
     if ((filtrosDto.getProvincia() != null) || (filtrosDto.getLocalidad() != null)) {
 
       Ubicacion ubi = new Ubicacion();
@@ -240,10 +235,6 @@ public class ColeccionService implements IColeccionService {
       filtro.setRangoFechasCarga(new RangoFechas(filtrosDto.getFechaDeCargaDesde(), filtrosDto.getFechaDeCargaHasta()));
     }
     return filtro;
-  }
-
-  public List<String> obtenerEtiquetas(String idColeccion){
-    return etiquetaRepository.obtenerEtiquetasPorColeccion(idColeccion);
   }
 
 
@@ -387,9 +378,9 @@ public class ColeccionService implements IColeccionService {
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
 
-    if (hecho.getEtiquetas() != null) {
-      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
-    }
+//    if (hecho.getEtiquetas() != null) {
+//      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+//    }
 
     if (hecho.getArchivoOrigen() != null) {
       var archivoDto = new ArchivoDto();
@@ -615,16 +606,8 @@ public class ColeccionService implements IColeccionService {
 
   public void consensuar(String id) {
     Coleccion coleccion = this.wrFindColeccionById(id);
-    coleccion.consensuarHechos();
-    List<Hecho> hechosConsensuados = coleccion.getHechosConsensuados();
+    List<Hecho> hechosConsensuados = coleccion.consensuarHechos();
 
-//    hechosConsensuados.forEach(hecho -> {
-//      if (hecho.getFuente().getTipo().equals("proxy")) {
-//        hecho.setId(UUID.randomUUID().toString());
-//        //this.hechoRepository.save(hecho);
-//      }
-//    });
-    this.hechoRepository.saveAll(hechosConsensuados);
     this.coleccionRepository.save(coleccion);
   }
 

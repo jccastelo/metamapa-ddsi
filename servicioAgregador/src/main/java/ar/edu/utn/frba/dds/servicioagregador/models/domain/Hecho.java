@@ -57,7 +57,7 @@ public class Hecho {
   @JoinColumn(name = "hecho_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
-  @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
   @JoinColumn(name = "ubicacion_id")
   private Ubicacion ubicacion;
 
@@ -70,13 +70,13 @@ public class Hecho {
   @Column(name = "estaEliminado")
   private Boolean estaEliminado;
 
-  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinTable(
-      name = "hecho_etiqueta",
-      joinColumns = @JoinColumn(name = "hecho_id"),
-      inverseJoinColumns = @JoinColumn(name = "etiqueta_id")
-  )
-  private List<Etiqueta> etiquetas;
+//  @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+//  @JoinTable(
+//      name = "hecho_etiqueta",
+//      joinColumns = @JoinColumn(name = "hecho_id"),
+//      inverseJoinColumns = @JoinColumn(name = "etiqueta_id")
+//  )
+//  private List<Etiqueta> etiquetas;
 
   @Enumerated(EnumType.STRING)
   @Column(name = "origen")
@@ -102,7 +102,7 @@ public class Hecho {
     this.titulo = titulo;
     this.fechaDeCarga = LocalDateTime.now();
     this.estaEliminado = false;
-    this.etiquetas = new ArrayList<>();
+    //this.etiquetas = new ArrayList<>();
     this.contenidoMultimedia = new ArrayList<>();
   }
 
@@ -110,12 +110,6 @@ public class Hecho {
   public boolean contieneTexto(String texto) {
     return titulo.toLowerCase().contains(texto.toLowerCase())
         || descripcion.toLowerCase().contains(texto.toLowerCase());
-  }
-
-  public void agregarEtiqueta(Etiqueta etiqueta) {
-    if (!this.etiquetas.contains(etiqueta)) {
-      this.etiquetas.add(etiqueta);
-    }
   }
 
   public void agregarContenidoMultimedia(ContenidoMultimedia contenidoMultimedia) {
@@ -133,18 +127,6 @@ public class Hecho {
 
   public boolean tieneCategoria() {
     return this.categoria != null;
-  }
-
-  //Para un print
-  @Override
-  public String toString() {
-    return "Hecho { \n\t"
-        + "titulo = '" + titulo + "\n\t"
-        + "ubicacion = " + ubicacion + "\n\t"
-        + "fecha = " + fechaAcontecimiento + "\n\t"
-        + "origen = " + origen + "\n\t"
-        + "etiquetas = " + etiquetas + "\n}"
-        + "}\n";
   }
 
 

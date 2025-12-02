@@ -34,7 +34,7 @@ public class HechoService {
     HechoDto hechoDto;
     hechoDto = this.agregadorApiService.obtenerHecho(id);
 
-    if (hechoDto == null) {
+    if (hechoDto == null || (hechoDto.getProxy() != null && hechoDto.getProxy().getNombre().equals("metamapa"))) {
       hechoDto = this.proxyApiService.obtenerHecho(id);
     }
 

@@ -89,15 +89,15 @@ public class HechoEstaticoMapper implements HechoMapper {
       hecho.setOrigen(this.matchearOrigen(hechoDto.getOrigen()));
     }
 
-    if (hechoDto.getEtiquetasId() != null) {
-      hecho.setEtiquetas(
-          hechoDto.getEtiquetasId().stream()
-              .filter(Objects::nonNull)
-              .map(this.etiquetaRepository::findEtiquetaById)
-              .filter(Objects::nonNull)
-              .collect(Collectors.toList())
-      );
-    }
+//    if (hechoDto.getEtiquetasId() != null) {
+//      hecho.setEtiquetas(
+//          hechoDto.getEtiquetasId().stream()
+//              .filter(Objects::nonNull)
+//              .map(this.etiquetaRepository::findEtiquetaById)
+//              .filter(Objects::nonNull)
+//              .collect(Collectors.toList())
+//      );
+//    }
 
     if (hechoDto.getArchivoOrigen() != null) {
       Archivo archivo = this.archivoRepository

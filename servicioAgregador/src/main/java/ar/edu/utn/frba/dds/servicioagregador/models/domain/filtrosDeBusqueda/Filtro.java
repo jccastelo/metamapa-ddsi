@@ -39,8 +39,7 @@ public class Filtro {
                 h.getCategoria().getNombre().equals(categoria.getNombre())),
         h -> ubicacion == null || ubicacion.esIgualA(h.getUbicacion()),
         h -> rangoFechasAcontecimiento == null || rangoFechasAcontecimiento.estaEntre(h.getFechaAcontecimiento()),
-        h -> rangoFechasCarga == null || rangoFechasCarga.estaEntre(h.getFechaDeCarga()),
-        h -> etiquetas.isEmpty() || h.getEtiquetas().containsAll(etiquetas)
+        h -> rangoFechasCarga == null || rangoFechasCarga.estaEntre(h.getFechaDeCarga())
     );
   }
 

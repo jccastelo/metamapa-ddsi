@@ -72,7 +72,7 @@ public class Coleccion {
   @Column(name = "algoritmo_de_consenso")
   private IAlgoritmoDeConsenso algoritmoDeConsenso;
 
-  @ManyToMany
+  @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
   @JoinTable(
       name = "coleccion_hecho_consensuado",
       joinColumns = @JoinColumn(name = "coleccion_id"),
@@ -92,6 +92,7 @@ public class Coleccion {
     this.criterioDePertenencia = null;
     this.fuentes = new ArrayList<>();
     this.hechos = new ArrayList<>();
+    this.hechosConsensuados = new ArrayList<>();
     this.ultimaModificacion = LocalDateTime.now();
   }
 
@@ -175,11 +176,21 @@ public class Coleccion {
     return this.getHechos();
   }
 
-  public void consensuarHechos() {
+  public List<Hecho> getHechosConsensuados() {
+    if (this.hechosConsensuados == null) {
+      this.hechosConsensuados = new ArrayList<>();
+    }
+    return this.hechosConsensuados;
+  }
+
+  public List<Hecho> consensuarHechos() {
     this.limpiarHechosConsensuados();
     if (algoritmoDeConsenso != null) {
-      this.hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
+      List<Hecho> hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
+      this.hechosConsensuados.addAll(hechosConsensuados);
+      return hechosConsensuados;
     }
+    return this.hechosConsensuados;
   }
 
   private void limpiarHechos() {
@@ -187,7 +198,11 @@ public class Coleccion {
   }
 
   private void limpiarHechosConsensuados() {
-    this.hechosConsensuados.clear();
+    if (this.hechosConsensuados == null) {
+      this.hechosConsensuados = new ArrayList<>();
+    } else {
+      this.hechosConsensuados.clear();
+    }
   }
 
   public void actualizarUltimaModificacion() {
