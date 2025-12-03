@@ -96,27 +96,90 @@ public class HomeController {
 
       System.out.println(filtrosDto);
 
-      int tamanioC = colecciones.stream().filter(c -> c.getId().equals(coleccionId)).findFirst().map(ColeccionDto::getTamanio).orElse(0);
+      int paginaActual = Integer.parseInt(page);
+      int sizeParsed = Integer.parseInt(size);
 
-      int pagina = tamanioC/Integer.parseInt(size);
+      // Obtener la colección para saber el tamaño
+      ColeccionDto coleccionDto = colecciones.stream()
+          .filter(c -> c.getId().equals(coleccionId))
+          .findFirst()
+          .orElse(null);
 
-      if (Integer.parseInt(page) > pagina) {
-        page = String.valueOf(pagina);
+      // Obtener los hechos
+      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(
+          coleccionId, modoNavegacion, filtrosDto, String.valueOf(paginaActual), size);
+
+      boolean hayFiltros = hayFiltrosActivos(filtrosDto);
+
+      // Si no hay resultados y estamos en una página > 0 con filtros, buscar la última página real
+      boolean esUltimaPaginaConFiltros = false;
+      if ((hechosRed == null || hechosRed.isEmpty()) && paginaActual > 0 && hayFiltros) {
+        // Nos pasamos del límite con filtros, buscar la última página real
+        int ultimaPaginaReal = paginaActual - 1;
+        while (ultimaPaginaReal >= 0) {
+          List<HechoDto> hechosPrueba = this.agregadorApiService.obtenerHechosDeColeccion(
+              coleccionId, modoNavegacion, filtrosDto, String.valueOf(ultimaPaginaReal), size);
+          if (hechosPrueba != null && !hechosPrueba.isEmpty()) {
+            // Encontramos la última página real
+            paginaActual = ultimaPaginaReal;
+            hechosRed = hechosPrueba;
+            esUltimaPaginaConFiltros = true; // Marcar que es la última página
+            break;
+          }
+          ultimaPaginaReal--;
+        }
       }
-
-      model.addAttribute("paginas", pagina);
-
-      model.addAttribute("pagina", page);
-
-      List<HechoDto> hechosRed = this.agregadorApiService.obtenerHechosDeColeccion(coleccionId, modoNavegacion, filtrosDto, page, size);
 
       if (hechosRed != null && !hechosRed.isEmpty()) {
         model.addAttribute("hechos", hechosRed);
+
+        // Calcular páginas
+        int paginas;
+
+        if (hayFiltros) {
+          // CON FILTROS: No mostrar total, permitir avanzar de 5 en 5
+          paginas = paginaActual + 5; // Siempre mostrar +5 páginas como navegables
+          model.addAttribute("conFiltros", true); // Flag para el HTML
+          model.addAttribute("esUltimaPaginaConFiltros", esUltimaPaginaConFiltros);
+        } else {
+          // SIN FILTROS: Usar el tamaño de la colección
+          if (coleccionDto != null) {
+            int tamanioTotal = coleccionDto.getTamanio();
+            paginas = (int) Math.ceil((double) tamanioTotal / sizeParsed);
+
+            // Validar que no nos pasemos
+            if (paginaActual >= paginas) {
+              paginaActual = Math.max(0, paginas - 1);
+            }
+          } else {
+            // Fallback si no encontramos la colección
+            paginas = paginaActual + 5;
+          }
+          model.addAttribute("conFiltros", false);
+          model.addAttribute("esUltimaPaginaConFiltros", false);
+        }
+
+        model.addAttribute("paginas", paginas);
+        model.addAttribute("pagina", paginaActual);
+      } else {
+        // No hay hechos
+        model.addAttribute("paginas", 1);
+        model.addAttribute("pagina", 0);
+        model.addAttribute("conFiltros", hayFiltros);
+        model.addAttribute("esUltimaPaginaConFiltros", false);
       }
     }
 
-
     return "visualizarHechos";
+  }
+
+  // Método auxiliar para detectar si hay filtros activos
+  private boolean hayFiltrosActivos(FiltrosDto filtrosDto) {
+    return (filtrosDto.getCategoria() != null && !filtrosDto.getCategoria().isEmpty())
+        || (filtrosDto.getProvincia() != null && !filtrosDto.getProvincia().isEmpty())
+        || (filtrosDto.getLocalidad() != null && !filtrosDto.getLocalidad().isEmpty())
+        || filtrosDto.getFechaAcontecimientoDesde() != null
+        || filtrosDto.getFechaAcontecimientoHasta() != null;
   }
 
 }

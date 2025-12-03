@@ -91,25 +91,65 @@
             <div class="facts-list">
                 <h3>Lista de Hechos</h3>
                 <div th:if="${hechos != null and !hechos.isEmpty()}">
-                    <p>
+                    <!-- Paginación moderna -->
+                    <div class="pagination-container">
+                        <input type="hidden" id="page" name="page" th:value="${pagina}" form="my-form">
+                        <input type="hidden" id="totalPages" th:value="${paginas}">
+                        <input type="hidden" id="conFiltros" th:value="${conFiltros}">
+                        <input type="hidden" id="esUltimaPaginaConFiltros" th:value="${esUltimaPaginaConFiltros}">
 
-                        Número de página (Se muestran 10 hechos por pagina)
+                        <div class="pagination-info">
+                            <span th:if="${conFiltros}">
+                                Página <span th:text="${pagina + 1}"></span>
+                            </span>
+                            <span th:unless="${conFiltros}">
+                                Página <span th:text="${pagina + 1}"></span> de <span th:text="${paginas}"></span>
+                            </span>
+                        </div>
 
-                        <button style="width: 20px;" form="my-form" type="button" onclick="document.getElementById('page').value = parseInt(document.getElementById('page').value) - 1; this.form.submit();">
-                            <
-                        </button>
+                        <div class="pagination-controls">
+                            <!-- Retroceder -->
+                            <button class="pagination-btn pagination-btn-jump"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${pagina == 0}"
+                                    onclick="navigateToPageWithFilters(Math.max(0, parseInt(document.getElementById('page').value) - (document.getElementById('conFiltros').value === 'true' ? 5 : 10)))">
+                                ««
+                            </button>
 
-                        <input type="text" id="page" name="page" th:value="${pagina}" form="my-form" min="0" style="width: 60px;">
+                            <!-- Página anterior -->
+                            <button class="pagination-btn pagination-btn-prev"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${pagina == 0}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) - 1)">
+                                ‹ Anterior
+                            </button>
 
-                        <button style="width: 20px;" form="my-form" type="button" onclick=" this.form.submit();">
-                            *
-                        </button>
+                            <!-- Números de página -->
+                            <div class="pagination-numbers" id="paginationNumbers">
+                                <!-- Se generarán dinámicamente con JavaScript -->
+                            </div>
 
-                        <button style="width: 20px;" form="my-form" type="button" onclick="document.getElementById('page').value = parseInt(document.getElementById('page').value) + 1; this.form.submit();">
-                            >
-                        </button>
-                        <span>de  <span th:text="${paginas}"></span></span>
-                    </p>
+                            <!-- Página siguiente -->
+                            <button class="pagination-btn pagination-btn-next"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${conFiltros ? esUltimaPaginaConFiltros : pagina >= paginas - 1}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) + 1)">
+                                Siguiente ›
+                            </button>
+
+                            <!-- Avanzar -->
+                            <button class="pagination-btn pagination-btn-jump"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${conFiltros ? esUltimaPaginaConFiltros : pagina >= paginas - 1}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) + (document.getElementById('conFiltros').value === 'true' ? 5 : 10))">
+                                »»
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
                     <p>No hay hechos para mostrar. Selecciona una colección.</p>
@@ -129,8 +169,6 @@
                 </div>
             </div>
     </form>
-    </div>
-    </div>
 
     <!-- Include footer fragment -->
     <div th:replace="fragments/footer :: footer"></div>
@@ -145,6 +183,6 @@
         if (facts == null) { facts = []; }
         /*]]>*/
     </script>
-    <script src="/js/visualizarHechos.js"></script>
+    <script th:src="@{/js/visualizarHechos.js}"></script>
 </body>
 </html>
