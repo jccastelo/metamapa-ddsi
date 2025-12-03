@@ -350,8 +350,59 @@ document.addEventListener('DOMContentLoaded', function() {
     // Generar paginación (con un pequeño delay para asegurar que el DOM esté listo)
     setTimeout(generatePaginationNumbers, 100);
 
+    // Configurar validación de fechas
+    setupDateValidation();
+
     console.log('Aplicación inicializada correctamente');
 });
+
+// ================= VALIDACIÓN DE FECHAS =================
+function setupDateValidation() {
+    const fechaDesde = document.querySelector('input[name="fechaAcontecimientoDesde"]');
+    const fechaHasta = document.querySelector('input[name="fechaAcontecimientoHasta"]');
+
+    if (!fechaDesde || !fechaHasta) return;
+
+    // Validar cuando cambia la fecha "Desde"
+    fechaDesde.addEventListener('change', function() {
+        if (this.value && fechaHasta.value) {
+            if (this.value > fechaHasta.value) {
+                alert('La fecha "Desde" no puede ser mayor que la fecha "Hasta"');
+                this.value = ''; // Limpiar el campo
+            }
+        }
+        // Actualizar el mínimo permitido para "Hasta"
+        if (this.value) {
+            fechaHasta.min = this.value;
+        } else {
+            fechaHasta.removeAttribute('min');
+        }
+    });
+
+    // Validar cuando cambia la fecha "Hasta"
+    fechaHasta.addEventListener('change', function() {
+        if (this.value && fechaDesde.value) {
+            if (this.value < fechaDesde.value) {
+                alert('La fecha "Hasta" no puede ser menor que la fecha "Desde"');
+                this.value = ''; // Limpiar el campo
+            }
+        }
+        // Actualizar el máximo permitido para "Desde"
+        if (this.value) {
+            fechaDesde.max = this.value;
+        } else {
+            fechaDesde.removeAttribute('max');
+        }
+    });
+
+    // Aplicar restricciones iniciales si ya hay valores
+    if (fechaDesde.value) {
+        fechaHasta.min = fechaDesde.value;
+    }
+    if (fechaHasta.value) {
+        fechaDesde.max = fechaHasta.value;
+    }
+}
 
 // Date filters
 document.querySelectorAll('input[type="date"]').forEach(dateInput => {
