@@ -111,6 +111,12 @@ public class Coleccion {
           }));
   }
 
+  public void recargarHechos() {
+    this.limpiarHechos();
+    this.agregarHechosDeFuente();
+    this.actualizarCantidadDeHechos();
+  }
+
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
     if (hecho.getEstaEliminado()) {

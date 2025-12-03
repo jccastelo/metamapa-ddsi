@@ -15,4 +15,5 @@ public class ColeccionDto {
   private List<FuenteDTO> fuentes = new ArrayList<>();
   private String algoritmoConsenso;
   private int tamanio;
+  private Boolean fuentesCambiadas = false;
 }

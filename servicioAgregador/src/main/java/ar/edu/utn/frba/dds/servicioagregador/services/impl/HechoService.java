@@ -29,6 +29,7 @@ import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
 import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.ArrayList;
@@ -291,6 +292,7 @@ public class HechoService implements IHechoService {
 
   // COMPLETAR UBICACIONES CADA CIERTAS HS
   @Override
+  @Transactional
   public void completarUbicaciones() {
 
     List<Hecho> hechosSinProvincia = this.hechoRepository.findHechosByUbicacion_ProvinciaIsNull();

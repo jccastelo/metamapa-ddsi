@@ -49,12 +49,11 @@ public class FuenteDinamicaAdapter {
   public List<Hecho> importarHechosRecientes(Fuente fuente) {
     var unaHora = 1;
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
-    String path = this.baseUrl + "/hechos";
     List<Hecho> hechos;
 
     hechos = webClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path(path)
+            .path("/hechos")
             .queryParam("fechaAlta", fechaAlta)
             .build())
         .retrieve()

@@ -77,11 +77,10 @@ public class FuenteEstaticaAdapter {
     List<Hecho> hechosRecientesImportados;
     var unaHora = 1;
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
-    String path = this.baseUrl + "/hechos";
 
     hechosRecientesImportados = webClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path(path)
+            .path("/hechos")
             .queryParam("fechaAlta", fechaAlta)
             .build())
         .retrieve()

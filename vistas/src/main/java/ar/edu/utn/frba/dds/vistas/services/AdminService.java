@@ -102,6 +102,17 @@ public class AdminService {
     }
   }
 
+  @Async
+  public void editarColeccionAsync(ColeccionDto coleccion) {
+    try {
+      logger.info("Iniciando edición asíncrona de colección: {}", coleccion.getNombre());
+      this.agregadorApiService.editarColeccion(coleccion);
+      logger.info("Edición asíncrona de colección finalizada: {}", coleccion.getNombre());
+    } catch (Exception e) {
+      logger.error("Error durante la edición asíncrona de la colección {}: {}", coleccion.getNombre(), e.getMessage(), e);
+    }
+  }
+
   public ColeccionDto editarColeccion(ColeccionDto coleccion) {
     return this.agregadorApiService.editarColeccion(coleccion);
   }

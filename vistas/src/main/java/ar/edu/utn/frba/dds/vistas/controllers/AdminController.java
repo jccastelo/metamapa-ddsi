@@ -157,7 +157,12 @@ public class AdminController {
   public String actualizarColeccion(@ModelAttribute ColeccionDto coleccion, Model model) {
     try {
       System.out.println(coleccion);
-      this.adminService.editarColeccion(coleccion);
+      if (coleccion.getFuentesCambiadas() != null && coleccion.getFuentesCambiadas()) {
+        this.adminService.editarColeccionAsync(coleccion);
+      } else {
+        coleccion.setFuentesCambiadas(false);
+        this.adminService.editarColeccion(coleccion);
+      }
       return "redirect:/admin/editarColeccion";
     } catch (Exception e) {
       List<ColeccionDto> colecciones = this.adminService.obtenerColecciones();
