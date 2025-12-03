@@ -22,6 +22,7 @@ import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.Resulta
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.resultados.ResultadoSpam;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.domain.ubicacion.Ubicacion;
+import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.EstadisticaProvinciaDto;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.servicioestadisticas.models.dtos.input.HechoInputDTO;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -125,7 +127,7 @@ public class EstadisticasService implements IEstadisticaService {
   }
 
   @Override
-  public void generarEstadisticasProvinciaPorCategoria(String categoria) {
+  public void generarEstadisticasProvinciaPorCategoria(List<CategoriaDto> categorias) {
     List<Hecho> hechos = this.webClient
         .get()
         .uri("/hechos")
@@ -136,15 +138,38 @@ public class EstadisticasService implements IEstadisticaService {
         .block();
 
     CalculadorProvinciaPorCategoria calculador = new CalculadorProvinciaPorCategoria();
-    ResultadoProvinciaPorCategoria resultado = calculador.provinciaConMasHechos(hechos, categoria);
 
-    if (resultado != null) {
-      this.repoProvinciaPorCategoria.save(resultado);
+    List<ResultadoProvinciaPorCategoria> resultados = new ArrayList<>();
+
+    categorias.forEach(categoria -> {
+      ResultadoProvinciaPorCategoria resultado = calculador.provinciaConMasHechos(hechos, categoria.getNombre());
+
+      if (resultado != null) {
+        resultados.add(resultado);
+      }
+    });
+
+    this.repoProvinciaPorCategoria.saveAll(resultados);
+
+  }
+
+  @Override
+  public void generarEstadisticasProvinciaParaTodasLasCategorias() {
+    List<CategoriaDto> categoriasDto = this.webClient
+        .get()
+        .uri("/categorias")
+        .retrieve()
+        .bodyToFlux(CategoriaDto.class)
+        .collectList()
+        .block();
+
+    if (categoriasDto != null) {
+      this.generarEstadisticasProvinciaPorCategoria(categoriasDto);
     }
   }
 
   @Override
-  public void generarEstadisticasHoraPorCategoria(String categoria) {
+  public void generarEstadisticasHoraPorCategoria(List<CategoriaDto> categorias) {
     List<Hecho> hechos = this.webClient
         .get()
         .uri("/hechos")
@@ -155,11 +180,35 @@ public class EstadisticasService implements IEstadisticaService {
         .block();
 
     CalculadorHoraPorCategoria calculador = new CalculadorHoraPorCategoria();
-    ResultadoHoraPorCategoria resultado = calculador.horaConMasHechos(hechos, categoria);
 
-    if (resultado != null) {
-      this.repoHoraPorCategoria.save(resultado);
+    List<ResultadoHoraPorCategoria> resultados = new ArrayList<>();
+
+    categorias.forEach(categoria -> {
+      ResultadoHoraPorCategoria resultado = calculador.horaConMasHechos(hechos, categoria.getNombre());
+
+      if (resultado != null) {
+        resultados.add(resultado);
+      }
+    });
+
+    this.repoHoraPorCategoria.saveAll(resultados);
+
+  }
+
+  @Override
+  public void generarEstadisticasHoraParaTodasLasCategorias() {
+    List<CategoriaDto> categoriasDto = this.webClient
+        .get()
+        .uri("/categorias")
+        .retrieve()
+        .bodyToFlux(CategoriaDto.class)
+        .collectList()
+        .block();
+
+    if (categoriasDto != null) {
+      this.generarEstadisticasHoraPorCategoria(categoriasDto);
     }
+
   }
 
   @Override
@@ -174,10 +223,13 @@ public class EstadisticasService implements IEstadisticaService {
         .block();
 
     CalculadorSpam calculador = new CalculadorSpam();
-    ResultadoSpam resultado = calculador.calcular(solicitudes);
 
-    if (resultado != null) {
-      this.repoSpam.save(resultado);
+    if (solicitudes != null) {
+      ResultadoSpam resultado = calculador.calcular(solicitudes);
+
+      if (resultado != null) {
+        this.repoSpam.save(resultado);
+      }
     }
 
   }
