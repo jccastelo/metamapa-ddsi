@@ -256,6 +256,37 @@
         box-shadow: 0 6px 16px rgba(0,0,0,0.2);
     }
 
+    .btn-limpiar-filtros {
+        padding: 0.6rem 1rem;
+        border: 2px solid #e74c3c;
+        background: white;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e74c3c;
+    }
+
+    .btn-limpiar-filtros:hover {
+        background: #e74c3c;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+    }
+
+    .btn-limpiar-filtros svg {
+        transition: transform 0.2s ease;
+    }
+
+    .btn-limpiar-filtros:hover svg {
+        transform: scale(1.1);
+    }
+
     /* ================= PAGINACIÓN MODERNA ================= */
     .pagination-container {
         margin: 2rem 0;

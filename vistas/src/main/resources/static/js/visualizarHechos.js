@@ -201,6 +201,31 @@ if (keywordInput) {
 }
 
 // ================= PAGINACIÓN =================
+// Función para limpiar filtros
+function limpiarFiltros() {
+    // Obtener la colección seleccionada
+    const coleccionSelect = document.getElementById('colecciones');
+    const coleccionId = coleccionSelect ? coleccionSelect.value : null;
+
+    // Obtener el modo de navegación seleccionado
+    const modoNavegacionRadios = document.querySelectorAll('input[name="modoNavegacion"]:checked');
+    const modoNavegacion = modoNavegacionRadios.length > 0 ? modoNavegacionRadios[0].value : null;
+
+    if (!coleccionId) {
+        alert('Por favor, selecciona una colección primero');
+        return;
+    }
+
+    // Construir URL solo con colección y modo de navegación
+    let url = '/visualizarHechos?coleccionId=' + encodeURIComponent(coleccionId);
+    if (modoNavegacion) {
+        url += '&modoNavegacion=' + encodeURIComponent(modoNavegacion);
+    }
+
+    // Navegar a la URL sin filtros
+    window.location.href = url;
+}
+
 // Función para navegar a una página específica
 function navigateToPage(pageNumber) {
     const pageInput = document.getElementById('page');
