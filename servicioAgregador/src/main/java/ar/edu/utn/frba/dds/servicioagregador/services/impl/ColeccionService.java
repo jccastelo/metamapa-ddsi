@@ -211,6 +211,19 @@ public class ColeccionService implements IColeccionService {
     return hechosToDto(pagina);
   }
 
+
+  public List<ColeccionOutputDTO> obtenerTopColecciones(Integer topN) {
+    return this.coleccionRepository
+        .findColeccionsByOrderByCantidadDeHechosDesc()
+        .stream()
+        .limit(topN)
+        .map(this::coleccionOutputDto)
+        .collect(Collectors.toList());
+  }
+
+
+
+
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
 

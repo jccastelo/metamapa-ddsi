@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.input.ColeccionInputDTO;
 import ar.edu.utn.frba.dds.vistas.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
+import ar.edu.utn.frba.dds.vistas.services.HechoService;
 import ar.edu.utn.frba.dds.vistas.services.apiServices.AgregadorApiService;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,21 +29,28 @@ import static java.lang.Math.floor;
 @Controller
 public class HomeController {
 
+  @Autowired
   private ColeccionService coleccionService;
+
+  @Autowired
+  private HechoService hechoService;
+
   @Autowired
   private AgregadorApiService agregadorApiService;
 
-  public HomeController(ColeccionService coleccionService) {
-    this.coleccionService = coleccionService;
-  }
+  @GetMapping({"/home", "/"})
+  public String home(Model model) {
 
-  @GetMapping("/home")
-  public String home() {
-    return "landing_page";
-  }
+    var cantidad = 3;
 
-  @GetMapping("/")
-  public String landingPage() {
+    List<ColeccionDto> coleccionesDestacadas = this.coleccionService.obtenerColeccionesDestacadas(cantidad);
+    List<HechoDto> hechosRecientesCarga = this.hechoService.obtenerHechosRecientesPorCarga(cantidad);
+    List<HechoDto> hechosRecientesAcontecimiento = this.hechoService.obtenerHechosRecientesPorAcontecimiento(cantidad);
+
+    model.addAttribute("coleccionesDestacadas", coleccionesDestacadas);
+    model.addAttribute("hechosRecientesCarga", hechosRecientesCarga);
+    model.addAttribute("hechosRecientesAcontecimiento", hechosRecientesAcontecimiento);
+
     return "landing_page";
   }
 

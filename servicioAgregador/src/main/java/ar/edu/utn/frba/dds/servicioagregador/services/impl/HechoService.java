@@ -166,6 +166,26 @@ public class HechoService implements IHechoService {
   }
 
 
+  @Override
+  public List<HechoOutputDTO> getHechosCargaReciente() {
+    return this.hechoRepository
+        .findTop3ByOrderByFechaDeCargaDesc()
+        .stream()
+        //.limit(topN)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<HechoOutputDTO> getHechosAcontecimientoReciente() {
+    return this.hechoRepository
+        .findTop3ByOrderByFechaAcontecimientoDesc()
+        .stream()
+        //.limit(topN)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
 
 
 

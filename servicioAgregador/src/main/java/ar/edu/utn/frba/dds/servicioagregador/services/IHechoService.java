@@ -15,4 +15,6 @@ public interface IHechoService {
   List<Hecho> obtenerHechosRecientes(Fuente fuente);
   HechoOutputDTO editarHecho(String id, HechoInputDTO hechoDto);
   void completarUbicaciones();
+  List<HechoOutputDTO> getHechosCargaReciente();
+  List<HechoOutputDTO> getHechosAcontecimientoReciente();
 }

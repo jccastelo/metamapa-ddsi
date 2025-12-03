@@ -11,4 +11,8 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
   Hecho findHechoById(String id);
 
   List<Hecho> findHechosByUbicacion_ProvinciaIsNull();
+
+  List<Hecho> findTop3ByOrderByFechaAcontecimientoDesc();
+
+  List<Hecho> findTop3ByOrderByFechaDeCargaDesc();
 }

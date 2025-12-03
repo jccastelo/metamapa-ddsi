@@ -127,4 +127,12 @@ public class AgregadorApiService {
   public void enviarSolicitudEliminacion(SolicitudEliminacionOutputDto solicitud) {
     this.webApiCallerService.post(urlAgregador + "/solicitudes", solicitud, SolicitudEliminacionInputDto.class);
   }
+
+  public List<ColeccionDto> obtenerColeccionesDestacadas(int cantidad) {
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/colecciones?top=" + cantidad, ColeccionDto.class);
+  }
+
+  public List<HechoDto> obtenerHechosDestacados(int cantidad, String fechaDe) {
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/hechos?top=" + cantidad + "&fechaDe=" + fechaDe, HechoDto.class);
+  }
 }

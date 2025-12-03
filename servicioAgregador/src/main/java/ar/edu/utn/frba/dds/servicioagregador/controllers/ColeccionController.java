@@ -43,8 +43,12 @@ public class ColeccionController {
   }
 
   @GetMapping
-  public List<ColeccionOutputDTO> getColecciones() {
-    return this.coleccionService.obtenerTodasLasColecciones();
+  public List<ColeccionOutputDTO> getColecciones(@RequestParam(required = false) Integer top) {
+    if (top == null) {
+      return this.coleccionService.obtenerTodasLasColecciones();
+    } else {
+      return this.coleccionService.obtenerTopColecciones(top);
+    }
   }
 
   @GetMapping("/{coleccionId}")
