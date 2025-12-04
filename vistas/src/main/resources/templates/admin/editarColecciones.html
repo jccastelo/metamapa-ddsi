@@ -31,6 +31,11 @@
                 </div>
                 <form th:action="@{/admin/editarColeccion}" th:object="${coleccion}" method="post" id="editCollectionForm">
                     <input type="hidden" th:field="*{id}" />
+                    <input type="hidden" th:field="*{fuentesCambiadas}" id="fuentesCambiadas" value="false" />
+
+                    <!-- Guardar el estado inicial de fuentes para comparación -->
+                    <input type="hidden" id="fuentesOriginales" th:value="${#strings.listJoin(coleccion.fuentes.![tipo + ':' + (tipo == 'estatica' ? archivo.id : (tipo == 'proxy' ? proxy.id : 'dinamica'))], '|')}" />
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>Nombre</label>
@@ -360,12 +365,22 @@
             }
         });
 
+        // Detectar cambios en fuentes antes de serializar
+        const fuentesOriginales = document.getElementById('fuentesOriginales').value || '';
+        const fuentesActuales = [];
+
         // Serialize fuentes
         document.querySelectorAll('#sourcesList .list-item').forEach((item, index) => {
             const tipo = item.dataset.tipo;
             const nombre = item.querySelector('.list-item-title')?.innerText || '';
             const id = item.dataset.id || item.querySelector('.list-item-description')?.innerText || '';
             const fuenteId = item.dataset.fuenteId || '';
+
+            // Construir identificador único de la fuente actual
+            const fuenteIdentificador = tipo === 'estatica' ? `estatica:${id}` :
+                                       tipo === 'proxy' ? `proxy:${id}` :
+                                       'dinamica:dinamica';
+            fuentesActuales.push(fuenteIdentificador);
 
             let input;
             input = createHiddenInput(`fuentes[${index}].tipo`, tipo); if (input) form.appendChild(input);
@@ -382,8 +397,27 @@
             }
         });
 
+        // Comparar fuentes originales con actuales
+        const fuentesOriginalesArray = fuentesOriginales ? fuentesOriginales.split('|').filter(f => f) : [];
+        const fuentesCambiadas = !arraysIguales(fuentesOriginalesArray, fuentesActuales);
+
+        // Actualizar el campo hidden
+        document.getElementById('fuentesCambiadas').value = fuentesCambiadas ? 'true' : 'false';
+
+        console.log('Fuentes originales:', fuentesOriginalesArray);
+        console.log('Fuentes actuales:', fuentesActuales);
+        console.log('Fuentes cambiadas:', fuentesCambiadas);
+
         // Finally submit
         form.submit();
+    }
+
+    // Función auxiliar para comparar arrays sin importar el orden
+    function arraysIguales(arr1, arr2) {
+        if (arr1.length !== arr2.length) return false;
+        const sorted1 = [...arr1].sort();
+        const sorted2 = [...arr2].sort();
+        return sorted1.every((val, index) => val === sorted2[index]);
     }
     function resetForm() {
         document.getElementById('editCollectionForm').reset();

@@ -39,10 +39,6 @@ public class HechoEstaticoBuilder implements HechoBuilderStrategy {
           .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
           .fechaDeCarga(hechoDto.getFechaDeCarga())
           .origen(this.matchearOrigen(hechoDto.getOrigen()))
-          .etiquetas(hechoDto.getEtiquetasId()
-              .stream()
-              .map(this.etiquetaRepository::findEtiquetaById)
-              .collect(Collectors.toList()))
           .archivoOrigen(Archivo.builder().nombre(hechoDto.getArchivoOrigen().getNombre()).id(hechoDto.getArchivoOrigen().getId()).build())
           .build())
         .collect(Collectors.toList());

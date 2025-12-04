@@ -31,60 +31,67 @@
 
 <!-- Main Content -->
 <main class="main-content">
-    <!-- Destacados Section -->
-    <section class="section">
-        <h2>Destacados</h2>
-        <div class="section-container">
-            <button class="nav-arrow prev">‹</button>
-            <div class="grid" id="destacados">
-                <div class="card">
-                    <div class="card-placeholder">Imagen destacada 1</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Imagen destacada 2</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Imagen destacada 3</div>
-                </div>
-            </div>
-            <button class="nav-arrow next">›</button>
-        </div>
-    </section>
 
     <!-- Colecciones Section -->
     <section class="section">
-        <h2>Colecciones</h2>
+        <h2>Colecciones Destacadas</h2>
         <div class="section-container">
             <button class="nav-arrow prev">‹</button>
             <div class="grid" id="colecciones">
-                <div class="card">
-                    <div class="card-placeholder">Colección 1</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Colección 2</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Colección 3</div>
+                <a th:each="coleccion : ${coleccionesDestacadas}"
+                   th:href="@{/visualizarHechos(coleccionId=${coleccion.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${coleccion.nombre}">Nombre de la Colección</h3>
+                        <small class="card-info" th:text="'Hechos: ' + ${coleccion.tamanio}">Cantidad de hechos</small>
+                    </div>
+                </a>
+                <div th:if="${coleccionesDestacadas == null or coleccionesDestacadas.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay colecciones disponibles</div>
                 </div>
             </div>
             <button class="nav-arrow next">›</button>
         </div>
     </section>
 
-    <!-- Hechos Section -->
+    <!-- Destacados Section (Hechos recientes por carga) -->
     <section class="section">
-        <h2>Hechos</h2>
+        <h2>Hechos Recientes</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="destacados">
+                <a th:each="hecho : ${hechosRecientesCarga}"
+                   th:href="@{/hechos/{id}(id=${hecho.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${hecho.titulo}">Título del Hecho</h3>
+                        <small class="card-date" th:if="${hecho.fechaDeCarga}" th:text="${#temporals.format(hecho.fechaDeCarga, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                    </div>
+                </a>
+                <div th:if="${hechosRecientesCarga == null or hechosRecientesCarga.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay hechos recientes disponibles</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+
+    <!-- Hechos Recientes por Acontecimiento Section -->
+    <section class="section">
+        <h2>Hechos Actuales</h2>
         <div class="section-container">
             <button class="nav-arrow prev">‹</button>
             <div class="grid" id="hechos">
-                <div class="card">
-                    <div class="card-placeholder">Hecho 1</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Hecho 2</div>
-                </div>
-                <div class="card">
-                    <div class="card-placeholder">Hecho 3</div>
+                <a th:each="hecho : ${hechosRecientesAcontecimiento}"
+                   th:href="@{/hechos/{id}(id=${hecho.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${hecho.titulo}">Título del Hecho</h3>
+                        <small class="card-date" th:if="${hecho.fechaAcontecimiento}" th:text="${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                    </div>
+                </a>
+                <div th:if="${hechosRecientesAcontecimiento == null or hechosRecientesAcontecimiento.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay hechos disponibles</div>
                 </div>
             </div>
             <button class="nav-arrow next">›</button>

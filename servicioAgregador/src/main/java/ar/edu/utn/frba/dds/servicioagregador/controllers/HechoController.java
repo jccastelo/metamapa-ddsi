@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,8 +25,20 @@ public class HechoController {
   private IHechoService hechoService;
 
   @GetMapping
-  public List<HechoOutputDTO> getHechos() {
+  public List<HechoOutputDTO> getHechos(@RequestParam(required = false) Integer top,
+                                        @RequestParam(required = false) String fechaDe) {
+
+    if (top != null && fechaDe != null) {
+      return switch (fechaDe) {
+        case "CARGA" -> this.hechoService.getHechosCargaReciente();
+        case "ACONTECIMIENTO" -> this.hechoService.getHechosAcontecimientoReciente();
+        default -> this.hechoService.obtenerTodosLosHechos();
+      };
+    }
+
     return this.hechoService.obtenerTodosLosHechos();
+
+
   }
 
   @GetMapping("/{id}")

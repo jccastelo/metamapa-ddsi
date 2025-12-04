@@ -163,6 +163,7 @@ public class SolicitudService implements ISolicitudService {
         .build());
     outputDto.setMotivo(solicitud.getMotivoSolicitud().getDescripcion());
     outputDto.setFechaAlta(solicitud.getFechaSolicitud());
+    outputDto.setEsSpam(solicitud.getEsSpam());
     return outputDto;
   }
 

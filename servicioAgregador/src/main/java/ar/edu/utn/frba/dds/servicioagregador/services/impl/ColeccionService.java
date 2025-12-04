@@ -80,6 +80,8 @@ public class ColeccionService implements IColeccionService {
   private IArchivoRepository archivoRepository;
   @Autowired
   private IProxyRepository proxyRepository;
+  @Autowired
+  private jakarta.persistence.EntityManager entityManager;
 
 
   @Autowired
@@ -165,6 +167,7 @@ public class ColeccionService implements IColeccionService {
     var criterioDePertenencia = new CriterioDePertenencia();
     coleccionDTO.getCriterios()
         .forEach(criterio -> criterioDePertenencia.agregarCriterio(this.mapearCriterio(criterio)));
+    criterioDePertenencia.setFueModificado(true);
     coleccion.setCriterioDePertenencia(criterioDePertenencia);
 
     coleccion.setFuentes(coleccionDTO.getFuentes()
@@ -175,7 +178,12 @@ public class ColeccionService implements IColeccionService {
 
     coleccion.setAlgoritmoDeConsenso(this.mapearAlgoConsenso(coleccionDTO.getAlgoritmoConsenso()));
 
-    coleccion.actualizarUltimaModificacion(); //todo revisar si todo ok esta linea
+    coleccion.actualizarUltimaModificacion();
+
+    if (coleccionDTO.getFuentesCambiadas() != null && coleccionDTO.getFuentesCambiadas()) {
+      coleccion.recargarHechos();
+      this.hechoRepository.saveAll(coleccion.getHechosInternos());
+    }
 
     this.coleccionRepository.save(coleccion);
     return coleccionOutputDto(coleccion);
@@ -203,18 +211,24 @@ public class ColeccionService implements IColeccionService {
     return hechosToDto(pagina);
   }
 
+
+  public List<ColeccionOutputDTO> obtenerTopColecciones(Integer topN) {
+    return this.coleccionRepository
+        .findColeccionsByOrderByCantidadDeHechosDesc()
+        .stream()
+        .limit(topN)
+        .map(this::coleccionOutputDto)
+        .collect(Collectors.toList());
+  }
+
+
+
+
   private Filtro filtroFromDto(FiltrosDto filtrosDto) {
     Filtro filtro = new Filtro();
 
     if (filtrosDto.getCategoria() != null) {
       filtro.setCategoria(this.categoriaRepository.findCategoriaById(filtrosDto.getCategoria())); //TODO-> usar mejor un id?
-    }
-
-    if (filtrosDto.getEtiquetasId() != null) {
-      filtrosDto.getEtiquetasId().forEach(etiquetaId -> {
-        var etiqueta = this.etiquetaRepository.findEtiquetaById(etiquetaId);
-        filtro.agregarEtiqueta(etiqueta);
-      });
     }
 
     if ((filtrosDto.getProvincia() != null) || (filtrosDto.getLocalidad() != null)) {
@@ -242,10 +256,6 @@ public class ColeccionService implements IColeccionService {
     return filtro;
   }
 
-  public List<String> obtenerEtiquetas(String idColeccion){
-    return etiquetaRepository.obtenerEtiquetasPorColeccion(idColeccion);
-  }
-
 
 
 
@@ -270,14 +280,61 @@ public class ColeccionService implements IColeccionService {
   private Coleccion wrFindColeccionById(String id) {
     Coleccion coleccion = this.coleccionRepository.findColeccionById(id);
 
-    coleccion.getFuentes().forEach(fuente -> {
-      if (fuente instanceof FuenteProxy) {
-        this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
-      }
-    });
+    coleccion.getFuentes().forEach(this::setearFuente);
 
     return coleccion;
   }
+
+  private List<Coleccion> wrFindColeccionsByUltimaModificacionIsAfter(LocalDateTime fecha) {
+    List<Coleccion> colecciones = this.coleccionRepository.findColeccionsByUltimaModificacionIsAfter(fecha);
+
+    colecciones.forEach(coleccion -> {
+      coleccion.getFuentes().forEach(this::setearFuente);
+    });
+
+    return colecciones;
+  }
+
+  private List<Coleccion> wrFindColeccionsByCriterioDePertenencia_FueModificado(Boolean fueModificado) {
+
+    List<Coleccion> colecciones = this.coleccionRepository
+        .findColeccionsByCriterioDePertenencia_FueModificado(fueModificado);
+
+    colecciones.forEach(coleccion -> {
+      coleccion.getFuentes().forEach(this::setearFuente);
+    });
+
+    return colecciones;
+
+  }
+
+  private List<Coleccion> wrFindColeccionsByFuentesContains(Fuente fuenteBuscada) {
+    List<Coleccion> colecciones = this.coleccionRepository.findColeccionsByFuentesContains(List.of(fuenteBuscada));
+
+    colecciones.forEach(coleccion -> {
+      coleccion.getFuentes().forEach(this::setearFuente);
+    });
+
+    return colecciones;
+  }
+
+
+  //SET FUENTE
+  private Fuente setearFuente(Fuente fuente) {
+    if (fuente instanceof  FuenteEstatica) {
+      this.fuenteFactory.setearFuenteEstaticaAdapter((FuenteEstatica) fuente);
+    } else if (fuente instanceof FuenteDinamica) {
+      this.fuenteFactory.setearFuenteDinamicaAdapter((FuenteDinamica) fuente);
+    } else if (fuente instanceof FuenteProxy) {
+      this.fuenteFactory.setearFuenteProxyAdapter((FuenteProxy) fuente);
+    }
+    return fuente;
+  }
+
+
+
+
+
 
 
   // COLECCION -> OUTPUT DTO
@@ -386,10 +443,6 @@ public class ColeccionService implements IColeccionService {
 
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
-
-    if (hecho.getEtiquetas() != null) {
-      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
-    }
 
     if (hecho.getArchivoOrigen() != null) {
       var archivoDto = new ArchivoDto();
@@ -568,20 +621,31 @@ public class ColeccionService implements IColeccionService {
 
   // REFRESCO COLECCIONES CADA 1 HORA
   @Override
+  @Transactional
   public Mono<Void> refrescarColecciones() {
 
     this.refrescarPorCriterios();
 
-    refrescarEn(fuenteFactory.crearFuenteDinamica());
-    refrescarEn(fuenteFactory.crearFuenteEstatica());
+    // Buscar fuentes existentes en la BD por tipo
+    Fuente fuente = this.fuenteRepository.findFuenteByTipo("dinamica").orElseThrow(RuntimeException::new);
+    this.fuenteFactory.setearFuenteDinamicaAdapter((FuenteDinamica) fuente);
+    this.refrescarEn(fuente);
+
+
+
+    /*
+    this.fuenteRepository.findFuenteByTipo("estatica")
+        .ifPresent(this::refrescarEn);
+     */
 
     return Mono.empty();
   }
 
-  private void refrescarEn(Fuente fuente) {
+  @Transactional
+  public void refrescarEn(Fuente fuente) {
     List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente);
     this.hechoRepository.saveAll(hechosActualizados);
-    this.coleccionRepository.findColeccionsByFuentesContains(List.of(fuente)) //TODO capaz se puede mejorar(ojala)
+    this.wrFindColeccionsByFuentesContains(fuente)
         .forEach(coleccion -> {
           if (hechosActualizados != null) {
             hechosActualizados.forEach(coleccion::agregarHecho);
@@ -592,11 +656,11 @@ public class ColeccionService implements IColeccionService {
         });
   }
 
-  private void refrescarPorCriterios() {
-    this.coleccionRepository.findColeccionsByCriterioDePertenencia_FueModificado(true)
+  @Transactional
+  public void refrescarPorCriterios() {
+    this.wrFindColeccionsByCriterioDePertenencia_FueModificado(true)
         .forEach(coleccion -> {
           coleccion.revalidarPorCriterio();
-          coleccion.actualizarUltimaModificacion();
           coleccion.actualizarCantidadDeHechos();
           this.coleccionRepository.save(coleccion);
         });
@@ -605,26 +669,20 @@ public class ColeccionService implements IColeccionService {
 
   // CONSENSUAR COLECCIONES CADA CIERTAS HS
   @Override
+  @Transactional
   public void consensuarColecciones(LocalDateTime fecha) {
-    this.coleccionRepository.findColeccionsByUltimaModificacionIsAfter(fecha)
+    this.wrFindColeccionsByUltimaModificacionIsAfter(fecha)
         .forEach(coleccion -> {
           coleccion.consensuarHechos();
           this.coleccionRepository.save(coleccion);
         });
   }
 
+  @Transactional
   public void consensuar(String id) {
     Coleccion coleccion = this.wrFindColeccionById(id);
-    coleccion.consensuarHechos();
-    List<Hecho> hechosConsensuados = coleccion.getHechosConsensuados();
+    List<Hecho> hechosConsensuados = coleccion.consensuarHechos();
 
-    hechosConsensuados.forEach(hecho -> {
-      if (hecho.getFuente().getTipo().equals("proxy")) {
-        hecho.setId(UUID.randomUUID().toString());
-        //this.hechoRepository.save(hecho);
-      }
-    });
-    this.hechoRepository.saveAll(hechosConsensuados);
     this.coleccionRepository.save(coleccion);
   }
 

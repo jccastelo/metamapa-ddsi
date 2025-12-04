@@ -13,4 +13,5 @@ public class SolicitudEliminacionOutputDto {
   private ContribuyenteDto contribuyente;
   private String motivo;
   private LocalDateTime fechaAlta;
+  private Boolean esSpam;
 }

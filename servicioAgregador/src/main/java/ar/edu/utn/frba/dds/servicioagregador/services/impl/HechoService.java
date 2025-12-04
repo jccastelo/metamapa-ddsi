@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.C
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.contenidoMultimedia.TipoContenido;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteEstatica;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
@@ -28,6 +29,7 @@ import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
 import ar.edu.utn.frba.dds.servicioagregador.services.fuenteFactory.FuenteFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import java.util.ArrayList;
@@ -164,6 +166,26 @@ public class HechoService implements IHechoService {
   }
 
 
+  @Override
+  public List<HechoOutputDTO> getHechosCargaReciente() {
+    return this.hechoRepository
+        .findTop3ByOrderByFechaDeCargaDesc()
+        .stream()
+        //.limit(topN)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<HechoOutputDTO> getHechosAcontecimientoReciente() {
+    return this.hechoRepository
+        .findTop3ByOrderByFechaAcontecimientoDesc()
+        .stream()
+        //.limit(topN)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
 
 
 
@@ -198,9 +220,9 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
 
-    if (hecho.getEtiquetas() != null) {
-      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
-    }
+//    if (hecho.getEtiquetas() != null) {
+//      hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+//    }
 
     if (hecho.getArchivoOrigen() != null) {
       var archivoDto = new ArchivoDto();
@@ -290,6 +312,7 @@ public class HechoService implements IHechoService {
 
   // COMPLETAR UBICACIONES CADA CIERTAS HS
   @Override
+  @Transactional
   public void completarUbicaciones() {
 
     List<Hecho> hechosSinProvincia = this.hechoRepository.findHechosByUbicacion_ProvinciaIsNull();

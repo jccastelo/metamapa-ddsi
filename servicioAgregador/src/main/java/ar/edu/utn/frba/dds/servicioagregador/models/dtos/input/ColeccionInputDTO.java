@@ -15,4 +15,5 @@ public class ColeccionInputDTO {
   private List<FuenteDTO> fuentes;
   private String algoritmoConsenso;
   private int tamanio;
+  private Boolean fuentesCambiadas;
 }

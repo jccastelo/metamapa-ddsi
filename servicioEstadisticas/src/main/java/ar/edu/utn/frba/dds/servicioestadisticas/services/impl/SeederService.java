@@ -10,8 +10,6 @@ public class SeederService {
   private IEstadisticaService estadisticaService;
 
   public void init() {
-    this.estadisticaService.generasEstadisticasProvincia();
-    this.estadisticaService.generarEstadisticasCategoria();
     this.estadisticaService.generarEstadisticasSpam();
   }
 }

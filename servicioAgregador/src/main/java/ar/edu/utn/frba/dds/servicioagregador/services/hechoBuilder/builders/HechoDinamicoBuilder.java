@@ -41,10 +41,6 @@ public class HechoDinamicoBuilder implements HechoBuilderStrategy {
             .fechaAcontecimiento(hechoDto.getFechaAcontecimiento())
             .fechaDeCarga(hechoDto.getFechaDeCarga())
             .origen(this.matchearOrigen(hechoDto.getOrigen()))
-            .etiquetas(hechoDto.getEtiquetasId()
-                .stream()
-                .map(this.etiquetaRepository::findEtiquetaById)
-                .collect(Collectors.toList()))
             .contribuyente(Contribuyente.builder()
                 .nombre(hechoDto
                     .getContribuyente()

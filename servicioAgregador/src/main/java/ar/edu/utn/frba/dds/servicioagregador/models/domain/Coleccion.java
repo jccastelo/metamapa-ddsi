@@ -72,7 +72,7 @@ public class Coleccion {
   @Column(name = "algoritmo_de_consenso")
   private IAlgoritmoDeConsenso algoritmoDeConsenso;
 
-  @ManyToMany
+  @ManyToMany(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
   @JoinTable(
       name = "coleccion_hecho_consensuado",
       joinColumns = @JoinColumn(name = "coleccion_id"),
@@ -92,6 +92,7 @@ public class Coleccion {
     this.criterioDePertenencia = null;
     this.fuentes = new ArrayList<>();
     this.hechos = new ArrayList<>();
+    this.hechosConsensuados = new ArrayList<>();
     this.ultimaModificacion = LocalDateTime.now();
   }
 
@@ -108,6 +109,12 @@ public class Coleccion {
               System.out.println("El hecho " + hecho.getTitulo() + " no fue agregado ya que está eliminado");
             }
           }));
+  }
+
+  public void recargarHechos() {
+    this.limpiarHechos();
+    this.agregarHechosDeFuente();
+    this.actualizarCantidadDeHechos();
   }
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
@@ -175,14 +182,33 @@ public class Coleccion {
     return this.getHechos();
   }
 
-  public void consensuarHechos() {
-    if (algoritmoDeConsenso != null) {
-      this.hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
+  public List<Hecho> getHechosConsensuados() {
+    if (this.hechosConsensuados == null) {
+      this.hechosConsensuados = new ArrayList<>();
     }
+    return this.hechosConsensuados;
+  }
+
+  public List<Hecho> consensuarHechos() {
+    this.limpiarHechosConsensuados();
+    if (algoritmoDeConsenso != null) {
+      List<Hecho> hechosConsensuados = this.algoritmoDeConsenso.consensuarListaDeHechos(this);
+      this.hechosConsensuados.addAll(hechosConsensuados);
+      return hechosConsensuados;
+    }
+    return this.hechosConsensuados;
   }
 
   private void limpiarHechos() {
     this.hechos.clear();
+  }
+
+  private void limpiarHechosConsensuados() {
+    if (this.hechosConsensuados == null) {
+      this.hechosConsensuados = new ArrayList<>();
+    } else {
+      this.hechosConsensuados.clear();
+    }
   }
 
   public void actualizarUltimaModificacion() {

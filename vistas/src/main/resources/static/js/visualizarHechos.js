@@ -70,8 +70,8 @@ if (input && dropdown) {
 let map;
 let markers = [];
 
-// Esperar a que cargue el DOM
-document.addEventListener('DOMContentLoaded', function() {
+// Función para inicializar el mapa
+function initMap() {
     // Verificar que Leaflet esté cargado
     if (typeof L === 'undefined') {
         console.error('Leaflet library failed to load');
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function() {
             mapaDiv.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;"><p>Error al cargar el mapa: ' + error.message + '</p></div>';
         }
     }
-});
+}
 
 // Function to focus on a specific point
 function focusOnMap(lat, lng) {
@@ -128,6 +128,12 @@ function focusOnMap(lat, lng) {
         setTimeout(() => focusOnMap(lat, lng), 500);
         return;
     }
+
+    // Desplazar la página hacia arriba del todo
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
 
     map.setView([lat, lng], 16);
 
@@ -192,6 +198,210 @@ if (keywordInput) {
         console.log('Búsqueda por palabra clave:', this.value);
         // Here you would implement keyword filtering
     });
+}
+
+// ================= PAGINACIÓN =================
+// Función para limpiar filtros
+function limpiarFiltros() {
+    // Obtener la colección seleccionada
+    const coleccionSelect = document.getElementById('colecciones');
+    const coleccionId = coleccionSelect ? coleccionSelect.value : null;
+
+    // Obtener el modo de navegación seleccionado
+    const modoNavegacionRadios = document.querySelectorAll('input[name="modoNavegacion"]:checked');
+    const modoNavegacion = modoNavegacionRadios.length > 0 ? modoNavegacionRadios[0].value : null;
+
+    if (!coleccionId) {
+        alert('Por favor, selecciona una colección primero');
+        return;
+    }
+
+    // Construir URL solo con colección y modo de navegación
+    let url = '/visualizarHechos?coleccionId=' + encodeURIComponent(coleccionId);
+    if (modoNavegacion) {
+        url += '&modoNavegacion=' + encodeURIComponent(modoNavegacion);
+    }
+
+    // Navegar a la URL sin filtros
+    window.location.href = url;
+}
+
+// Función para navegar a una página específica
+function navigateToPage(pageNumber) {
+    const pageInput = document.getElementById('page');
+    const totalPages = parseInt(document.getElementById('totalPages').value);
+
+    // Validar que la página esté en el rango válido
+    if (pageNumber >= 0 && pageNumber < totalPages) {
+        pageInput.value = pageNumber;
+        document.getElementById('my-form').submit();
+    }
+}
+
+// Función para navegar considerando si hay filtros o no
+function navigateToPageWithFilters(pageNumber) {
+    const pageInput = document.getElementById('page');
+    const conFiltros = document.getElementById('conFiltros').value === 'true';
+
+    if (conFiltros) {
+        // Con filtros: Permitir navegar sin restricciones (el backend detectará si nos pasamos)
+        if (pageNumber >= 0) {
+            pageInput.value = pageNumber;
+            document.getElementById('my-form').submit();
+        }
+    } else {
+        // Sin filtros: Validar normalmente
+        navigateToPage(pageNumber);
+    }
+}
+
+// Generar los números de página dinámicamente
+function generatePaginationNumbers() {
+    const paginationNumbers = document.getElementById('paginationNumbers');
+    if (!paginationNumbers) return;
+
+    const currentPage = parseInt(document.getElementById('page').value);
+    const totalPages = parseInt(document.getElementById('totalPages').value);
+    const conFiltros = document.getElementById('conFiltros').value === 'true';
+    const esUltimaPaginaConFiltros = document.getElementById('esUltimaPaginaConFiltros').value === 'true';
+
+    paginationNumbers.innerHTML = '';
+
+    // Si estamos en la última página con filtros, solo mostrar hasta la página actual
+    let maxPageToShow = totalPages - 1;
+    if (conFiltros && esUltimaPaginaConFiltros) {
+        maxPageToShow = currentPage; // No mostrar páginas posteriores
+    }
+
+    // Calcular el rango de páginas a mostrar
+    let startPage = Math.max(0, currentPage - 2);
+    let endPage = Math.min(maxPageToShow, currentPage + 2);
+
+    // Ajustar para siempre mostrar hasta 5 páginas cuando sea posible
+    if (endPage - startPage < 4 && !esUltimaPaginaConFiltros) {
+        if (startPage === 0) {
+            endPage = Math.min(maxPageToShow, startPage + 4);
+        } else if (endPage === maxPageToShow) {
+            startPage = Math.max(0, endPage - 4);
+        }
+    }
+
+    // Siempre mostrar la primera página
+    if (startPage > 0) {
+        const firstBtn = createPageButton(0, currentPage);
+        paginationNumbers.appendChild(firstBtn);
+
+        // Mostrar "..." si hay páginas ocultas
+        if (startPage > 1) {
+            const dots = document.createElement('span');
+            dots.className = 'pagination-dots';
+            dots.textContent = '...';
+            paginationNumbers.appendChild(dots);
+        }
+    }
+
+    // Mostrar páginas en el rango
+    for (let i = startPage; i <= endPage; i++) {
+        const pageBtn = createPageButton(i, currentPage);
+        paginationNumbers.appendChild(pageBtn);
+    }
+
+    // Mostrar "..." y última página si hay más páginas
+    // PERO: Si es la última página con filtros, no mostrar nada más
+    if (!esUltimaPaginaConFiltros && endPage < maxPageToShow) {
+        if (endPage < maxPageToShow - 1) {
+            const dots = document.createElement('span');
+            dots.className = 'pagination-dots';
+            dots.textContent = '...';
+            paginationNumbers.appendChild(dots);
+        }
+
+        const lastBtn = createPageButton(maxPageToShow, currentPage);
+        paginationNumbers.appendChild(lastBtn);
+    }
+}
+
+// Crear botón de página
+function createPageButton(pageNumber, currentPage) {
+    const button = document.createElement('button');
+    button.className = 'pagination-btn pagination-btn-number';
+    button.type = 'button';
+    button.textContent = pageNumber + 1;
+    button.setAttribute('form', 'my-form');
+
+    if (pageNumber === currentPage) {
+        button.classList.add('active');
+        button.disabled = true;
+    }
+
+    button.onclick = function() {
+        navigateToPageWithFilters(pageNumber);
+    };
+
+    return button;
+}
+
+// ================= INICIALIZACIÓN =================
+// Esperar a que el DOM esté completamente cargado
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar el mapa
+    initMap();
+
+    // Generar paginación (con un pequeño delay para asegurar que el DOM esté listo)
+    setTimeout(generatePaginationNumbers, 100);
+
+    // Configurar validación de fechas
+    setupDateValidation();
+
+    console.log('Aplicación inicializada correctamente');
+});
+
+// ================= VALIDACIÓN DE FECHAS =================
+function setupDateValidation() {
+    const fechaDesde = document.querySelector('input[name="fechaAcontecimientoDesde"]');
+    const fechaHasta = document.querySelector('input[name="fechaAcontecimientoHasta"]');
+
+    if (!fechaDesde || !fechaHasta) return;
+
+    // Validar cuando cambia la fecha "Desde"
+    fechaDesde.addEventListener('change', function() {
+        if (this.value && fechaHasta.value) {
+            if (this.value > fechaHasta.value) {
+                alert('La fecha "Desde" no puede ser mayor que la fecha "Hasta"');
+                this.value = ''; // Limpiar el campo
+            }
+        }
+        // Actualizar el mínimo permitido para "Hasta"
+        if (this.value) {
+            fechaHasta.min = this.value;
+        } else {
+            fechaHasta.removeAttribute('min');
+        }
+    });
+
+    // Validar cuando cambia la fecha "Hasta"
+    fechaHasta.addEventListener('change', function() {
+        if (this.value && fechaDesde.value) {
+            if (this.value < fechaDesde.value) {
+                alert('La fecha "Hasta" no puede ser menor que la fecha "Desde"');
+                this.value = ''; // Limpiar el campo
+            }
+        }
+        // Actualizar el máximo permitido para "Desde"
+        if (this.value) {
+            fechaDesde.max = this.value;
+        } else {
+            fechaDesde.removeAttribute('max');
+        }
+    });
+
+    // Aplicar restricciones iniciales si ya hay valores
+    if (fechaDesde.value) {
+        fechaHasta.min = fechaDesde.value;
+    }
+    if (fechaHasta.value) {
+        fechaDesde.max = fechaHasta.value;
+    }
 }
 
 // Date filters

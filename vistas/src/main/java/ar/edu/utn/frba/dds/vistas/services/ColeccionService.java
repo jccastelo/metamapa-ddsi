@@ -31,4 +31,8 @@ public class ColeccionService {
   public List<CategoriaDto> obtenerCategorias(){
     return this.agregadorApiService.obtenerCategorias();
   }
+
+  public List<ColeccionDto> obtenerColeccionesDestacadas(int cantidad){
+    return this.agregadorApiService.obtenerColeccionesDestacadas(cantidad);
+  }
 }

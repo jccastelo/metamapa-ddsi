@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class HechoService {
@@ -34,7 +35,7 @@ public class HechoService {
     HechoDto hechoDto;
     hechoDto = this.agregadorApiService.obtenerHecho(id);
 
-    if (hechoDto == null) {
+    if (hechoDto == null || (hechoDto.getProxy() != null && hechoDto.getProxy().getNombre().equals("metamapa"))) {
       hechoDto = this.proxyApiService.obtenerHecho(id);
     }
 
@@ -100,6 +101,15 @@ public class HechoService {
     contribuyente.setEstaRegistrado(true);
 
     return contribuyente;
+  }
+
+
+  public List<HechoDto> obtenerHechosRecientesPorCarga(int cantidad) {
+    return this.agregadorApiService.obtenerHechosDestacados(cantidad, "CARGA");
+  }
+
+  public List<HechoDto> obtenerHechosRecientesPorAcontecimiento(int cantidad) {
+    return this.agregadorApiService.obtenerHechosDestacados(cantidad, "ACONTECIMIENTO");
   }
 
 

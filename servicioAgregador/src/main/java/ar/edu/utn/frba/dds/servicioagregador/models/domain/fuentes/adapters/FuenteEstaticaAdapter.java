@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
 import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.Coordenada;
+import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Ubicacion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -64,7 +65,7 @@ public class FuenteEstaticaAdapter {
 
     // seteo provincias
     try {
-      hechosImportados = setearProvincias(hechosImportados);
+      hechosImportados = this.conversorCoordenadas.setearProvincias(hechosImportados);
     } catch (Exception e) {
       System.out.println("Error al setear provincias: " + e.getMessage());
     }
@@ -76,11 +77,10 @@ public class FuenteEstaticaAdapter {
     List<Hecho> hechosRecientesImportados;
     var unaHora = 1;
     LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
-    String path = this.baseUrl + "/hechos";
 
     hechosRecientesImportados = webClient.get()
         .uri(uriBuilder -> uriBuilder
-            .path(path)
+            .path("/hechos")
             .queryParam("fechaAlta", fechaAlta)
             .build())
         .retrieve()
@@ -108,43 +108,8 @@ public class FuenteEstaticaAdapter {
         .block();
   }
 
-
-  public List<Hecho> setearProvincias(List<Hecho> hechos) {
-
-    // filtro para ponerles provincia
-    List<Hecho> hechosConCoords = hechos.stream()
-        .filter(h -> h.getUbicacion() != null
-            && h.getUbicacion().getProvincia() == null
-            && h.getUbicacion().getCoordenadas() != null)
-        .toList();
-
-    if (!hechosConCoords.isEmpty()) {
-      List<Coordenada> coords = hechosConCoords.stream()
-          .map(h -> new Coordenada(
-              h.getUbicacion().getCoordenadas().getLatitud(),
-              h.getUbicacion().getCoordenadas().getLongitud()
-          ))
-          .toList();
-
-      List<String> provincias = conversorCoordenadas
-          .coordsToProvincias(coords)
-          .defaultIfEmpty(Collections.emptyList())
-          .block();
-
-      if (provincias != null) {
-        for (int i = 0; i < hechosConCoords.size() && i < provincias.size(); i++) {
-          String provincia = provincias.get(i);
-          if (provincia != null) {
-            hechosConCoords.get(i).getUbicacion().setProvincia(provincia);
-          }
-        }
-      }
-
-    }
-
-    return hechos;
-
+  public void setearProvincias(List<Hecho> hechos) {
+    this.conversorCoordenadas.setearProvincias(hechos);
   }
-
 
 }
