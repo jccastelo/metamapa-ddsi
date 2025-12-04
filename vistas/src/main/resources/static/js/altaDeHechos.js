@@ -32,7 +32,7 @@
 
             const fotos = ["jpg", "jpeg", "png", "gif", "bmp", "webp"];
             const videos = ["mp4", "mov", "avi", "mkv", "webm"];
-            const audios = ["mp3", "wav", "ogg", "aac", "flac"];
+            const audios = ["mp3", "wav", "ogg", "aac", "flac", "opus"];
             const textos = ["txt", "md", "json", "csv"];
 
             if (fotos.includes(ext)) return "FOTO";
@@ -49,10 +49,9 @@
             row.className = 'form-row multimedia-row';
             row.innerHTML = `
               <input type="hidden" name="contenidoMultimedia[${index}].id" value="${fileId || ''}" />
-              <div class="form-group" hidden=true>
-                <label>Path</label>
-                <input type="text" name="contenidoMultimedia[${index}].path" placeholder="URL o ruta del contenido" value="${filePath || ''}"/>
-              </div>
+          
+              <input type="hidden" name="contenidoMultimedia[${index}].path" placeholder="URL o ruta del contenido" value="${filePath || ''}"/>
+              
               <div class="form-group">
                 <label>Descripción</label>
                 <input type="text" name="contenidoMultimedia[${index}].descripcion" placeholder="Descripción del contenido" />

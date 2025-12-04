@@ -40,10 +40,14 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/servicioAgregacion/colecciones/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/servicioAgregacion/hechos").permitAll()
             .requestMatchers(HttpMethod.GET, "/servicioAgregacion/hechos/**").permitAll()
+            .requestMatchers(HttpMethod.POST, "/servicioAgregacion/hechos/**").permitAll()
+            .requestMatchers(HttpMethod.PUT, "/servicioAgregacion/hechos/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/servicioAgregacion/categorias").permitAll()
             .requestMatchers(HttpMethod.GET, "/servicioAgregacion/categorias/**").permitAll()
-            .requestMatchers(HttpMethod.GET, "/servicioAgregacion/etiquetas").permitAll()
-            .requestMatchers(HttpMethod.GET, "/servicioAgregacion/etiquetas/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/servicioAgregacion/solicitudes").permitAll()
+            .requestMatchers(HttpMethod.GET, "/servicioAgregacion/solicitudes/**").permitAll()
+            .requestMatchers(HttpMethod.POST, "/servicioAgregacion/solicitudes").permitAll()
+            .requestMatchers(HttpMethod.POST, "/servicioAgregacion/solicitudes/**").permitAll()
 
             // Health checks públicos
             .requestMatchers("/health", "/actuator/health").permitAll()

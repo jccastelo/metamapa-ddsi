@@ -128,12 +128,12 @@
 
                 <!-- Sección de Contenido Multimedia (solo si hay elementos) -->
             <div th:if="${hecho.contenidoMultimedia != null} and ${#lists.size(hecho.contenidoMultimedia)} > 0">
-                <div class="form-section">
+                <div class="form-section" th:if="${fotos != null} and ${#lists.size(fotos)} > 0">
                     <div class="section-header">
                         <span>Fotos</span>
                     </div>
                     <div class="section-content">
-                        <div class="multimedia-container" th:if="${fotos != null} and ${#lists.size(fotos)} > 0">
+                        <div class="multimedia-container">
                             <div class="multimedia-item" th:each="foto : ${fotos}">
                                 <a class="multimedia-link" th:href="@{'http://localhost:8081/fuenteDinamica/' + ${foto.path}}" target="_blank" rel="noopener noreferrer">
                                     <img width="200" th:src="@{'http://localhost:8081/fuenteDinamica/' + ${foto.path}}">
@@ -142,12 +142,12 @@
                         </div>
                     </div>
                 </div>
-                <div class="form-section">
+                <div class="form-section" th:if="${videos != null} and ${#lists.size(videos)} > 0">
                     <div class="section-header">
                         <span>VIDEOS</span>
                     </div>
                     <div class="section-content">
-                        <div class="multimedia-container" th:if="${videos != null} and ${#lists.size(videos)} > 0">
+                        <div class="multimedia-container">
                             <div class="multimedia-item" th:each="video : ${videos}">
                                 <a class="multimedia-link" th:href="@{'http://localhost:8081/fuenteDinamica/' + ${video.path}}" target="_blank" rel="noopener noreferrer">
                                     <video controls width="200" muted preload="metadata">
@@ -158,12 +158,12 @@
                         </div>
                     </div>
                </div>
-                <div class="form-section">
+                <div class="form-section" th:if="${audios != null} and ${#lists.size(audios)} > 0">
                     <div class="section-header">
                         <span>AUDIOS</span>
                     </div>
                     <div class="section-content">
-                        <div class="multimedia-container" th:if="${audios != null} and ${#lists.size(audios)} > 0">
+                        <div class="multimedia-container">
                             <div class="multimedia-item" th:each="audio : ${audios}">
                                 <a class="multimedia-link" th:href="@{'http://localhost:8081/fuenteDinamica/' + ${audio.path}}" target="_blank" rel="noopener noreferrer">
                                     <audio controls preload="metadata">
