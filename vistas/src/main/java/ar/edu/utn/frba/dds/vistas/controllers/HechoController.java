@@ -45,6 +45,7 @@ public class HechoController {
     }
   }
 
+  @PreAuthorize("hasAnyRole('CONTRIBUYENTE', 'ADMINISTRADOR')")
   @GetMapping("/hechos/{id}/editar")
   public String editarHecho(@PathVariable("id") String id, Model model) {
     try {
