@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.services.impl.ColeccionService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -38,6 +39,7 @@ public class ColeccionController {
   }
 
   @PostMapping
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('CREAR_COLECCION')")
   public ColeccionOutputDTO crearColeccion(@RequestBody ColeccionInputDTO coleccionDTO) {
     return this.coleccionService.crearColeccion(coleccionDTO);
   }
@@ -57,11 +59,13 @@ public class ColeccionController {
   }
 
   @DeleteMapping("/{coleccionId}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('ELIMINAR_COLECCION')")
   public void borrarColeccion(@PathVariable String coleccionId) {
     this.coleccionService.borrarColeccion(coleccionId);
   }
 
   @PutMapping("/{coleccionId}")
+  @PreAuthorize("hasAnyRole('ADMINISTRADOR') and hasAnyAuthority('EDITAR_COLECCION')")
   public ColeccionOutputDTO editarColeccion(@PathVariable String coleccionId, @RequestBody ColeccionInputDTO coleccionDTO) {
     return this.coleccionService.editarColeccion(coleccionId, coleccionDTO);
   }

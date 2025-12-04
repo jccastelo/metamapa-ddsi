@@ -114,9 +114,16 @@ public class AuthController {
 
   @GetMapping("/user/roles-permisos")
   public ResponseEntity<UserRolesPermissionsDTO> getUserRolesAndPermissions(Authentication authentication) {
+
     try {
+      if (authentication == null) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+      }
+
       String username = authentication.getName();
+
       UserRolesPermissionsDTO response = this.loginService.obtenerRolesYPermisosUsuario(username);
+
       return ResponseEntity.ok(response);
     } catch (NotFoundException e) {
       return ResponseEntity.notFound().build();
