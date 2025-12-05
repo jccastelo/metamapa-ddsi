@@ -66,10 +66,8 @@
                             <!-- filas existentes de contenido multimedia -->
                             <div class="form-row multimedia-row" th:each="cm, iter : *{contenidoMultimedia}">
                                 <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].id|" th:value="${cm.id}" />
-                                <div class="form-group">
-                                    <label>Path</label>
-                                    <input type="text" th:name="|contenidoMultimedia[${iter.index}].path|" th:value="${cm.path}" placeholder="URL o ruta del contenido" />
-                                </div>
+                                <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].path|" th:value="${cm.path}" placeholder="URL o ruta del contenido" />
+                                <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].eliminado|" value="false" />
                                 <div class="form-group">
                                     <label>Descripción</label>
                                     <input type="text" th:name="|contenidoMultimedia[${iter.index}].descripcion|" th:value="${cm.descripcion}" placeholder="Descripción del contenido" />
@@ -213,17 +211,31 @@
     const multimediaContainer = document.getElementById('multimedia-container');
     const addMultimediaBtn = document.getElementById('add-multimedia');
     const fileInputMultimedia = document.getElementById('file-input-multimedia');
+
     let multimediaIndex = multimediaContainer.querySelectorAll('.multimedia-row').length;
+
+    document.querySelectorAll('.multimedia-row .btn-remove-multimedia')
+      .forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+              const row = btn.closest('.multimedia-row');
+
+              const eliminadoInput =
+                row.querySelector('input[name$=".eliminado"]');
+
+              if (eliminadoInput) {
+                  eliminadoInput.value = "true";
+              }
+              row.style.display = "none";
+          });
+      });
 
     function crearFilaMultimedia(index, filePath, fileId) {
         const row = document.createElement('div');
         row.className = 'form-row multimedia-row';
         row.innerHTML = `
           <input type="hidden" name="contenidoMultimedia[${index}].id" value="${fileId || ''}" />
-          <div class="form-group">
-            <label>Path</label>
-            <input type="text" name="contenidoMultimedia[${index}].path" placeholder="URL o ruta del contenido" value="${filePath || ''}" />
-          </div>
+          <input type="hidden" name="contenidoMultimedia[${index}].path" placeholder="URL o ruta del contenido" value="${filePath || ''}" />
+          <input type="hidden" name="contenidoMultimedia[${index}].eliminado" value="false" />
           <div class="form-group">
             <label>Descripción</label>
             <input type="text" name="contenidoMultimedia[${index}].descripcion" placeholder="Descripción del contenido" />
@@ -244,7 +256,9 @@
           </div>
         `;
         row.querySelector('.btn-remove-multimedia').addEventListener('click', () => {
-          row.remove();
+            const eliminadoInput = row.querySelector('input[name$=".eliminado"]');
+            eliminadoInput.value = "true";
+            row.style.display = "none";
         });
         return row;
     }

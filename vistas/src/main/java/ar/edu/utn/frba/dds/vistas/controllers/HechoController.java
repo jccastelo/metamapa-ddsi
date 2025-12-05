@@ -66,6 +66,11 @@ public class HechoController {
                                 Model model) {
     try {
       String username = authentication.getName();
+      List<ContenidoMultimediaDto> contenidoActualizado = hechoDto.getContenidoMultimedia().stream().filter(contenidoMultimediaDto -> !contenidoMultimediaDto.getEliminado()).collect(Collectors.toList());
+      hechoDto.setContenidoMultimedia(contenidoActualizado);
+      hechoDto.getContenidoMultimedia().forEach(cm ->
+          System.out.println("ID=" + cm.getId() + " eliminado=" + cm.getEliminado())
+      );
       this.hechoService.enviarSolicitudModificacion(id, hechoDto, username);
       return "redirect:/hechos/" + id;
     } catch (Exception e) {

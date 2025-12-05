@@ -8,4 +8,5 @@ public class ContenidoMultimediaDto {
   private String path;
   private String descripcion;
   private String tipoContenido;
+  private Boolean eliminado = false;
 }
