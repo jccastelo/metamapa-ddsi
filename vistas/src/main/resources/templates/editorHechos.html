@@ -63,24 +63,36 @@
                     <div class="section-header">Multimedia</div>
                     <div class="section-content">
                         <div id="multimedia-container">
+
                             <!-- filas existentes de contenido multimedia -->
+
                             <div class="form-row multimedia-row" th:each="cm, iter : *{contenidoMultimedia}">
-                                <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].id|" th:value="${cm.id}" />
-                                <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].path|" th:value="${cm.path}" placeholder="URL o ruta del contenido" />
-                                <input type="hidden" th:name="|contenidoMultimedia[${iter.index}].eliminado|" value="false" />
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].id}" />
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].path}" />
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].eliminado}" />
+
                                 <div class="form-group">
                                     <label>Descripción</label>
-                                    <input type="text" th:name="|contenidoMultimedia[${iter.index}].descripcion|" th:value="${cm.descripcion}" placeholder="Descripción del contenido" />
+                                    <input type="text"
+                                           th:field="*{contenidoMultimedia[__${iter.index}__].descripcion}" />
                                 </div>
+
                                 <div class="form-group">
                                     <label>Tipo</label>
-                                    <select th:name="|contenidoMultimedia[${iter.index}].tipoContenido|">
-                                        <option value="TEXTO" th:selected="${cm.tipoContenido == 'TEXTO'}">Texto</option>
-                                        <option value="VIDEO" th:selected="${cm.tipoContenido == 'VIDEO'}">Video</option>
-                                        <option value="AUDIO" th:selected="${cm.tipoContenido == 'AUDIO'}">Audio</option>
-                                        <option value="FOTO" th:selected="${cm.tipoContenido == 'FOTO'}">Foto</option>
+                                    <select th:field="*{contenidoMultimedia[__${iter.index}__].tipoContenido}">
+                                        <option value="TEXTO">Texto</option>
+                                        <option value="VIDEO">Video</option>
+                                        <option value="AUDIO">Audio</option>
+                                        <option value="FOTO">Foto</option>
                                     </select>
                                 </div>
+
                                 <div class="form-group multimedia-actions">
                                     <button type="button" class="btn-remove-multimedia" title="Eliminar contenido">
                                         🗑
