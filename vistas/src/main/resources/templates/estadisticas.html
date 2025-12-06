@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizar Hechos - Metamapa</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link th:href="@{/css/visualizarHechos.css}" rel="stylesheet">
+    <link th:href="@{/css/altaDeHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+    <div th:replace="fragments/navbar :: navbar"></div>
+    <details class="form-section">
+        <summary class="section-header">ESTADISTICAS CATEGORIA</summary>
+
+        <div class="section-content">
+            <form id="formulario_categoria" class="form-group"
+                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+
+                <div class="form-group">
+                    <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
+                    <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
+
+                    <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                        Descargar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </details>
+
+    <details class="form-section">
+        <summary class="section-header">ESTADISTICAS PROVINCIA</summary>
+
+        <div class="section-content">
+            <form id="formulario_provincia" class="form-group"
+                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+
+                <div class="form-group">
+                    <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
+                    <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
+
+                    <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                        Descargar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </details>
+    <details class="form-section">
+        <summary class="section-header">ESTADISTICAS CATEGORIA y PROVINCIA</summary>
+
+        <div class="section-content">
+            <form id="formulario_provincia_categoria" class="form-group"
+                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+
+                <div class="form-group">
+                    FALTA SELECT DE CATEGORIA
+                    <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
+                    <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
+
+                    <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                        Descargar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </details>
+    <details class="form-section">
+        <summary class="section-header">ESTADISTICAS SPAM</summary>
+
+        <div class="section-content">
+            <form id="formulario_spam" class="form-group"
+                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+
+                <div class="form-group">
+                    <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
+                    <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
+
+                    <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                        Descargar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </details>
+    <details class="form-section">
+        <summary class="section-header">ESTADISTICAS POR HORA</summary>
+
+        <div class="section-content">
+            <form id="formulario_horarios" class="form-group"
+                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+
+                <div class="form-group">
+                    FALTA SELECT CATEGORIA
+                    <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
+                    <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
+
+                    <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                        Descargar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </details>
+
+
+
+
+    <!-- Include footer fragment -->
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>
