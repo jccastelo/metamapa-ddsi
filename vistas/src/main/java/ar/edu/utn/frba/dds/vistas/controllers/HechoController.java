@@ -3,6 +3,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 import ar.edu.utn.frba.dds.vistas.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDtoSubir;
+import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
 import ar.edu.utn.frba.dds.vistas.services.HechoService;
 import ar.edu.utn.frba.dds.vistas.services.mapper.HechoDtoSubirMapper;
 import java.util.List;
@@ -23,6 +24,8 @@ public class HechoController {
   @Autowired
   private HechoDtoSubirMapper hechoDtoSubirMapper;
 
+  @Autowired
+  private ColeccionService coleccionService;
   @GetMapping("/hechos/subir")
   public String subirHecho(Model model) {
     model.addAttribute("hechoDtoSubir", new HechoDtoSubir());
@@ -51,6 +54,7 @@ public class HechoController {
       HechoDto hecho = this.hechoService.obtenerHechoDinamico(id);
       model.addAttribute("hechoId", id);
       model.addAttribute("hecho", hecho);
+      model.addAttribute("categorias",coleccionService.obtenerCategorias());
       return "editorHechos";
     } catch (Exception e) {
       model.addAttribute("error", "Error al obtener hecho: " + e.getClass().getSimpleName() + " - " + e.getMessage());
@@ -66,6 +70,8 @@ public class HechoController {
                                 Model model) {
     try {
       String username = authentication.getName();
+      List<ContenidoMultimediaDto> contenidoActualizado = hechoDto.getContenidoMultimedia().stream().filter(contenidoMultimediaDto -> !contenidoMultimediaDto.getEliminado()).collect(Collectors.toList());
+      hechoDto.setContenidoMultimedia(contenidoActualizado);
       this.hechoService.enviarSolicitudModificacion(id, hechoDto, username);
       return "redirect:/hechos/" + id;
     } catch (Exception e) {

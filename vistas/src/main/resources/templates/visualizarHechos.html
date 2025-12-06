@@ -47,10 +47,10 @@
                                 <label>Categoría</label>
                                 <select class="form-select" name="categoriaId">
                                     <option value="" th:selected="${categoriaId == null}">-- Selecciona una categoria --</option>
-                    <option th:each="categoria : ${categorias}"
-                        th:value="${categoria.id}"
-                        th:text="${categoria.nombre}"
-                        th:selected="${#strings.equals(categoriaId, categoria.id)}">
+                                    <option th:each="categoria : ${categorias}"
+                                        th:value="${categoria.id}"
+                                        th:text="${categoria.nombre}"
+                                        th:selected="${#strings.equals(categoriaId, categoria.id)}">
                                     </option>
                                 </select>
                             </div>
