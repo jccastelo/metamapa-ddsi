@@ -56,7 +56,7 @@ public class DiccionarioNormalizacion {
 
     String clave = valor.trim().toLowerCase();
 
-    System.out.println(clave);
+    System.out.printf("NORMALIZACION, %s",clave);
 
     return diccionarios.getOrDefault(tipo, Map.of()).getOrDefault(clave, valor.trim());
   }
