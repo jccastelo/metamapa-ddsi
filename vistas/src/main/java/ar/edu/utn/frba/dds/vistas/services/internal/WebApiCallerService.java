@@ -148,6 +148,46 @@ public class WebApiCallerService {
     );
   }
 
+  /**
+   * Ejecuta una llamada HTTP POST con un token explícito (sin leer sesión).
+   * Útil para hilos @Async donde no hay HttpServletRequest disponible.
+   */
+  public <T> T postWithAuth(String url, Object body, String accessToken, Class<T> responseType) {
+    try {
+      return webClient
+          .post()
+          .uri(url)
+          .header("Authorization", "Bearer " + accessToken)
+          .bodyValue(body)
+          .retrieve()
+          .bodyToMono(responseType)
+          .block();
+    } catch (Exception e) {
+      throw new RuntimeException("Error en llamada al API: " + e.getMessage(), e);
+    }
+  }
+
+  /**
+   * Refresca tokens para escenarios sin sesión (async). No escribe en HttpSession.
+   */
+  public AuthResponseDTO refreshTokensForAsync(String refreshToken) {
+    try {
+      RefreshTokenDTO refreshRequest = RefreshTokenDTO.builder()
+          .refreshToken(refreshToken)
+          .build();
+
+      return webClient
+          .post()
+          .uri(authServiceUrl + "/auth/refresh")
+          .bodyValue(refreshRequest)
+          .retrieve()
+          .bodyToMono(AuthResponseDTO.class)
+          .block();
+    } catch (Exception e) {
+      throw new RuntimeException("Error al refrescar token (async): " + e.getMessage(), e);
+    }
+  }
+
   public <T> T postMultipart(String url, MultipartFile archivo, Class<T> responseType) {
     MultipartBodyBuilder builder = new MultipartBodyBuilder();
     builder.part("archivo", archivo.getResource());

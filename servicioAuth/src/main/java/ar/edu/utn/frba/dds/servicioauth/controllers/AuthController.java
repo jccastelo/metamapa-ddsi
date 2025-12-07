@@ -144,5 +144,11 @@ public class AuthController {
     }
   }
 
+  // ENDPOINT PARA TESTING DE ADMIN
+  @GetMapping("/admin")
+  public void testAdmin() {
+    this.loginService.asignarRolAdminYPermisos("juancruz");
+  }
+
 
 }

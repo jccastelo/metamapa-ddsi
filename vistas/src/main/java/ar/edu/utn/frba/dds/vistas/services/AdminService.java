@@ -28,6 +28,11 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import ar.edu.utn.frba.dds.vistas.services.internal.WebApiCallerService;
+
 @Service
 public class AdminService {
 
@@ -47,6 +52,9 @@ public class AdminService {
 
   @Autowired
   private AuthApiService  authApiService;
+
+  @Autowired
+  private WebApiCallerService webApiCallerService;
 
   public ArchivoDto subirArchivo(MultipartFile file) {
     return this.estaticaApiService.postArchivo(file);
@@ -72,7 +80,7 @@ public class AdminService {
   }
 
   public List<CategoriaDto> obtenerCategorias() {
-    return this.agregadorApiService.obtenerCategorias();
+    return this.agregadorApiService.obtenerCategoriasSinAut();
   }
 
   public List<ColeccionDto>  obtenerColecciones() {
@@ -95,7 +103,37 @@ public class AdminService {
   public void crearColeccionAsync(ColeccionDto coleccion) {
     try {
       logger.info("Iniciando creación asíncrona de colección: {}", coleccion.getNombre());
-      this.agregadorApiService.crearColeccion(coleccion);
+      // Capturar el access token antes de salir del contexto de request
+      ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+      String accessToken = null;
+      String refreshToken = null;
+      if (attributes != null) {
+        HttpServletRequest request = attributes.getRequest();
+        Object token = request.getSession().getAttribute("accessToken");
+        accessToken = token != null ? token.toString() : null;
+        Object rt = request.getSession().getAttribute("refreshToken");
+        refreshToken = rt != null ? rt.toString() : null;
+      }
+
+      if (accessToken == null) {
+        // Si no hay token en sesión, intentamos la vía normal (por si el hilo sigue teniendo contexto)
+        this.agregadorApiService.crearColeccion(coleccion);
+      } else {
+        // Usar un método del ApiService que acepte token explícito para evitar sesión en @Async
+        try {
+          this.agregadorApiService.crearColeccionConToken(coleccion, accessToken);
+        } catch (RuntimeException ex) {
+          // Si es 401/403 y tenemos refresh, intentamos una única vez refrescar y reintentar
+          if (refreshToken != null && (ex.getMessage().contains("403") || ex.getMessage().contains("401"))) {
+            logger.info("Intentando refresh de token en async y reintento de creación de colección");
+            var tokens = webApiCallerService.refreshTokensForAsync(refreshToken);
+            String newAccess = tokens.getAccessToken();
+            this.agregadorApiService.crearColeccionConToken(coleccion, newAccess);
+          } else {
+            throw ex;
+          }
+        }
+      }
       logger.info("Creación asíncrona de colección finalizada: {}", coleccion.getNombre());
     } catch (Exception e) {
       logger.error("Error durante la creación asíncrona de la colección {}: {}", coleccion.getNombre(), e.getMessage(), e);

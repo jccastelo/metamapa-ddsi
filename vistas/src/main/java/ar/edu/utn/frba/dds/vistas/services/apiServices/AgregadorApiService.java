@@ -101,7 +101,10 @@ public class AgregadorApiService {
 
   public ColeccionDto crearColeccion(ColeccionDto coleccion) {
     return this.webApiCallerService.post(urlAgregador + "/colecciones", coleccion, ColeccionDto.class);
+  }
 
+  public ColeccionDto crearColeccionConToken(ColeccionDto coleccion, String accessToken) {
+    return this.webApiCallerService.postWithAuth(urlAgregador + "/colecciones", coleccion, accessToken, ColeccionDto.class);
   }
 
   public ColeccionDto editarColeccion(ColeccionDto coleccion) {
@@ -113,7 +116,7 @@ public class AgregadorApiService {
   }
 
   public List<SolicitudEliminacionInputDto> obtenerSolicitudesEliminacionPendientes() {
-    return this.webApiCallerService.getList(urlAgregador + "/solicitudes?pendiente=true", SolicitudEliminacionInputDto.class);
+    return this.webApiCallerService.getListWithoutAuth(urlAgregador + "/solicitudes?pendiente=true", SolicitudEliminacionInputDto.class);
   }
 
   public void actualizarEstadoSolicitud(String solicitudId, EstadoSolicitudOutputDto estado) {

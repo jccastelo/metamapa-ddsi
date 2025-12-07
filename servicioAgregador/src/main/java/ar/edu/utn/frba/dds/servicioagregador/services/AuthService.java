@@ -9,6 +9,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.client.RestTemplateBuilder;
 
 /**
  * Servicio que consulta al Servicio de Autenticación para validar tokens.
@@ -17,10 +19,12 @@ import org.springframework.web.client.RestTemplate;
 public class AuthService {
 
   private final RestTemplate restTemplate;
-  private static final String AUTH_SERVICE_URL = "http://localhost:8086/api/auth";
+  private final String authServiceUrl;
 
-  public AuthService() {
-    this.restTemplate = new RestTemplate();
+  public AuthService(RestTemplateBuilder restTemplateBuilder,
+                     @Value("${auth.service.url}") String authServiceUrl) {
+    this.restTemplate = restTemplateBuilder.build();
+    this.authServiceUrl = authServiceUrl;
   }
 
   /**
@@ -37,7 +41,7 @@ public class AuthService {
     try {
 
       ResponseEntity<UserRolesPermissionsDTO> response = restTemplate.exchange(
-          AUTH_SERVICE_URL + "/user/roles-permisos",
+          authServiceUrl + "/auth/user/roles-permisos",
           HttpMethod.GET,
           request,
           UserRolesPermissionsDTO.class

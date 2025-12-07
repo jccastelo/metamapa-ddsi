@@ -101,6 +101,7 @@ services:
       URL_FUENTE_ESTATICA: http://fuente-estatica:8080/fuenteEstatica
       URL_FUENTE_DINAMICA: http://fuente-dinamica:8081/fuenteDinamica
       URL_FUENTE_PROXY: http://fuente-proxy:8082/fuenteProxy
+      AUTH_SERVICE_URL: http://servicio-auth:8086/api
     ports:
       - "8083:8083"
     networks:

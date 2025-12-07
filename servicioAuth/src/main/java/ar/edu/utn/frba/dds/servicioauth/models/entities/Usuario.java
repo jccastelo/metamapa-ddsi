@@ -65,4 +65,8 @@ public class Usuario {
   @CollectionTable(name = "usuario_permisos", joinColumns = @JoinColumn(name = "usuario_id"))
   @Column(name = "permiso")
   private List<Permiso> permisos;
+
+  public void agregarPermiso(Permiso permiso) {
+    this.permisos.add(permiso);
+  }
 }
