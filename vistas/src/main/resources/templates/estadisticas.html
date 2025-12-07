@@ -37,7 +37,7 @@
 
         <div class="section-content">
             <form id="formulario_provincia" class="form-group"
-                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+                  th:action="@{/estadisticas/criterioProvincia}" method="get">
 
                 <div class="form-group">
                     <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
@@ -56,10 +56,17 @@
 
         <div class="section-content">
             <form id="formulario_provincia_categoria" class="form-group"
-                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+                  th:action="@{/estadisticas/criterioProvinciaCategoria}" method="get">
 
                 <div class="form-group">
-                    FALTA SELECT DE CATEGORIA
+                    <select class="form-select" name="categoria">
+                        <option value="" disabled selected>Seleccione categoría</option>
+                        <option th:each="categoria : ${categorias}"
+                                th:value="${categoria.nombre}"
+                                th:text="${categoria.nombre}">
+                        </option>
+                    </select>
+
                     <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
                     <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
 
@@ -76,7 +83,7 @@
 
         <div class="section-content">
             <form id="formulario_spam" class="form-group"
-                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+                  th:action="@{/estadisticas/criterioSpam}" method="get">
 
                 <div class="form-group">
                     <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
@@ -95,10 +102,16 @@
 
         <div class="section-content">
             <form id="formulario_horarios" class="form-group"
-                  th:action="@{/estadisticas/criterioCategoria}" method="get">
+                  th:action="@{/estadisticas/criterioHora}" method="get">
 
                 <div class="form-group">
-                    FALTA SELECT CATEGORIA
+                    <select class="form-select" name="categoria">
+                        <option value="" disabled selected>Seleccione categoría</option>
+                        <option th:each="categoria : ${categorias}"
+                                th:value="${categoria.nombre}"
+                                th:text="${categoria.nombre}">
+                        </option>
+                    </select>
                     <p>Desde: <input type="date" name="fechaInicial" class="form-input" placeholder="Desde"></p>
                     <p>Hasta: <input type="date" name="fechaFinal" class="form-input" placeholder="Hasta"></p>
 

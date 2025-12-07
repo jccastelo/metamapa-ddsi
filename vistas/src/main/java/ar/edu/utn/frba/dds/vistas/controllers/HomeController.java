@@ -182,8 +182,8 @@ public class HomeController {
   }
 
   @GetMapping("/estadisticas")
-  private String descargarEstadisticas(){
-
+  private String descargarEstadisticas(Model model){
+    model.addAttribute("categorias", this.coleccionService.obtenerCategorias());
     return "estadisticas";
   }
 
