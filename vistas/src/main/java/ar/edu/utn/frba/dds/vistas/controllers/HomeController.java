@@ -181,6 +181,12 @@ public class HomeController {
     return "visualizarHechos";
   }
 
+  @GetMapping("/estadisticas")
+  private String descargarEstadisticas(Model model){
+    model.addAttribute("categorias", this.coleccionService.obtenerCategorias());
+    return "estadisticas";
+  }
+
   // Método auxiliar para detectar si hay filtros activos
   private boolean hayFiltrosActivos(FiltrosDto filtrosDto) {
     return (filtrosDto.getCategoria() != null && !filtrosDto.getCategoria().isEmpty())
