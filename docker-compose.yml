@@ -1,0 +1,182 @@
+version: "3.9"
+
+services:
+  # ==========================
+  # Base de Datos MySQL
+  # ==========================
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ddsi2025
+      MYSQL_DATABASE: fuente_estatica_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql
+    networks:
+      - metared
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pddsi2025"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================
+  # Fuente Estática
+  # ==========================
+  fuente-estatica:
+    build: ./fuenteEstatica
+    container_name: fuente-estatica
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fuente_estatica_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Fuente Dinámica
+  # ==========================
+  fuente-dinamica:
+    build: ./fuenteDinamica
+    container_name: fuente-dinamica
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fuente_dinamica_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+      URL_AGREGADOR: http://servicio-agregador:8083/servicioAgregacion
+    ports:
+      - "8081:8081"
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Fuente Proxy
+  # ==========================
+  fuente-proxy:
+    build: ./fuenteProxy
+    container_name: fuente-proxy
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/fuente_proxy_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+    ports:
+      - "8082:8082"
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Servicio Agregador
+  # ==========================
+  servicio-agregador:
+    build: ./servicioAgregador
+    container_name: servicio-agregador
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/servicio_agregador_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+      URL_FUENTE_ESTATICA: http://fuente-estatica:8080/fuenteEstatica
+      URL_FUENTE_DINAMICA: http://fuente-dinamica:8081/fuenteDinamica
+      URL_FUENTE_PROXY: http://fuente-proxy:8082/fuenteProxy
+      AUTH_SERVICE_URL: http://servicio-auth:8086/api
+    ports:
+      - "8083:8083"
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Servicio Estadísticas
+  # ==========================
+  servicio-estadisticas:
+    build: ./servicioEstadisticas
+    container_name: servicio-estadisticas
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/servicio_estadisticas_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+    ports:
+      - "8084:8084"
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Vistas (Frontend/Backend)
+  # ==========================
+  vistas:
+    build: ./vistas
+    container_name: vistas
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      URL_FUENTE_ESTATICA: http://fuente-estatica:8080/fuenteEstatica
+      URL_FUENTE_DINAMICA: http://fuente-dinamica:8081/fuenteDinamica
+      URL_FUENTE_PROXY: http://fuente-proxy:8082/fuenteProxy
+      URL_SERVICIOAGREGADOR: http://servicio-agregador:8083/servicioAgregacion
+      AUTH_SERVICE_URL: http://servicio-auth:8086/api
+    ports:
+      - "8085:8085"
+    networks:
+      - metared
+    restart: on-failure
+
+  # ==========================
+  # Servicio Auth
+  # ==========================
+  servicio-auth:
+    build: ./servicioAuth
+    container_name: servicio-auth
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/servicio_auth_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ddsi2025
+    ports:
+      - "8086:8086"
+    networks:
+      - metared
+    restart: on-failure
+
+# ==========================
+# Volúmenes
+# ==========================
+volumes:
+  mysql-data:
+    driver: local
+
+# ==========================
+# Redes
+# ==========================
+networks:
+  metared:
+    driver: bridge

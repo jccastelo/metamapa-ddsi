@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dds.vistas.config;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.ModelAndView;
@@ -8,9 +10,21 @@ import org.springframework.web.servlet.ModelAndView;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-  /**
-   * Captura todas las excepciones no manejadas y redirige a la página de error 500
-   */
+  // errores de autenticación
+  @ExceptionHandler(AuthenticationException.class)
+  public void handleAuthenticationException(AuthenticationException ex) throws AuthenticationException {
+    // Re-lanzo para que la maneje el filtro de Spring Security y aplique el LoginUrlAuthenticationEntryPoint
+    throw ex;
+  }
+
+  // 403
+  @ExceptionHandler(AccessDeniedException.class)
+  public void handleAccessDeniedException(AccessDeniedException ex) throws AccessDeniedException {
+    // Re-lanzo para que se aplique el accessDeniedHandler configurado en SecurityConfig
+    throw ex;
+  }
+
+  //los demas
   @ExceptionHandler(Exception.class)
   public ModelAndView handleException(Exception ex, HttpServletRequest request) {
     ModelAndView mav = new ModelAndView();
@@ -25,9 +39,7 @@ public class GlobalExceptionHandler {
     return mav;
   }
 
-  /**
-   * Captura excepciones de tipo RuntimeException específicamente
-   */
+  // runtime tambien
   @ExceptionHandler(RuntimeException.class)
   public String handleRuntimeException(RuntimeException ex, HttpServletRequest request) {
     System.err.println("RuntimeException en " + request.getRequestURL() + ": " + ex.getMessage());
@@ -35,4 +47,3 @@ public class GlobalExceptionHandler {
     return "error/500";
   }
 }
-

@@ -3,7 +3,7 @@
 body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background-color: #f8f9fa; }
        /* Hero Section */
         .hero {
-            background-image: url('fondo1.jpg');
+            background-image: url('/images/fondo1.jpg');
             background-size: cover;
             background-position: center;
             color: white;

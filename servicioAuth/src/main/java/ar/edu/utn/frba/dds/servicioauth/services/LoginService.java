@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dds.servicioauth.models.dtos.RegisterDto;
 import ar.edu.utn.frba.dds.servicioauth.models.dtos.UserRolesPermissionsDTO;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Pais;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.Usuario;
+import ar.edu.utn.frba.dds.servicioauth.models.entities.usuario.Permiso;
 import ar.edu.utn.frba.dds.servicioauth.models.entities.usuario.Rol;
 import ar.edu.utn.frba.dds.servicioauth.models.repositories.UsuarioRepository;
 import ar.edu.utn.frba.dds.servicioauth.utils.JwtUtil;
@@ -13,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.List;
 
 @Service
 public class LoginService {
@@ -103,6 +105,29 @@ public class LoginService {
     registerDto.setApellido(usuario.getApellido());
     registerDto.setFechaNacimiento(usuario.getFechaNacimiento());
     return registerDto;
+  }
+
+  public void asignarRolAdminYPermisos(String username) {
+    Optional<Usuario> usuarioOpt = this.usuarioRepository.findUsuarioByUsername(username);
+
+    if (usuarioOpt.isEmpty()) {
+      throw new NotFoundException("Usuario", username);
+    }
+
+    Usuario usuario = usuarioOpt.get();
+
+    usuario.setRol(Rol.ADMINISTRADOR);
+
+    List<Permiso> permisos = List.of(Permiso.CREAR_COLECCION,
+                                    Permiso.EDITAR_COLECCION,
+                                    Permiso.ELIMINAR_COLECCION,
+                                    Permiso.GESTIONAR_ELIMINACIONES,
+                                    Permiso.GESTIONAR_MODIFICACIONES,
+                                    Permiso.IMPORTAR_ARCHIVO);
+
+    permisos.forEach(usuario::agregarPermiso);
+
+    this.usuarioRepository.save(usuario);
   }
 
 }

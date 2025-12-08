@@ -30,7 +30,7 @@ public class SecurityConfig {
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> {
-          auth.requestMatchers("/api/auth/register", "/api/auth/refresh", "/api/auth/login").permitAll();
+          auth.requestMatchers("/api/auth/register", "/api/auth/refresh", "/api/auth/login", "/api/auth/admin").permitAll();
           auth.requestMatchers("/api/auth/user/roles-permisos", "/api/auth/user/nombre-apellido/**").authenticated();
           auth.anyRequest().authenticated();
         })

@@ -1,19 +1,19 @@
 spring.application.name = fuenteProxy
 server.port = 8082
-desastres_url = URL DEASTRES
-desastres_auto = Bearer TOKEN
-metamapaMock = URL DEL MOCK
+desastres_url = https://api-ddsi.disilab.ar/public
+desastres_auto = TOKEN
+metamapaMock = https://3eeef108-fe7f-408f-9ea2-28769fc72a21.mock.pstmn.io
 
 spring.datasource.url=jdbc:mysql://localhost:3306/fuente_proxy_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true
-spring.datasource.username=USUARIO_DB
-spring.datasource.password=CLAVE_DB
+spring.datasource.username=USER
+spring.datasource.password=CLAVE
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
-# ConfiguraciÃ³n de sincronizaciÃ³n de entities contra la base de datos
+# Configuracion de sincronizacion de entities contra la base de datos
 spring.jpa.hibernate.ddl-auto=update
 # none: no toca la BD.
 # validate: valida que las entidades coincidan con la BD.
-# update: actualiza la BD segÃºn las entidades (muy usado en desarrollo).
+# update: actualiza la BD segun las entidades (muy usado en desarrollo).
 # create: crea las tablas en cada inicio.
 # create-drop: igual que create pero borra al apagar.
 
