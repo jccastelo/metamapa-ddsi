@@ -46,9 +46,9 @@ public class FuenteDinamicaAdapter {
     return hechos;
   }
 
-  public List<Hecho> importarHechosRecientes(Fuente fuente) {
-    var unaHora = 1;
-    LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
+  public List<Hecho> importarHechosRecientes(Fuente fuente, LocalDateTime fechaAlta) {
+    //var unaHora = 1;
+    //LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
     List<Hecho> hechos;
 
     hechos = webClient.get()

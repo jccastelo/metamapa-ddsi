@@ -55,15 +55,7 @@
                 <div class="form-section">
                     <div class="section-header">Categoría</div>
                     <div class="section-content">
-                        <select class="form-select" name="categoriasSelect">
-                            <option value="" th:selected="${hecho.categoria == null}"> Seleccione categoría </option>
-                            <option th:each="categoria : ${categorias}"
-                                    th:value="${categoria.id}"
-                                    th:text="${categoria.nombre}"
-                                    th:selected="${hecho.categoria?.id} == ${categoria.id}">
-                            </option>
-                        </select>
-                        <!--<input type="text" th:field="*{categoria}" placeholder="Ingrese la categoría (ej: Político, Social, Cultural, etc.)" />-->
+                        <input type="text" th:field="*{categoria}" placeholder="Ingrese la categoría" />
                     </div>
                 </div>
 

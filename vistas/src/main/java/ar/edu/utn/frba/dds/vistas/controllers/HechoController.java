@@ -2,6 +2,7 @@ package ar.edu.utn.frba.dds.vistas.controllers;
 
 import ar.edu.utn.frba.dds.vistas.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDto;
+import ar.edu.utn.frba.dds.vistas.dtos.CategoriaDto;
 import ar.edu.utn.frba.dds.vistas.dtos.HechoDtoSubir;
 import ar.edu.utn.frba.dds.vistas.services.ColeccionService;
 import ar.edu.utn.frba.dds.vistas.services.HechoService;
@@ -53,9 +54,10 @@ public class HechoController {
   public String editarHecho(@PathVariable("id") String id, Model model) {
     try {
       HechoDto hecho = this.hechoService.obtenerHechoDinamico(id);
+      List<CategoriaDto> categorias = coleccionService.obtenerCategorias();
       model.addAttribute("hechoId", id);
       model.addAttribute("hecho", hecho);
-      model.addAttribute("categorias",coleccionService.obtenerCategorias());
+      model.addAttribute("categorias", categorias);
       return "editorHechos";
     } catch (Exception e) {
       model.addAttribute("error", "Error al obtener hecho: " + e.getClass().getSimpleName() + " - " + e.getMessage());

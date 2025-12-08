@@ -13,6 +13,7 @@ import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -49,8 +50,8 @@ public class FuenteEstatica extends Fuente {
   }
 
   @Override
-  public List<Hecho> importarHechosRecientes() {
-    return this.fuenteEstaticaAdapter.importarHechosRecientes(this);
+  public List<Hecho> importarHechosRecientes(LocalDateTime fecha) {
+    return this.fuenteEstaticaAdapter.importarHechosRecientes(this, fecha);
   }
 
   @Override

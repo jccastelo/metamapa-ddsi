@@ -73,10 +73,10 @@ public class FuenteEstaticaAdapter {
 
   }
 
-  public List<Hecho> importarHechosRecientes(Fuente fuenteEstatica) {
+  public List<Hecho> importarHechosRecientes(Fuente fuenteEstatica, LocalDateTime fechaAlta) {
     List<Hecho> hechosRecientesImportados;
-    var unaHora = 1;
-    LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
+    //var unaHora = 1;
+    //LocalDateTime fechaAlta = LocalDateTime.now().minusHours(unaHora);
 
     hechosRecientesImportados = webClient.get()
         .uri(uriBuilder -> uriBuilder
