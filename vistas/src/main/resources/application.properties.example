@@ -4,6 +4,7 @@ url.fuente.estatica=${URL_FUENTE_ESTATICA:http://localhost:8080/fuenteEstatica}
 url.fuente.dinamica=${URL_FUENTE_DINAMICA:http://localhost:8081/fuenteDinamica}
 url.fuente.proxy=${URL_FUENTE_PROXY:http://localhost:8082/fuenteProxy}
 url.servicioAgregador=${URL_SERVICIOAGREGADOR:http://localhost:8083/servicioAgregacion}
+url.servicioEstadisticas=${URL_SERVICIOESTADISTICAS:http://localhost:8084/servicioEstadisticas}
 auth.service.url=${AUTH_SERVICE_URL:http://localhost:8086/api}
 
 spring.servlet.multipart.max-file-size=10MB

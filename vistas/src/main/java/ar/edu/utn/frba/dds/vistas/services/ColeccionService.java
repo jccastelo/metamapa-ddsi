@@ -29,7 +29,7 @@ public class ColeccionService {
   }
 
   public List<CategoriaDto> obtenerCategorias(){
-    return this.agregadorApiService.obtenerCategorias();
+    return this.agregadorApiService.obtenerCategoriasSinAut();
   }
 
   public List<ColeccionDto> obtenerColeccionesDestacadas(int cantidad){

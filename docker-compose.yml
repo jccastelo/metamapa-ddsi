@@ -141,6 +141,7 @@ services:
       URL_FUENTE_DINAMICA: http://fuente-dinamica:8081/fuenteDinamica
       URL_FUENTE_PROXY: http://fuente-proxy:8082/fuenteProxy
       URL_SERVICIOAGREGADOR: http://servicio-agregador:8083/servicioAgregacion
+      URL_SERVICIOESTADISTICAS: http://servicio-estadisticas:8084/servicioEstadisticas
       AUTH_SERVICE_URL: http://servicio-auth:8086/api
     ports:
       - "8085:8085"

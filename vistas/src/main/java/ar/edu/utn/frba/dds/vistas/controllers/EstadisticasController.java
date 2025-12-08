@@ -28,8 +28,8 @@ public class EstadisticasController {
   @GetMapping("/estadisticas/criterioProvinciaCategoria")
   public ResponseEntity<byte[]> importarEstadisticasProvinciaCategoria(@RequestParam LocalDate fechaInicial,
                                                               @RequestParam LocalDate fechaFinal,
-                                                              @RequestParam String categoriaId){
-    return this.estadisticaService.importarEstadisticasProvinciaCategoria(fechaInicial.atStartOfDay(), fechaFinal.atStartOfDay(), categoriaId);
+                                                              @RequestParam String categoria){
+    return this.estadisticaService.importarEstadisticasProvinciaCategoria(fechaInicial.atStartOfDay(), fechaFinal.atStartOfDay(), categoria);
   }
   @GetMapping("/estadisticas/criterioSpam")
   public ResponseEntity<byte[]> importarEstadisticasSpam(@RequestParam LocalDate fechaInicial,
@@ -39,8 +39,8 @@ public class EstadisticasController {
   @GetMapping("/estadisticas/criterioHora")
   public ResponseEntity<byte[]> importarEstadisticasHora(@RequestParam LocalDate fechaInicial,
                                                          @RequestParam LocalDate fechaFinal,
-                                                         @RequestParam String categoriaId){
-    return this.estadisticaService.importarEstadisticasHora(fechaInicial.atStartOfDay(), fechaFinal.atStartOfDay(), categoriaId);
+                                                         @RequestParam String categoria){
+    return this.estadisticaService.importarEstadisticasHora(fechaInicial.atStartOfDay(), fechaFinal.atStartOfDay(), categoria);
   }
 }
 

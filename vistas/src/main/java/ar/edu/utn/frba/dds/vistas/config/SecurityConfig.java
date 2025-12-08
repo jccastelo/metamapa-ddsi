@@ -103,7 +103,8 @@ public class SecurityConfig {
                 "/visualizarHechos/**",
                 "/legales",
                 "/hechos/**",
-                "/error/**"
+                "/error/**",
+                "/estadisticas/**"
             ).permitAll()
             // ROLES
             .requestMatchers(

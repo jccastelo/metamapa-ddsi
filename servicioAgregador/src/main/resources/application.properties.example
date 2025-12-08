@@ -3,6 +3,7 @@ server.port=8083
 url.fuente.estatica=${URL_FUENTE_ESTATICA:http://localhost:8080/fuenteEstatica}
 url.fuente.dinamica=${URL_FUENTE_DINAMICA:http://localhost:8081/fuenteDinamica}
 url.fuente.proxy=${URL_FUENTE_PROXY:http://localhost:8082/fuenteProxy}
+auth.service.url=${AUTH_SERVICE_URL:http://localhost:8085/auth}
 url.georef=https://apis.datos.gob.ar/georef/api
 cron.consensuado=0 0 2 * * *
 cron.provincias=0 0 3 * * *
