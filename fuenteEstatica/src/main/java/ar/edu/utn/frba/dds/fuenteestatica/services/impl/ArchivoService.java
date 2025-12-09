@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.ArchivoDto;
 import ar.edu.utn.frba.dds.fuenteestatica.models.repositories.IArchivoRepository;
 import ar.edu.utn.frba.dds.fuenteestatica.models.repositories.IHechoRepository;
 import ar.edu.utn.frba.dds.fuenteestatica.services.IArchivoService;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.ConversorCoordenadas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +24,8 @@ public class ArchivoService implements IArchivoService {
   private IHechoRepository  hechoRepository;
   @Autowired
   private IArchivoRepository   archivoRepository;
+  @Autowired
+  private ConversorCoordenadas conversorCoordenadas;
 
 
   @Override
@@ -38,6 +41,12 @@ public class ArchivoService implements IArchivoService {
       EstrategiaCSV estrategiaCSV = new EstrategiaCSV(archivo, 10000);
 
       List<Hecho> hechos = estrategiaCSV.leerArchivo(input);
+
+      try {
+        this.conversorCoordenadas.setearProvincias(hechos);
+      } catch (Exception e) {
+        throw new RuntimeException("Error al setear provincias desde Georef", e);
+      }
 
       this.hechoRepository.saveAll(hechos);
 

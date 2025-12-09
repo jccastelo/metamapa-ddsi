@@ -16,7 +16,7 @@ public class ColeccionScheduler {
     this.coleccionService = coleccionService;
   }
 
-  @Scheduled(fixedRate = 3600000, initialDelay = 3600000) //1 hora
+  @Scheduled(fixedRate = 60000) //1 minuto
   public void refrescarColeccion() {
     System.out.println("Iniciando refrescar coleccion...");
     coleccionService.refrescarColecciones()
@@ -26,10 +26,14 @@ public class ColeccionScheduler {
     System.out.println("Refresco de Colecciones exitoso");
   }
 
-  @Scheduled(cron = "${cron.consensuado}", zone = "${zona.consensuado}")
+  //@Scheduled(cron = "${cron.consensuado}", zone = "${zona.consensuado}")
+  @Scheduled(fixedRate = 420000) //7 minutos
   public void consensuarColecciones() {
-    var ayer = LocalDateTime.now().minusDays(1);
-    this.coleccionService.consensuarColecciones(ayer);
+    //var ayer = LocalDateTime.now().minusDays(1);
+    System.out.println("Iniciando consensuar colecciones...");
+    var desde = LocalDateTime.now().minusMinutes(7);
+    this.coleccionService.consensuarColecciones(desde);
+    System.out.println("Consensuado de Colecciones exitoso");
   }
 }
 

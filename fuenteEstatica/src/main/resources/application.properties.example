@@ -8,6 +8,8 @@ spring.datasource.username=USER
 spring.datasource.password=CLAVE
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
+url.georef=https://apis.datos.gob.ar/georef/api
+
 # Configuracion de sincronizacion de entities contra la base de datos
 spring.jpa.hibernate.ddl-auto=update
 # none: no toca la BD.

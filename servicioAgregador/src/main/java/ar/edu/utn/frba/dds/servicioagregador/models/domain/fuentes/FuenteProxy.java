@@ -15,6 +15,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -46,21 +47,17 @@ public class FuenteProxy extends Fuente {
   }
 
   @Override
-  public List<Hecho> importarHechos() {
-    return this.adapter.importarHechos(this.proxy, this);
+  public List<Hecho> importarHechos(CriterioFuente criterio) {
+    return this.adapter.importarHechos(this.proxy, this, criterio);
   }
 
   @Override
-  public List<Hecho> importarHechosRecientes() {
+  public List<Hecho> importarHechosRecientes(LocalDateTime fecha) {
     return List.of();
   }
 
   @Override
   public void eliminarHecho(Hecho hecho) {
     this.adapter.eliminarHecho(hecho);
-  }
-
-  public void agregarProvincias(List<Hecho> hechos) {
-    this.adapter.setearProvincias(hechos);
   }
 }

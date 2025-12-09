@@ -1,5 +1,11 @@
 package ar.edu.utn.frba.dds.fuentedinamica.services.impl;
 
+import static ar.edu.utn.frba.dds.fuentedinamica.models.repositories.specs.HechoSpecifications.categoriaNombreEquals;
+import static ar.edu.utn.frba.dds.fuentedinamica.models.repositories.specs.HechoSpecifications.fechaAcontecimientoBetween;
+import static ar.edu.utn.frba.dds.fuentedinamica.models.repositories.specs.HechoSpecifications.localidadEquals;
+import static ar.edu.utn.frba.dds.fuentedinamica.models.repositories.specs.HechoSpecifications.provinciaEquals;
+import static org.springframework.data.jpa.domain.Specification.where;
+
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Contribuyente;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.Etiqueta;
@@ -10,6 +16,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Coordenadas;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContribuyenteDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.FiltroDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IContribuyenteRepository;
@@ -44,6 +51,16 @@ public class HechoService implements IHechoService {
   @Override
   public List<HechoOutputDTO> obtenerTodosLosHechos() {
     return this.hechosToDto(this.hechoRepository.findAll());
+  }
+
+  @Override
+  public List<HechoOutputDTO> obtenerHechosPorFiltros(FiltroDto filtros) {
+    var spec = where(categoriaNombreEquals(filtros.getCategoria()))
+        .and(fechaAcontecimientoBetween(filtros.getFechaDesde(), filtros.getFechaHasta()))
+        .and(provinciaEquals(filtros.getProvincia()))
+        .and(localidadEquals(filtros.getLocalidad()));
+
+    return hechoRepository.findAll(spec).stream().map(this::hechoToDto).collect(Collectors.toList());
   }
 
   @Override

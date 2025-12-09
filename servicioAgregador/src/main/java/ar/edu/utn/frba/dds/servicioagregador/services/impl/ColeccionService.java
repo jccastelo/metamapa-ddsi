@@ -365,7 +365,7 @@ public class ColeccionService implements IColeccionService {
       } else if (criterio instanceof CriterioFecha criterioFecha) {
         criterioDto.setTipo("fecha");
         criterioDto.setFechaInicial(criterioFecha.getRangoFechas().getFechaInicial());
-        criterioDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaInicial());
+        criterioDto.setFechaFinal(criterioFecha.getRangoFechas().getFechaFinal());
         criteriosDto.add(criterioDto);
       } else if (criterio instanceof CriterioUbicacion criterioUbicacion) {
         criterioDto.setTipo("ubicacion");
@@ -643,12 +643,13 @@ public class ColeccionService implements IColeccionService {
 
   @Transactional
   public void refrescarEn(Fuente fuente) {
-    List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente);
+    LocalDateTime fecha = LocalDateTime.now().minusMinutes(1);
+    List<Hecho> hechosActualizados = this.hechoService.obtenerHechosRecientes(fuente, fecha);
     this.hechoRepository.saveAll(hechosActualizados);
     this.wrFindColeccionsByFuentesContains(fuente)
         .forEach(coleccion -> {
           if (hechosActualizados != null) {
-            hechosActualizados.forEach(coleccion::agregarHecho);
+            hechosActualizados.forEach(coleccion::agregarHechoRefresco);
             coleccion.actualizarUltimaModificacion();
             coleccion.actualizarCantidadDeHechos();
             this.coleccionRepository.save(coleccion);
@@ -673,17 +674,10 @@ public class ColeccionService implements IColeccionService {
   public void consensuarColecciones(LocalDateTime fecha) {
     this.wrFindColeccionsByUltimaModificacionIsAfter(fecha)
         .forEach(coleccion -> {
+          System.out.println("Consensuando coleccion: " + coleccion.getId() + ", nombre: " + coleccion.getTitulo());
           coleccion.consensuarHechos();
           this.coleccionRepository.save(coleccion);
         });
-  }
-
-  @Transactional
-  public void consensuar(String id) {
-    Coleccion coleccion = this.wrFindColeccionById(id);
-    List<Hecho> hechosConsensuados = coleccion.consensuarHechos();
-
-    this.coleccionRepository.save(coleccion);
   }
 
 }

@@ -29,6 +29,7 @@ public class DetectorLocalDeSpam implements DetectorDeSpam {
       while ((linea = reader.readLine()) != null) {
         this.palabrasProhibidas.add(linea);
       }
+      System.out.println("PALABRAS PROHIBIDAS CARGADAS: " + this.palabrasProhibidas);
     } catch (Exception e) {
       throw new RuntimeException(e);
     }
@@ -37,6 +38,8 @@ public class DetectorLocalDeSpam implements DetectorDeSpam {
   @Override
   public boolean esSpam(String texto) {
     String textoPlano = texto.toLowerCase();
-    return palabrasProhibidas.stream().anyMatch(textoPlano::contains);
+    boolean spam = palabrasProhibidas.stream().anyMatch(textoPlano::contains);
+    System.out.println("SE DETECTO UN SPAM?: " + spam);
+    return spam;
   }
 }

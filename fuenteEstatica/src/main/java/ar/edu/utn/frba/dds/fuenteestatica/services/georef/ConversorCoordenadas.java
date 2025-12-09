@@ -1,14 +1,14 @@
-package ar.edu.utn.frba.dds.servicioagregador.services.georef;
+package ar.edu.utn.frba.dds.fuenteestatica.services.georef;
 
-import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.Coordenada;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.CoordenadasRequest;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Municipio;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Provincia;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Resultado;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Ubicacion;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.UbicacionResponse;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.UbicacionesResponse;
+import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.request.Coordenada;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.request.CoordenadasRequest;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.Municipio;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.Provincia;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.Resultado;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.Ubicacion;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.UbicacionResponse;
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.response.UbicacionesResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;

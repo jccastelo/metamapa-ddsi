@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dds.servicioagregador.schedulers;
+package ar.edu.utn.frba.dds.fuenteestatica.schedulers;
 
-import ar.edu.utn.frba.dds.servicioagregador.services.IHechoService;
+import ar.edu.utn.frba.dds.fuenteestatica.services.IHechoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;

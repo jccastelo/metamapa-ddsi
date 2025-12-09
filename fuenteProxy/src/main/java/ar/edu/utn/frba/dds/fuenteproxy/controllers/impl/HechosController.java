@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.controllers.impl;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.FiltroDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.HechoDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.FuenteProxyOutputDTO;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -48,8 +50,9 @@ public class HechosController {
   }
 
   @GetMapping("/{proxyId}/hechos")
-  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoDesdeProxy(@PathVariable String proxyId) {
-    List<HechoOutputDTO> hechos = fuenteService.importarSinEliminados(proxyId);
+  public ResponseEntity<List<HechoOutputDTO>> obtenerHechoDesdeProxy(@PathVariable String proxyId,
+                                                                     @ModelAttribute FiltroDto filtroDto) {
+    List<HechoOutputDTO> hechos = fuenteService.importarSinEliminados(proxyId, filtroDto);
     return ResponseEntity.ok(hechos);
   }
 

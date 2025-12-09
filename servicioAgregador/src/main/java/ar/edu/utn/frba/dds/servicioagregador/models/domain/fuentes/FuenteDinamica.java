@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -32,13 +33,13 @@ public class FuenteDinamica extends Fuente {
   }
 
   @Override
-  public List<Hecho> importarHechos() {
-    return this.adapter.importarHechos(this);
+  public List<Hecho> importarHechos(CriterioFuente criterio) {
+    return this.adapter.importarHechos(this, criterio);
   }
 
   @Override
-  public List<Hecho> importarHechosRecientes() {
-    return this.adapter.importarHechosRecientes(this);
+  public List<Hecho> importarHechosRecientes(LocalDateTime fecha) {
+    return this.adapter.importarHechosRecientes(this, fecha);
   }
 
   @Override

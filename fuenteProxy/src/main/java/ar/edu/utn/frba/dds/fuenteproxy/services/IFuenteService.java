@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services;
 
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.FiltroDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
@@ -15,7 +16,7 @@ public interface IFuenteService {
 
   List<ProxyDto> obtenerTodosLosProxies();
 
-  List<HechoOutputDTO> importarSinEliminados(String proxy);
+  List<HechoOutputDTO> importarSinEliminados(String proxyId, FiltroDto filtro);
 
   public Fuente buscarPorDireccion(String direccion);
 

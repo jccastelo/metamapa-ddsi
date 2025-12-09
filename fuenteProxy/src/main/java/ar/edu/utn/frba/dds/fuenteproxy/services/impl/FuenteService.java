@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.dds.fuenteproxy.services.impl;
 
+import static org.springframework.data.jpa.domain.Specification.where;
+import static ar.edu.utn.frba.dds.fuenteproxy.models.repositories.specs.HechoSpecifications.*;
+
+import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.FiltroDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
@@ -17,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -48,11 +53,11 @@ public class FuenteService implements IFuenteService {
   }
 
   @Override
-  public List<HechoOutputDTO> importarSinEliminados(String proxyId) {
+  public List<HechoOutputDTO> importarSinEliminados(String proxyId, FiltroDto filtro) {
 
     FuenteProxy fuente = this.fuenteRepository.findByProxyId(proxyId).orElseThrow(() -> new RuntimeException("No se encontro la fuente con Proxy ID: " + proxyId));
 
-    List<HechoOutputDTO> hechos = hechoService.obtenerHechos(fuente);
+    List<HechoOutputDTO> hechos = hechoService.obtenerHechos(fuente, filtro);
 
     hechos.removeIf(HechoOutputDTO::getEstaEliminado);
     return hechos;

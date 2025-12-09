@@ -80,9 +80,10 @@ public class SolicitudService implements ISolicitudService {
 
     if (this.detectorDeSpam.esSpam(solicitud.getMotivo())) {
       solicitudEliminacion.rechazarPorSpam();
+      System.out.println("La solicitud fue marcada como spam y rechazada automaticamente.");
+    } else {
+      solicitudEliminacion.agregarEstadoPendiente();
     }
-
-    solicitudEliminacion.agregarEstadoPendiente();
 
     this.solicitudRepository.save(solicitudEliminacion);
     return this.solicitudToDto(solicitudEliminacion);
