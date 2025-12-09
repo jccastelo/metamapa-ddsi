@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dds.servicioagregador.services.georef.response;
+package ar.edu.utn.frba.dds.fuenteproxy.services.georef.response;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -9,24 +9,15 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IArchivoRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
-import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import reactor.core.scheduler.Schedulers;
-
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Component
 public class HechoEstaticoMapper implements HechoMapper {
 
   @Autowired
   private ICategoriaRepository categoriaRepository;
-
-  @Autowired
-  private IEtiquetaRepository etiquetaRepository;
 
   @Autowired
   private IArchivoRepository archivoRepository;
@@ -93,16 +84,6 @@ public class HechoEstaticoMapper implements HechoMapper {
     if (hechoDto.getOrigen() != null) {
       hecho.setOrigen(this.matchearOrigen(hechoDto.getOrigen()));
     }
-
-//    if (hechoDto.getEtiquetasId() != null) {
-//      hecho.setEtiquetas(
-//          hechoDto.getEtiquetasId().stream()
-//              .filter(Objects::nonNull)
-//              .map(this.etiquetaRepository::findEtiquetaById)
-//              .filter(Objects::nonNull)
-//              .collect(Collectors.toList())
-//      );
-//    }
 
     if (hechoDto.getArchivoOrigen() != null) {
       Archivo archivo = this.archivoRepository

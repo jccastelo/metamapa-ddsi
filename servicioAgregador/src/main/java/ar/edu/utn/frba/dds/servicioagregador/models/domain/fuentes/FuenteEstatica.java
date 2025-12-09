@@ -45,8 +45,8 @@ public class FuenteEstatica extends Fuente {
   }
 
   @Override
-  public List<Hecho> importarHechos() {
-    return this.fuenteEstaticaAdapter.importarHechos(this.archivo, this);
+  public List<Hecho> importarHechos(CriterioFuente criterio) {
+    return this.fuenteEstaticaAdapter.importarHechos(this.archivo, this, criterio);
   }
 
   @Override
@@ -59,7 +59,4 @@ public class FuenteEstatica extends Fuente {
     this.fuenteEstaticaAdapter.eliminarHecho(hecho);
   }
 
-  public void agregarProvincias(List<Hecho> hechos) {
-    this.fuenteEstaticaAdapter.setearProvincias(hechos);
-  }
 }

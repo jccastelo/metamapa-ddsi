@@ -4,6 +4,7 @@ import ar.edu.utn.frba.dds.servicioagregador.converters.AlgoritmoDeConsensoConve
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.consenso.IAlgoritmoDeConsenso;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia.CriterioDePertenencia;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.exceptions.HechoEliminadoException;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.CriterioFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.FuenteProxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.modoDeNavegacion.ModoDeNavegacion;
@@ -101,7 +102,7 @@ public class Coleccion {
         .stream()
         .filter(f -> !this.esFuenteMetamapa(f))
         .forEach(fuente -> fuente
-          .importarHechos()
+          .importarHechos(this.criterioDePertenencia.armarCriterioFuente())
           .forEach(hecho -> {
             try {
               this.agregarHecho(hecho);
@@ -119,6 +120,13 @@ public class Coleccion {
 
   //Agrega el hecho a la coleccion SOLO SI CUMPLE EL CRITERIO y no esta eliminado
   public void agregarHecho(Hecho hecho) {
+    if (hecho.getEstaEliminado()) {
+      throw new HechoEliminadoException();
+    }
+    this.hechos.add(hecho);
+  }
+
+  public void agregarHechoRefresco(Hecho hecho) {
     if (hecho.getEstaEliminado()) {
       throw new HechoEliminadoException();
     }
@@ -155,8 +163,15 @@ public class Coleccion {
     if (!fuentesMetamapa.isEmpty()) {
       List<Hecho> hechosExternos = fuentesMetamapa
           .stream()
-          .flatMap(f -> f.importarHechos().stream())
+          .flatMap(f -> f.importarHechos(this.criterioDePertenencia.armarCriterioFuente()).stream())
           .toList();
+
+      if (this.criterioDePertenencia != null) {
+        hechosExternos = hechosExternos
+            .stream()
+            .filter(hecho -> this.criterioDePertenencia.cumpleCriterios(hecho))
+            .toList();
+      }
 
       hechos.addAll(hechosExternos);
     }

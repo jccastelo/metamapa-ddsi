@@ -56,17 +56,17 @@ public class HechosController {
   }
 
   @GetMapping("/{idArchivo}/hechos")
-  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String idArchivo) {
-    return this.hechoService.obtenerHechosAPartirDeArchivo(idArchivo);
-    // @ModelAttribute FiltroDto filtroDto
-    /*return this.hechoService.buscarHechosPorArchivoYFiltros(
+  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String idArchivo,
+                                                       @ModelAttribute FiltroDto filtroDto) {
+    //return this.hechoService.obtenerHechosAPartirDeArchivo(idArchivo)
+    return this.hechoService.buscarHechosPorArchivoYFiltros(
         idArchivo,
         filtroDto.getCategoria(),
         filtroDto.getFechaDesde(),
         filtroDto.getFechaHasta(),
         filtroDto.getProvincia(),
         filtroDto.getLocalidad()
-    );*/
+    );
   }
 
   @PatchMapping("/hechos/{hechoId}")

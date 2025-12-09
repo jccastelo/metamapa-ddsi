@@ -649,7 +649,7 @@ public class ColeccionService implements IColeccionService {
     this.wrFindColeccionsByFuentesContains(fuente)
         .forEach(coleccion -> {
           if (hechosActualizados != null) {
-            hechosActualizados.forEach(coleccion::agregarHecho);
+            hechosActualizados.forEach(coleccion::agregarHechoRefresco);
             coleccion.actualizarUltimaModificacion();
             coleccion.actualizarCantidadDeHechos();
             this.coleccionRepository.save(coleccion);
@@ -678,14 +678,6 @@ public class ColeccionService implements IColeccionService {
           coleccion.consensuarHechos();
           this.coleccionRepository.save(coleccion);
         });
-  }
-
-  @Transactional
-  public void consensuar(String id) {
-    Coleccion coleccion = this.wrFindColeccionById(id);
-    List<Hecho> hechosConsensuados = coleccion.consensuarHechos();
-
-    this.coleccionRepository.save(coleccion);
   }
 
 }

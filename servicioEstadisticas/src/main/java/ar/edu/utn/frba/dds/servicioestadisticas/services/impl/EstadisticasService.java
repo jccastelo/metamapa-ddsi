@@ -37,6 +37,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -62,8 +63,8 @@ public class EstadisticasService implements IEstadisticaService {
 
   private WebClient webClient;
 
-  public EstadisticasService() {
-    this.webClient = WebClient.builder().baseUrl("http://localhost:8083/servicioAgregacion").build();
+  public EstadisticasService(@Value("${url.servicioAgregador}") String servicioAgregadorUrl) {
+    this.webClient = WebClient.builder().baseUrl(servicioAgregadorUrl).build();
   }
 
   @Override

@@ -1,5 +1,6 @@
-package ar.edu.utn.frba.dds.servicioagregador.services.georef.request;
+package ar.edu.utn.frba.dds.fuenteproxy.services.georef.request;
 
+import ar.edu.utn.frba.dds.fuenteproxy.services.georef.request.Coordenada;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;

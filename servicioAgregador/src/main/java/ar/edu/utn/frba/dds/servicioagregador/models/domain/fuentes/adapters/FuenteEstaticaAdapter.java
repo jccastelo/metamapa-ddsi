@@ -2,12 +2,10 @@ package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Archivo;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.CriterioFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.mappers.HechoEstaticoMapper;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.ConversorCoordenadas;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.request.Coordenada;
-import ar.edu.utn.frba.dds.servicioagregador.services.georef.response.Ubicacion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -20,6 +18,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class FuenteEstaticaAdapter {
@@ -30,20 +29,25 @@ public class FuenteEstaticaAdapter {
   @Autowired
   private HechoEstaticoMapper mapper;
 
-  @Autowired
-  private ConversorCoordenadas conversorCoordenadas;
-
   public FuenteEstaticaAdapter(@Value("${url.fuente.estatica}") String baseUrl) {
     this.baseUrl = baseUrl;
     this.webClient = WebClient.create(this.baseUrl);
   }
 
-  public List<Hecho> importarHechos(Archivo archivo, Fuente fuenteEstatica) {
+  public List<Hecho> importarHechos(Archivo archivo, Fuente fuenteEstatica, CriterioFuente criterio) {
     Flux<Hecho> hechoFlux;
     if (archivo != null) {
       hechoFlux = webClient
           .get()
-          .uri("/{idArchivo}/hechos", archivo.getId())
+          //.uri("/{idArchivo}/hechos", archivo.getId())
+          .uri(uriBuilder -> uriBuilder
+              .path("/{idArchivo}/hechos")
+              .queryParamIfPresent("categoria", Optional.ofNullable(criterio.getCategoria()))
+              .queryParamIfPresent("fechaDesde", Optional.ofNullable(criterio.getFechaDesde()))
+              .queryParamIfPresent("fechaHasta", Optional.ofNullable(criterio.getFechaHasta()))
+              .queryParamIfPresent("provincia", Optional.ofNullable(criterio.getProvincia()))
+              .queryParamIfPresent("localidad", Optional.ofNullable(criterio.getLocalidad()))
+              .build(archivo.getId()))
           .retrieve()
           .bodyToFlux(HechoInputDTO.class)
           .map(this.mapper::mapearHecho);
@@ -63,12 +67,6 @@ public class FuenteEstaticaAdapter {
       hechosImportados.forEach(h -> h.setFuente(fuenteEstatica));
     }
 
-    // seteo provincias
-    try {
-      hechosImportados = this.conversorCoordenadas.setearProvincias(hechosImportados);
-    } catch (Exception e) {
-      System.out.println("Error al setear provincias: " + e.getMessage());
-    }
     return hechosImportados;
 
   }
@@ -106,10 +104,6 @@ public class FuenteEstaticaAdapter {
         .retrieve()
         .toBodilessEntity()
         .block();
-  }
-
-  public void setearProvincias(List<Hecho> hechos) {
-    this.conversorCoordenadas.setearProvincias(hechos);
   }
 
 }

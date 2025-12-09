@@ -27,11 +27,11 @@ public class ColeccionScheduler {
   }
 
   //@Scheduled(cron = "${cron.consensuado}", zone = "${zona.consensuado}")
-  @Scheduled(fixedRate = 60000) //1 minuto
+  @Scheduled(fixedRate = 420000) //7 minutos
   public void consensuarColecciones() {
     //var ayer = LocalDateTime.now().minusDays(1);
     System.out.println("Iniciando consensuar colecciones...");
-    var desde = LocalDateTime.now().minusMinutes(15);
+    var desde = LocalDateTime.now().minusMinutes(7);
     this.coleccionService.consensuarColecciones(desde);
     System.out.println("Consensuado de Colecciones exitoso");
   }

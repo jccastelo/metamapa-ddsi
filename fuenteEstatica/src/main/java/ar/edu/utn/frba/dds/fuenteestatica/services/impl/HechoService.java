@@ -18,13 +18,18 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import ar.edu.utn.frba.dds.fuenteestatica.services.georef.ConversorCoordenadas;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class HechoService implements IHechoService {
   @Autowired
   private IHechoRepository hechoRepository;
+
+  @Autowired
+  private ConversorCoordenadas conversorCoordenadas;
 
   @Override
   public List<Hecho> obtenerHechosDeFuente(Fuente unaFuente)  {
@@ -75,6 +80,22 @@ public class HechoService implements IHechoService {
     return this.hechoToDto(hecho);
   }
 
+  // COMPLETAR UBICACIONES CADA CIERTAS HS
+  @Override
+  @Transactional
+  public void completarUbicaciones() {
+
+    List<Hecho> hechosSinProvincia = this.hechoRepository.findHechosByUbicacion_ProvinciaIsNull();
+
+    try {
+      this.conversorCoordenadas.setearProvincias(hechosSinProvincia);
+    } catch (Exception e) {
+      throw new RuntimeException("Error al setear provincias desde Georef", e);
+    }
+
+    this.hechoRepository.saveAll(hechosSinProvincia);
+  }
+
   private List<HechoOutputDTO> hechosToDto(List<Hecho> hechos) {
     return hechos.stream().map(this::hechoToDto).collect(Collectors.toList());
   }
@@ -87,6 +108,15 @@ public class HechoService implements IHechoService {
     hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
     hechoOutputDTO.setLatitud(hecho.getUbicacion().getLatitud());
     hechoOutputDTO.setLongitud(hecho.getUbicacion().getLongitud());
+
+    if (hecho.getUbicacion().getProvincia() != null) {
+      hechoOutputDTO.setProvincia(hecho.getUbicacion().getProvincia());
+    }
+
+    if (hecho.getUbicacion().getLocalidad() != null) {
+      hechoOutputDTO.setLocalidad(hecho.getUbicacion().getLocalidad());
+    }
+
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     hechoOutputDTO.setOrigen(this.origenToDto(hecho.getOrigen()));

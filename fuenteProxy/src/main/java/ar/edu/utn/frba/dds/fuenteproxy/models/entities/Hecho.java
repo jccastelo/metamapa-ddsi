@@ -44,8 +44,9 @@ public class Hecho {
   @Column(name = "categoria")
   private String categoria;
 
-  @Embedded
-  private Coordenadas ubicacion;
+  @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @JoinColumn(name = "ubicacion_id")
+  private Ubicacion ubicacion;
 
   @Column(name = "fechaAcontecimiento")
   private LocalDateTime fechaAcontecimiento;
