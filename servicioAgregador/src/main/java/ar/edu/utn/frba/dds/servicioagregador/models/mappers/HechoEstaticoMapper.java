@@ -51,10 +51,15 @@ public class HechoEstaticoMapper implements HechoMapper {
     }
 
     if (hechoDto.getCategoria() != null) {
-      var categoriaStr = this.normalizadorService.normalizarCategoria(hechoDto.getCategoria());
-      Categoria categoria = this.categoriaRepository.findByNombre(categoriaStr)
-          .orElseGet(() -> new Categoria(categoriaStr));
-      this.categoriaRepository.save(categoria);
+    var categoriaStr = this.normalizadorService.normalizarCategoria(hechoDto.getCategoria());
+    Categoria categoria = this.categoriaRepository.findByNombre(categoriaStr)
+      .orElse(null);
+      
+      if (categoria == null) {
+        categoria = new Categoria(categoriaStr);
+        this.categoriaRepository.save(categoria);
+      }
+
       hecho.setCategoria(categoria);
     }
 

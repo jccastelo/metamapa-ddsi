@@ -31,8 +31,8 @@ public class ColeccionScheduler {
   public void consensuarColecciones() {
     //var ayer = LocalDateTime.now().minusDays(1);
     System.out.println("Iniciando consensuar colecciones...");
-    var haceUnMinuto = LocalDateTime.now().minusMinutes(1);
-    this.coleccionService.consensuarColecciones(haceUnMinuto);
+    var desde = LocalDateTime.now().minusMinutes(15);
+    this.coleccionService.consensuarColecciones(desde);
     System.out.println("Consensuado de Colecciones exitoso");
   }
 }
