@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.dds.fuenteestatica.services.impl;
 
+import static org.springframework.data.jpa.domain.Specification.where;
+import static ar.edu.utn.frba.dds.fuenteestatica.models.repositories.specs.HechoSpecifications.*;
+
+
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Categoria;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Etiqueta;
 import ar.edu.utn.frba.dds.fuenteestatica.models.domain.Hecho;
@@ -30,6 +34,22 @@ public class HechoService implements IHechoService {
   @Override
   public List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String idArchivo) {
     return this.hechosToDto(this.hechoRepository.findHechosByArchivoOrigen_Id(idArchivo));
+  }
+
+  @Override
+  public List<HechoOutputDTO> buscarHechosPorArchivoYFiltros(String archivoId,
+                                                    String categoriaNombre,
+                                                    LocalDateTime fechaDesde,
+                                                    LocalDateTime fechaHasta,
+                                                    String provincia,
+                                                    String localidad) {
+    var spec = where(archivoOrigenIdEquals(archivoId))
+        .and(categoriaNombreEquals(categoriaNombre))
+        .and(fechaAcontecimientoBetween(fechaDesde, fechaHasta))
+        .and(provinciaEquals(provincia))
+        .and(localidadEquals(localidad));
+
+    return hechoRepository.findAll(spec).stream().map(this::hechoToDto).collect(Collectors.toList());
   }
 
   @Override

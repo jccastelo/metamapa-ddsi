@@ -10,6 +10,13 @@ import java.util.List;
 public interface IHechoService {
   List<Hecho> obtenerHechosDeFuente(Fuente unaFuente);
 
+  List<HechoOutputDTO> buscarHechosPorArchivoYFiltros(String archivoId,
+                                                    String categoriaNombre,
+                                                    LocalDateTime fechaDesde,
+                                                    LocalDateTime fechaHasta,
+                                                    String provincia,
+                                                    String localidad);
+
   List<HechoOutputDTO> obtenerHechosAPartirDeArchivo(String nombrearchivo);
 
   List<HechoOutputDTO> obtenerTodosLosHechos();
