@@ -11,7 +11,7 @@ public class EstadisticasScheduler {
   @Autowired
   private IEstadisticaService estadisticaService;
 
-  @Scheduled(fixedRate = 3600000 * 24,initialDelay = 3600000 * 24) // 24 horas
+  @Scheduled(fixedRate = 3600000 * 24, initialDelay = 3600000 * 24) // 24 horas
   public void generarEstadisticas() {
     this.estadisticaService.generasEstadisticasProvincia();
     this.estadisticaService.generarEstadisticasCategoria();

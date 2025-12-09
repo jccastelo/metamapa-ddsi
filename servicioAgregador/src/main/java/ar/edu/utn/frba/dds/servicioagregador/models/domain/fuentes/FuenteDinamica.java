@@ -34,7 +34,7 @@ public class FuenteDinamica extends Fuente {
 
   @Override
   public List<Hecho> importarHechos(CriterioFuente criterio) {
-    return this.adapter.importarHechos(this);
+    return this.adapter.importarHechos(this, criterio);
   }
 
   @Override

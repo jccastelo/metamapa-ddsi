@@ -121,6 +121,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/servicio_estadisticas_db?useSSL=false&serverTimezone=UTC&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ddsi2025
+      URL_SERVICIOAGREGADOR: http://servicio-agregador:8083/servicioAgregacion
     ports:
       - "8084:8084"
     networks:
