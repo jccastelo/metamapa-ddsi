@@ -47,8 +47,8 @@ public class FuenteProxy extends Fuente {
   }
 
   @Override
-  public List<Hecho> importarHechos() {
-    return this.adapter.importarHechos(this.proxy, this);
+  public List<Hecho> importarHechos(CriterioFuente criterio) {
+    return this.adapter.importarHechos(this.proxy, this, criterio);
   }
 
   @Override
@@ -59,9 +59,5 @@ public class FuenteProxy extends Fuente {
   @Override
   public void eliminarHecho(Hecho hecho) {
     this.adapter.eliminarHecho(hecho);
-  }
-
-  public void agregarProvincias(List<Hecho> hechos) {
-    this.adapter.setearProvincias(hechos);
   }
 }

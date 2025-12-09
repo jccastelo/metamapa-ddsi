@@ -28,9 +28,6 @@ public class HechoProxyMapper implements HechoMapper {
   private ICategoriaRepository categoriaRepository;
 
   @Autowired
-  private IEtiquetaRepository etiquetaRepository;
-
-  @Autowired
   private IArchivoRepository archivoRepository;
 
   @Autowired
@@ -95,16 +92,6 @@ public class HechoProxyMapper implements HechoMapper {
     if (hechoDto.getOrigen() != null) {
       hecho.setOrigen(this.matchearOrigen(hechoDto.getOrigen()));
     }
-
-//    if (hechoDto.getEtiquetasId() != null) {
-//      hecho.setEtiquetas(
-//          hechoDto.getEtiquetasId().stream()
-//              .filter(Objects::nonNull)
-//              .map(this.etiquetaRepository::findEtiquetaById)
-//              .filter(Objects::nonNull)
-//              .collect(Collectors.toList())
-//      );
-//    }
 
     if (hechoDto.getArchivoOrigen() != null) {
       Archivo archivo = this.archivoRepository

@@ -24,4 +24,6 @@ public interface IHechoService {
   List<HechoOutputDTO> obtenerLosHechosDesde(LocalDateTime fecha);
 
   HechoOutputDTO eliminarHecho(String hechoId, Boolean estaEliminado);
+
+  void completarUbicaciones();
 }

@@ -5,8 +5,11 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.stereotype.Repository;
 
-public interface IHechoRepository extends JpaRepository<Hecho, String> {
+@Repository
+public interface IHechoRepository extends JpaRepository<Hecho, String>, JpaSpecificationExecutor<Hecho> {
 
   //Hecho findById(String id);
 
@@ -19,4 +22,6 @@ public interface IHechoRepository extends JpaRepository<Hecho, String> {
   void delete(Hecho hecho);
 
   List<Hecho> findAll();
+
+  List<Hecho> findHechosByUbicacion_ProvinciaIsNull();
 }

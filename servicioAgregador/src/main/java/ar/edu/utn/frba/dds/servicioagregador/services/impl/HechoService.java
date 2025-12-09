@@ -66,11 +66,6 @@ public class HechoService implements IHechoService {
   }
 
   @Override
-  public List<HechoOutputDTO> obtenerHechosDeFuente(Fuente fuente) {
-    return fuente.importarHechos().stream().map(this::hechoToDto).collect(Collectors.toList());
-  }
-
-  @Override
   public List<Hecho> obtenerHechosRecientes(Fuente fuente, LocalDateTime fecha) {
     return fuente.importarHechosRecientes(fecha);
   }
@@ -307,20 +302,6 @@ public class HechoService implements IHechoService {
       case "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
-  }
-
-
-  // COMPLETAR UBICACIONES CADA CIERTAS HS
-  @Override
-  @Transactional
-  public void completarUbicaciones() {
-
-    List<Hecho> hechosSinProvincia = this.hechoRepository.findHechosByUbicacion_ProvinciaIsNull();
-
-    FuenteEstatica fuenteEstatica = this.fuenteFactory.crearFuenteEstatica();
-    fuenteEstatica.agregarProvincias(hechosSinProvincia);
-
-    this.hechoRepository.saveAll(hechosSinProvincia);
   }
 
 }

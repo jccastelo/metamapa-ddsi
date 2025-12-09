@@ -31,7 +31,7 @@ public abstract class Fuente {
   @Column(name = "tipo")
   protected String tipo;
 
-  public abstract List<Hecho> importarHechos();
+  public abstract List<Hecho> importarHechos(CriterioFuente criterio);
 
   public abstract List<Hecho> importarHechosRecientes(LocalDateTime fecha);
 

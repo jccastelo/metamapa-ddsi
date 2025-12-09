@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.criteriosPertenencia;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.CriterioFuente;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -56,5 +57,28 @@ public class CriterioDePertenencia {
     return this.criterios
         .stream()
         .allMatch(criterio -> criterio.cumpleCriterio(hecho));
+  }
+
+  public CriterioFuente armarCriterioFuente() {
+    CriterioFuente criterioFuente = new CriterioFuente();
+
+    this.getCriterios().forEach(criterio -> {
+      if (criterio instanceof CriterioCategoria) {
+        criterioFuente.setCategoria(((CriterioCategoria) criterio).getCategoria().getNombre());
+      } else if (criterio instanceof CriterioFecha) {
+        var rango = ((CriterioFecha) criterio).getRangoFechas();
+        criterioFuente.setFechaDesde(rango.getFechaInicial());
+        criterioFuente.setFechaHasta(rango.getFechaFinal());
+      } else if (criterio instanceof CriterioUbicacion) {
+        if (((CriterioUbicacion) criterio).getProvincia() != null) {
+          criterioFuente.setProvincia(((CriterioUbicacion) criterio).getProvincia());
+        }
+        if (((CriterioUbicacion) criterio).getLocalidad() != null) {
+          criterioFuente.setLocalidad(((CriterioUbicacion) criterio).getLocalidad());
+        }
+      }
+    });
+
+    return criterioFuente;
   }
 }

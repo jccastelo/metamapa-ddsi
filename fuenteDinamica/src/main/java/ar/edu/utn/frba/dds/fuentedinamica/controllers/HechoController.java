@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.fuentedinamica.controllers;
 
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.ContenidoMultimediaDto;
+import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.FiltroDto;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.services.IHechoService;
@@ -13,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,10 +45,11 @@ public class HechoController {
 
   @GetMapping("/hechos")
   public List<HechoOutputDTO> conseguirTodosLosHechosDeFuente(@RequestParam(required = false) LocalDateTime fechaAlta,
-                                                              @RequestParam(required = false) Boolean enRevision) {
+                                                              @RequestParam(required = false) Boolean enRevision,
+                                                              @ModelAttribute FiltroDto filtros) {
     List<HechoOutputDTO> hechos = new ArrayList<>();
     if (fechaAlta == null && enRevision == null) {
-      hechos = this.hechoService.obtenerTodosLosHechos();
+      hechos = this.hechoService.obtenerHechosPorFiltros(filtros);
     } else if (fechaAlta != null) {
       hechos = this.hechoService.obtenerLosHechosDesde(fechaAlta);
     } else if (enRevision != null) {

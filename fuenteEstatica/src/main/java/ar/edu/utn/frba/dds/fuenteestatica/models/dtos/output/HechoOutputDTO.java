@@ -14,6 +14,8 @@ public class HechoOutputDTO {
   private String categoria;
   private Double latitud;
   private Double longitud;
+  private String provincia;
+  private String localidad;
   private LocalDateTime fechaAcontecimiento;
   private LocalDateTime fechaDeCarga;
   private String origen;

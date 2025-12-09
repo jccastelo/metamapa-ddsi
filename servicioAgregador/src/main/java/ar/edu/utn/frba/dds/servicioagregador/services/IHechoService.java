@@ -12,10 +12,8 @@ import java.util.List;
 public interface IHechoService {
   List<HechoOutputDTO> obtenerTodosLosHechos();
   HechoOutputDTO obtenerHechoById(String id);
-  List<HechoOutputDTO> obtenerHechosDeFuente(Fuente fuente);
   List<Hecho> obtenerHechosRecientes(Fuente fuente, LocalDateTime fecha);
   HechoOutputDTO editarHecho(String id, HechoInputDTO hechoDto);
-  void completarUbicaciones();
   List<HechoOutputDTO> getHechosCargaReciente();
   List<HechoOutputDTO> getHechosAcontecimientoReciente();
 }

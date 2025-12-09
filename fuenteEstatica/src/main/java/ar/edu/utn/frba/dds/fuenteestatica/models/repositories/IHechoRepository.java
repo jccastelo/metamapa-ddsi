@@ -15,4 +15,6 @@ public interface IHechoRepository extends JpaRepository<Hecho, String>, JpaSpeci
 
   List<Hecho> findHechosByFechaDeCargaAfter(LocalDateTime fechaAcontecimiento);
 
+  List<Hecho> findHechosByUbicacion_ProvinciaIsNull();
+
 }
