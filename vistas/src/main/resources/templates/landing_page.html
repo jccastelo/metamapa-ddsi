@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Landing</title>
+    <link th:href="@{/css/landing.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Include navbar fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- Hero Section -->
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>MetaMapa</h1>
+            <div class="hero-description">
+                <p><strong>MetaMapa</strong> es una plataforma abierta que convierte la información colectiva en mapas que importan. Aquí, comunidades y organizaciones pueden reportar y visualizar lo que está pasando en su entorno: incendios, contaminación, desapariciones y otras problemáticas que necesitan atención.</p>
+                <p>Usamos un sistema descentralizado que cuida tu privacidad y la calidad de la información. La idea es simple: cuando compartimos datos organizados en tiempo y lugar, podemos entender mejor los problemas y actuar sobre ellos.</p>
+            </div>
+            <div class="cta-group">
+              <a href="/visualizarHechos" class="cta-button navigate">Navegar</a>
+              <a href="/hechos/subir" class="cta-button publish">Publicar</a>
+            </div>
+        </div>
+    </section>
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <!-- Colecciones Section -->
+    <section class="section">
+        <h2>Colecciones Destacadas</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="colecciones">
+                <a th:each="coleccion : ${coleccionesDestacadas}"
+                   th:href="@{/visualizarHechos(coleccionId=${coleccion.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${coleccion.nombre}">Nombre de la Colección</h3>
+                        <small class="card-info" th:text="'Hechos: ' + ${coleccion.tamanio}">Cantidad de hechos</small>
+                    </div>
+                </a>
+                <div th:if="${coleccionesDestacadas == null or coleccionesDestacadas.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay colecciones disponibles</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+
+    <!-- Destacados Section (Hechos recientes por carga) -->
+    <section class="section">
+        <h2>Hechos Recientes</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="destacados">
+                <a th:each="hecho : ${hechosRecientesCarga}"
+                   th:href="@{/hechos/{id}(id=${hecho.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${hecho.titulo}">Título del Hecho</h3>
+                        <small class="card-date" th:if="${hecho.fechaDeCarga}" th:text="${#temporals.format(hecho.fechaDeCarga, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                    </div>
+                </a>
+                <div th:if="${hechosRecientesCarga == null or hechosRecientesCarga.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay hechos recientes disponibles</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+
+    <!-- Hechos Recientes por Acontecimiento Section -->
+    <section class="section">
+        <h2>Hechos Actuales</h2>
+        <div class="section-container">
+            <button class="nav-arrow prev">‹</button>
+            <div class="grid" id="hechos">
+                <a th:each="hecho : ${hechosRecientesAcontecimiento}"
+                   th:href="@{/hechos/{id}(id=${hecho.id})}"
+                   class="card card-link">
+                    <div class="card-content">
+                        <h3 class="card-title" th:text="${hecho.titulo}">Título del Hecho</h3>
+                        <small class="card-date" th:if="${hecho.fechaAcontecimiento}" th:text="${#temporals.format(hecho.fechaAcontecimiento, 'dd/MM/yyyy HH:mm')}">Fecha</small>
+                    </div>
+                </a>
+                <div th:if="${hechosRecientesAcontecimiento == null or hechosRecientesAcontecimiento.isEmpty()}" class="card">
+                    <div class="card-placeholder">No hay hechos disponibles</div>
+                </div>
+            </div>
+            <button class="nav-arrow next">›</button>
+        </div>
+    </section>
+</main>
+
+<!-- Include footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script>
+    // Funcionalidad básica para las flechas de navegación
+    document.querySelectorAll('.nav-arrow').forEach(arrow => {
+        arrow.addEventListener('click', function() {
+            const isNext = this.classList.contains('next');
+            const section = this.parentElement;
+            const grid = section.querySelector('.grid');
+
+            // agregar la lógica para el carousel
+            console.log(isNext ? 'Siguiente' : 'Anterior');
+        });
+    });
+
+    // Funcionalidad del buscador
+    const searchInput = document.querySelector('.search-input');
+    if (searchInput) {
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                console.log('Búsqueda:', this.value);
+            }
+        });
+    }
+
+    const searchButton = document.querySelector('.search-icon');
+    if (searchButton) {
+        searchButton.addEventListener('click', function() {
+            const input = document.querySelector('.search-input');
+            const searchValue = input ? input.value : '';
+            console.log('Búsqueda:', searchValue);
+        });
+    }
+</script>
+
+</body>
+</html>

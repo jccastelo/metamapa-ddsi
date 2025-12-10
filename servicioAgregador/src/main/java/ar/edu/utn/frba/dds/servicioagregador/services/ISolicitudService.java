@@ -13,4 +13,5 @@ public interface ISolicitudService {
   EstadoSolicitudOutputDto cambiarEstadoSolicitud(String solicitudId, EstadoSolicitudInputDto estadoSolicitud);
   SolicitudEliminacionOutputDto conseguirSolicitud(String id);
   List<EstadoSolicitudOutputDto> obtenerEstadosDeSolicitudId(String id);
+  List<SolicitudEliminacionOutputDto> obtenerSolicitudesPendientes();
 }

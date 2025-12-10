@@ -48,7 +48,7 @@ public class Hecho {
   @Embedded
   private Categoria categoria;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "ubicacion_id")
   private Ubicacion ubicacion;
 

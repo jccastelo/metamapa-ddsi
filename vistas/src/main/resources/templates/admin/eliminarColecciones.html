@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eliminar coleccion</title>
+  <link th:href="@{/css/crearColeccion.css}" rel="stylesheet" />
+  <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+  <link th:href="@{/css/footer.css}" rel="stylesheet" />
+  <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Header -->
+  <div th:replace="fragments/navbar :: navbar"></div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <!-- Content Area -->
+    <main class="content-area">
+
+      <!-- Eliminar Colección -->
+      <div class="form-container" id="eliminarColeccion">
+        <div class="form-card">
+          <h2>Eliminar colección</h2>
+
+          <form th:action="@{/admin/eliminarColeccion}" method="post">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Lista de colecciones</label>
+                <select class="form-select" name="coleccionId" required>
+                  <option value="">Seleccione una coleccion</option>
+                  <option th:each="coleccion : ${colecciones}"
+                          th:value="${coleccion.id}"
+                          th:text="'Colección: ' + ${coleccion.nombre}">
+                  </option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary"
+                      style="background: #dc3545;"
+                      onmouseover="this.style.background='#c82333'"
+                      onmouseout="this.style.background='#dc3545'">
+                Eliminar colección
+              </button>
+              <a href="/admin/eliminarColeccion" class="btn btn-secondary">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Footer fragment -->
+  <div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

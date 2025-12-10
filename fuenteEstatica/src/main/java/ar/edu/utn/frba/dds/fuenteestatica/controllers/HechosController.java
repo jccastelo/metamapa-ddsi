@@ -10,11 +10,13 @@ import ar.edu.utn.frba.dds.fuenteestatica.services.impl.HechoService;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import ar.edu.utn.frba.dds.fuenteestatica.models.dtos.FiltroDto;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,8 +56,17 @@ public class HechosController {
   }
 
   @GetMapping("/{idArchivo}/hechos")
-  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String idArchivo) {
-    return this.hechoService.obtenerHechosAPartirDeArchivo(idArchivo);
+  public List<HechoOutputDTO> conseguirHechosDeArchivo(@PathVariable String idArchivo,
+                                                       @ModelAttribute FiltroDto filtroDto) {
+    //return this.hechoService.obtenerHechosAPartirDeArchivo(idArchivo)
+    return this.hechoService.buscarHechosPorArchivoYFiltros(
+        idArchivo,
+        filtroDto.getCategoria(),
+        filtroDto.getFechaDesde(),
+        filtroDto.getFechaHasta(),
+        filtroDto.getProvincia(),
+        filtroDto.getLocalidad()
+    );
   }
 
   @PatchMapping("/hechos/{hechoId}")

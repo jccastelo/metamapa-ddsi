@@ -25,7 +25,6 @@ import java.time.Period;
 public class Contribuyente {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(name = "nombre", nullable = false)

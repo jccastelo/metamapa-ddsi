@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión</title>
+  <!-- Favicon desde recursos estáticos -->
+  <link th:href="@{/images/favicon.png}" rel="icon" type="image/png">
+  <!-- Estilos compartidos -->
+  <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+  <link th:href="@{/css/footer.css}" rel="stylesheet" />
+  <!-- Estilo específico de la página -->
+  <link th:href="@{/css/iniciarSesion.css}" rel="stylesheet" />
+
+
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <div class="map-icon">
+                <svg width="50" height="50" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M20.5,3l-0.16,0.03L15,5.1L9,3L3.36,4.9C3.15,4.97,3,5.15,3,5.38V20.5c0,0.28,0.22,0.5,0.5,0.5l0.16-0.03L9,18.9l6,2.1 l5.64-1.9C20.85,19.03,21,18.85,21,18.62V3.5C21,3.22,20.78,3,20.5,3z M10,5.47l4,1.4v11.66l-4-1.4V5.47z M5,6.46l3-1.01v11.7 l-3,1.01V6.46z M19,17.54l-3,1.01V6.85l3-1.01V17.54z"/>
+                </svg>
+            </div>
+            <h1 class="login-title">Ingresa tus datos</h1>
+            <p class="login-subtitle">Accede a tu cuenta de Metamapa</p>
+        </div>
+
+        <form id="loginForm" class="login-form" th:action="@{/login}" method="post" th:object="${loginRequest}">
+            <input type="hidden" name="redirect" id="redirectInput" th:value="${param.redirect}" />
+
+            <div class="form-group">
+                <label for="username" class="form-label">Usuario</label>
+                <div class="input-with-icon">
+                    <input
+                            id="username"
+                            type="text"
+                            th:field="*{username}"
+                            class="form-input"
+                            placeholder="Ingresa tu usuario"
+                            required
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <div class="input-with-icon">
+                    <input
+                            id="password"
+                            type="password"
+                            th:field="*{password}"
+                            class="form-input"
+                            placeholder="Ingresa tu contraseña"
+                            required
+                    >
+                </div>
+            </div>
+
+            <button id="loginButton" type="submit" class="login-button">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div th:if="${error}" style="color:red; margin-top:10px;">
+            <p th:text="${error}"></p>
+        </div>
+
+
+        <div class="register-section">
+            <p class="register-text">¿No tienes cuenta? Regístrate</p>
+            <a href="/register" class="register-link" id="registerLink">Crear cuenta</a>
+        </div>
+    </div>
+
+    <script>
+      // Rellena el campo hidden 'redirect' con document.referrer si no vino por parámetro.
+      (function() {
+        try {
+          var redirectInput = document.getElementById('redirectInput');
+          if (redirectInput && (!redirectInput.value || redirectInput.value.trim() === '')) {
+            // document.referrer contiene la URL previa (vacío si se accedió directamente)
+            var ref = document.referrer;
+            // Evitar poner /login como referer
+            if (ref && ref.indexOf('/login') === -1) {
+              redirectInput.value = ref;
+            }
+          }
+        } catch (e) {
+          // no romper la página por errores de JS
+          console.warn('No se pudo establecer redirect:', e);
+        }
+      })();
+    </script>
+</body>
+</html>

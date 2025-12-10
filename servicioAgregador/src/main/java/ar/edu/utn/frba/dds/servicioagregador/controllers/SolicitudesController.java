@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -33,8 +34,23 @@ public class SolicitudesController {
     return this.solicitudService.cambiarEstadoSolicitud(solicitudId, estadoSolicitudInputDto);
   }
 
+  @GetMapping("/{solicitudId}/estados")
+  public List<EstadoSolicitudOutputDto> obtenerEstados(@PathVariable String solicitudId) {
+    return this.solicitudService.obtenerEstadosDeSolicitudId(solicitudId);
+  }
+
   @GetMapping
-  public List<SolicitudEliminacionOutputDto> obtenerSolicitudes() {
-    return this.solicitudService.obtenerSolicitudes();
+  public List<SolicitudEliminacionOutputDto> obtenerSolicitudes(@RequestParam(required = false) Boolean pendiente) {
+
+    if (pendiente != null && pendiente) {
+      return this.solicitudService.obtenerSolicitudesPendientes();
+    } else {
+      return this.solicitudService.obtenerSolicitudes();
+    }
+  }
+
+  @GetMapping("/{solicitudId}")
+  public SolicitudEliminacionOutputDto obtenerSolicitud(@PathVariable String solicitudId) {
+    return this.solicitudService.conseguirSolicitud(solicitudId);
   }
 }

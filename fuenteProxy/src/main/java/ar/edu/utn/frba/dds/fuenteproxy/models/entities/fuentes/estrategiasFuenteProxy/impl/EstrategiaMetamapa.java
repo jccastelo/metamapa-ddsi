@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.IInputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.ProxyDto;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.MetamapaResponseDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Coleccion;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Hecho;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
@@ -44,17 +43,23 @@ public class EstrategiaMetamapa implements EstrategiaImportacionProxy {
       return listaDeHechos;
     }
   }
-  public List<Coleccion> obtenerColecciones(){
-    return null;
+
+  @Override
+  public HechoOutputDTO obtenerHechoParticular(String url, String idHecho) {
+    this.webClient = WebClient.builder().baseUrl(url).build();
+    var ruta = "/hechos/" + idHecho;
+
+    return webClient
+        .get()
+        .uri(uriBuilder -> uriBuilder
+            .path(ruta)
+            .build())
+        .retrieve()
+        .bodyToMono(HechoOutputDTO.class)
+        .block();
   }
 
-  public List<Hecho> obtenerHechosDeColeccion(String identificadorColeccion) {
-    return null;
-  }
 
-  public void enviarSolicitudDeEliminacion(){
-
-  }
   @Override
   public HechoOutputDTO convertirAHecho(IInputDTO input) {
     return null;

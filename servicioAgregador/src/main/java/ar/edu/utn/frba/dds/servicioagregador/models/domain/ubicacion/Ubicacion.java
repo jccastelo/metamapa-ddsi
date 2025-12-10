@@ -51,6 +51,11 @@ public class Ubicacion {
     this.altura = altura;
   }
 
+  public Ubicacion(String provincia, String localidad) {
+    this.provincia = provincia;
+    this.localidad = localidad;
+  }
+
   public Double getLatitud() {
     return coordenadas.getLatitud();
   }
@@ -60,18 +65,28 @@ public class Ubicacion {
   }
 
   public boolean esIgualA(Ubicacion otraUbicacion) {
-    return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
+
+    boolean cumple = false;
+
+    if (this.provincia != null) {
+      if (otraUbicacion.getProvincia() != null) {
+        cumple = this.provincia.equals(otraUbicacion.getProvincia());
+      }
+    }
+
+    if (this.localidad != null) {
+      if (otraUbicacion.getLocalidad() != null) {
+        cumple = this.localidad.equals(otraUbicacion.getLocalidad());
+      } else {
+        cumple = false;
+      }
+    }
+
+    return cumple;
+
   }
 
-
-
-
-//Para un print
-  @Override
-  public String toString() {
-    return "{ " +
-        "lat:" + this.coordenadas.getLatitud() +
-        ", long:" + this.coordenadas.getLongitud() +
-        " }";
+  public boolean estaCercaDe(Ubicacion otraUbicacion) {
+    return this.coordenadas.estaCercaDe(otraUbicacion.getCoordenadas(), 0.05);
   }
 }

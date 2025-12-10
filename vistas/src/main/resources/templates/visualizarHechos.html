@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizar Hechos - Metamapa</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link th:href="@{/css/visualizarHechos.css}" rel="stylesheet">
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+<body>
+    <!-- Include navbar fragment -->
+    <div th:replace="fragments/navbar :: navbar"></div>
+    <form id = "my-form" class="form-group" th:action="@{/visualizarHechos}" method="get">
+
+    <!-- Main Content -->
+    <div class="map-and-facts">
+        <!-- Filtros -->
+        <div class="filtros-container">
+            <div class="filters-panel">
+                    <div class="filter-section" id="fact-filters">
+                        <h3>Filtros de Busqueda</h3>
+                        <div class="filter-content">
+                            <label for="colecciones">Colecciones</label>
+                            <select id="colecciones" name="coleccionId" class="form-select">
+                                <option value="" disabled th:selected="${coleccionId == null}">-- Selecciona una colección --</option>
+                <option th:each="coleccion : ${colecciones}"
+                    th:value="${coleccion.id}"
+                    th:text="${coleccion.nombre}"
+                    th:selected="${coleccionId != null and #strings.equals(coleccionId, coleccion.id.toString())}">
+                                </option>
+                            </select>
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
+                                    <input type="radio" name="modoNavegacion" value="IRRESTRICTA" th:checked="${modoNavegacion == null or modoNavegacion == 'IRRESTRICTA'}">
+                                    Navegación irrestricta
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 500;">
+                                    <input type="radio" name="modoNavegacion" value="CURADA" th:checked="${modoNavegacion == 'CURADA'}">
+                                    Navegación Curada
+                                </label>
+                            </div>
+                        </div>
+                        <div class="filter-content">
+                            <div class="form-group">
+                                <label>Categoría</label>
+                                <select class="form-select" name="categoriaId">
+                                    <option value="" th:selected="${categoriaId == null}">-- Selecciona una categoria --</option>
+                                    <option th:each="categoria : ${categorias}"
+                                        th:value="${categoria.id}"
+                                        th:text="${categoria.nombre}"
+                                        th:selected="${#strings.equals(categoriaId, categoria.id)}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Fecha de acontecimiento</label>
+                                    <p>Desde: <input type="date" name="fechaAcontecimientoDesde" class="form-input" placeholder="Desde" th:value="${fechaAcontecimientoDesde}">
+                                    </p>
+
+                                    <p>Hasta: <input type="date" name="fechaAcontecimientoHasta" class="form-input" placeholder="Hasta" th:value="${fechaAcontecimientoHasta}">
+                                    </p>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Provincia</label>
+                                <input type="text" name="provincia" class="form-input" placeholder="Provincia" th:value="${provincia}">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Localidad</label>
+                                <input type="text" name="localidad" class="form-input" placeholder="Localidad" th:value="${localidad}">
+                            </div>
+
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; align-items: stretch;">
+                            <button class="btn-explorar" style="flex: 1;" onclick="this.form.submit()">
+                                Explorar colección
+                            </button>
+                            <button type="button" class="btn-limpiar-filtros" onclick="limpiarFiltros()" title="Limpiar filtros">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="3 6 5 6 21 6"></polyline>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+            </div>
+        </div>
+
+        <!-- Mapa -->
+        <div class="map-container">
+            <div id="mi_mapa"></div>
+        </div>
+    </div>
+            <!-- Facts List -->
+            <div class="facts-list">
+                <h3>Lista de Hechos</h3>
+                <div th:if="${hechos != null and !hechos.isEmpty()}">
+                    <!-- Paginación moderna -->
+                    <div class="pagination-container">
+                        <input type="hidden" id="page" name="page" th:value="${pagina}" form="my-form">
+                        <input type="hidden" id="totalPages" th:value="${paginas}">
+                        <input type="hidden" id="conFiltros" th:value="${conFiltros}">
+                        <input type="hidden" id="esUltimaPaginaConFiltros" th:value="${esUltimaPaginaConFiltros}">
+
+                        <div class="pagination-info">
+                            <span th:if="${conFiltros}">
+                                Página <span th:text="${pagina + 1}"></span>
+                            </span>
+                            <span th:unless="${conFiltros}">
+                                Página <span th:text="${pagina + 1}"></span> de <span th:text="${paginas}"></span>
+                            </span>
+                        </div>
+
+                        <div class="pagination-controls">
+                            <!-- Retroceder -->
+                            <button class="pagination-btn pagination-btn-jump"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${pagina == 0}"
+                                    onclick="navigateToPageWithFilters(Math.max(0, parseInt(document.getElementById('page').value) - (document.getElementById('conFiltros').value === 'true' ? 5 : 10)))">
+                                ««
+                            </button>
+
+                            <!-- Página anterior -->
+                            <button class="pagination-btn pagination-btn-prev"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${pagina == 0}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) - 1)">
+                                ‹ Anterior
+                            </button>
+
+                            <!-- Números de página -->
+                            <div class="pagination-numbers" id="paginationNumbers">
+                                <!-- Se generarán dinámicamente con JavaScript -->
+                            </div>
+
+                            <!-- Página siguiente -->
+                            <button class="pagination-btn pagination-btn-next"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${conFiltros ? esUltimaPaginaConFiltros : pagina >= paginas - 1}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) + 1)">
+                                Siguiente ›
+                            </button>
+
+                            <!-- Avanzar -->
+                            <button class="pagination-btn pagination-btn-jump"
+                                    form="my-form"
+                                    type="button"
+                                    th:disabled="${conFiltros ? esUltimaPaginaConFiltros : pagina >= paginas - 1}"
+                                    onclick="navigateToPageWithFilters(parseInt(document.getElementById('page').value) + (document.getElementById('conFiltros').value === 'true' ? 5 : 10))">
+                                »»
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div th:if="${hechos == null or #lists.isEmpty(hechos)}">
+                    <p>No hay hechos para mostrar. Selecciona una colección.</p>
+                </div>
+
+                <div th:each="hecho : ${hechos}" class="fact-item"
+                     th:onclick="'focusOnMap(' + ${hecho.latitud} + ',' + ${hecho.longitud} + ')'">
+
+                    <a th:href="@{/hechos/{id}(id=${hecho.id})}"><h4 th:text="${hecho.titulo}"></h4></a>
+
+                    <p th:text="${hecho.descripcion}"> </p>
+
+                    <div class="fact-meta">
+                        <span th:text="'Fecha: ' + ${hecho.fechaAcontecimiento}"></span>
+                        <span th:text="'Categoría: ' + ${hecho.categoria}"></span>
+                    </div>
+                </div>
+            </div>
+    </form>
+
+    <!-- Include footer fragment -->
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <!-- Scripts: Leaflet first, then data, then app JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        let facts = /*[[${hechos}]]*/ [];
+        if (facts == null) { facts = []; }
+        /*]]>*/
+    </script>
+    <script th:src="@{/js/visualizarHechos.js}"></script>
+</body>
+</html>

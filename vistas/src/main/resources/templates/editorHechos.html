@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Edición de Hechos</title>
+    <link th:href="@{/css/altaDeHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+</head>
+<body>
+
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<div class="main-wrapper">
+    <div class="container">
+        <div class="page-header">
+            <h1>Editar Hecho</h1>
+        </div>
+
+        <div class="main-content">
+            <form th:action="@{|/hechos/${hecho.id}/editar|}" th:object="${hecho}" method="post">
+                <!-- CSRF Token -->
+                <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <!-- id del hecho -->
+                <input type="hidden" th:field="*{id}" />
+
+                <!-- Campos invisibles para preservar metadata que no se edita en la vista -->
+                <input type="hidden" th:field="*{fechaDeCarga}" />
+                <input type="hidden" th:field="*{estaEliminado}" />
+                <input type="hidden" th:field="*{contribuyente.id}" />
+                <input type="hidden" th:field="*{contribuyente.nombre}" />
+                <input type="hidden" th:field="*{contribuyente.apellido}" />
+                <input type="hidden" th:field="*{contribuyente.fechaDeNacimiento}" />
+                <input type="hidden" th:field="*{contribuyente.estaRegistrado}" />
+
+                <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+                <div class="form-section">
+                    <div class="section-header">Título</div>
+                    <div class="section-content">
+                        <input type="text" th:field="*{titulo}" placeholder="Ingrese el título del acontecimiento" />
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">Descripción</div>
+                    <div class="section-content">
+                        <textarea th:field="*{descripcion}" placeholder="Ingrese una descripción detallada del acontecimiento"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">Categoría</div>
+                    <div class="section-content">
+                        <input type="text" th:field="*{categoria}" placeholder="Ingrese la categoría" />
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">Multimedia</div>
+                    <div class="section-content">
+                        <div id="multimedia-container">
+
+                            <!-- filas existentes de contenido multimedia -->
+
+                            <div class="form-row multimedia-row" th:each="cm, iter : *{contenidoMultimedia}">
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].id}" />
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].path}" />
+
+                                <input type="hidden"
+                                       th:field="*{contenidoMultimedia[__${iter.index}__].eliminado}" />
+
+                                <div class="form-group">
+                                    <label>Descripción</label>
+                                    <input type="text"
+                                           th:field="*{contenidoMultimedia[__${iter.index}__].descripcion}" />
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Tipo</label>
+                                    <select th:field="*{contenidoMultimedia[__${iter.index}__].tipoContenido}">
+                                        <option value="TEXTO">Texto</option>
+                                        <option value="VIDEO">Video</option>
+                                        <option value="AUDIO">Audio</option>
+                                        <option value="FOTO">Foto</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group multimedia-actions">
+                                    <button type="button" class="btn-remove-multimedia" title="Eliminar contenido">
+                                        🗑
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <button type="button" class="add-button" id="add-multimedia">+ Agregar contenido multimedia</button>
+                            <input type="file" id="file-input-multimedia" style="display:none" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">Ubicación</div>
+                    <div class="section-content">
+                        <div id="map"></div>
+                        <div class="coords-display">
+                            <strong>Coordenadas seleccionadas:</strong><br>
+                            <span id="coords-text">Haga clic en el mapa para seleccionar una ubicación</span>
+                        </div>
+
+                        <div style="margin-top: 20px;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="latitud">Latitud</label>
+                                    <input type="text" id="lat-input" th:field="*{latitud}" readonly />
+                                </div>
+                                <div class="form-group">
+                                    <label for="longitud">Longitud</label>
+                                    <input type="text" id="lng-input" th:field="*{longitud}" readonly />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="margin: 20px 0 10px 0;">
+                            <strong style="color: #495057;">Dirección</strong>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="provincia">Provincia</label>
+                                <input type="text" th:field="*{provincia}" />
+                            </div>
+                            <div class="form-group">
+                                <label for="localidad">Localidad</label>
+                                <input type="text" th:field="*{localidad}" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="calle">Calle</label>
+                                <input type="text" th:field="*{calle}" />
+                            </div>
+                            <div class="form-group">
+                                <label for="altura">Altura</label>
+                                <input type="number" th:field="*{altura}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header">Fecha y hora del Acontecimiento</div>
+                    <div class="section-content">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fechaAcontecimiento">Fecha y hora</label>
+                                <input
+                                    type="datetime-local"
+                                    id="fechaAcontecimiento"
+                                    th:field="*{fechaAcontecimiento}"
+                                    class="form-input fecha-acontecimiento-input"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-cancel" onclick="window.history.back()">Cancelar</button>
+                    <button type="submit" class="btn btn-submit">Enviar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    let initialLat = /*[[${hecho.latitud}]]*/ null;
+    let initialLng = /*[[${hecho.longitud}]]*/ null;
+    if (initialLat == null || isNaN(initialLat)) { initialLat = -34.6037; }
+    if (initialLng == null || isNaN(initialLng)) { initialLng = -58.3816; }
+    /*]]>*/
+</script>
+<script src="/js/editorHechos.js">
+
+</script>
+</body>
+</html>

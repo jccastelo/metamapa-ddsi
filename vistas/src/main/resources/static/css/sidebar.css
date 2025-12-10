@@ -1,0 +1,60 @@
+.sidebar{
+    width:300px;
+    background:white;
+    border-radius:15px;
+    padding:2rem;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+    height:fit-content;
+}
+
+.sidebar h3{
+    color:#667eea;
+    margin-bottom:1.5rem;
+    font-size:1.3rem;
+}
+
+.menu-section{
+    margin-bottom:1.5rem;
+}
+
+.menu-section h4{
+    margin:0 0 .75rem 0;
+    font-size:1rem;
+    color:#333;
+    font-weight:600;
+}
+
+.menu-item{
+    display:block;
+    padding:.65rem .75rem;
+    color:#555;
+    text-decoration:none;
+    border-radius:8px;
+    margin-bottom:.4rem;
+    transition:all .18s ease;
+    font-size:.95rem;
+}
+
+.menu-item:hover{
+    background:#f7f9ff;
+    color:#3f51b5;
+}
+
+.menu-item.active{
+    background:#3f51b5;
+    color:#fff;
+}
+
+.menu-item small.badge{
+    background:#e6eefc;
+    color:#1e3a8a;
+    padding:.2rem .5rem;
+    border-radius:999px;
+    margin-left:.5rem;
+    font-size:.75rem;
+}
+
+@media (max-width:768px){
+    .sidebar{ padding:1rem }
+    .menu-item{ padding:.6rem }
+}

@@ -32,7 +32,7 @@ public class EstadoSolicitud {
   @Column(name = "posible_estado")
   private PosibleEstado posibleEstado;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) //TODO sacar tmb cuando lo armemos bien
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "administrador_id")
   private Administrador administrador;
 
@@ -41,6 +41,7 @@ public class EstadoSolicitud {
 
   public EstadoSolicitud() {
     this.posibleEstado = PosibleEstado.PENDIENTE;
+    this.fechaDeRevision = LocalDateTime.now();
   }
 
   public EstadoSolicitud(PosibleEstado posibleEstado, Administrador administrador) {

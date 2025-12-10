@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Metamapa</title>
+    <link th:href="@{/css/edicionDeHechos.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+    <link th:href="@{/css/sidebar.css}" rel="stylesheet" />
+    <style>
+        .hidden { display: none; }
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .hecho-details label { display:block; margin-top: .5rem; font-weight: 600; }
+        .hecho-details span { display:block; margin-top: .25rem; }
+        .info-block { margin-bottom: 1rem; }
+    </style>
+    
+    <script defer th:inline="javascript">
+        /*<![CDATA[*/
+        // Embed pending requests from the model
+        const solicitudes = /*[[${solicitudes}]]*/ [];
+        // Opcional: embed de hechos originales (puede ser array o map {id: hecho})
+        // Para simular this.adminService.obtenerDatosHecho(hechoId)
+        const hechosOriginales = /*[[${hechosOriginales}]]*/ null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lista = document.getElementById('listaSolicitudes');
+            const detalle = document.getElementById('detalleSolicitud');
+            const solicitudIdInput = document.getElementById('solicitudId');
+            const form = document.getElementById('formGestionEdicion');
+
+            const fechaSolicitud = document.getElementById('fechaSolicitud');
+            const usuarioSolicitud = document.getElementById('usuarioSolicitud');
+            const btnVerHecho = document.getElementById('btnVerHecho');
+
+            const tituloAntes = document.getElementById('tituloAntes');
+            const descripcionAntes = document.getElementById('descripcionAntes');
+            const categoriaAntes = document.getElementById('categoriaAntes');
+            const ubicacionAntes = document.getElementById('ubicacionAntes');
+            const fechaAntes = document.getElementById('fechaAntes');
+
+            const tituloDespues = document.getElementById('tituloDespues');
+            const descripcionDespues = document.getElementById('descripcionDespues');
+            const categoriaDespues = document.getElementById('categoriaDespues');
+            const ubicacionDespues = document.getElementById('ubicacionDespues');
+            const fechaDespues = document.getElementById('fechaDespues');
+
+            function fmtFecha(dt) {
+                if (!dt) return '-';
+                // Soporta String ISO o arreglo [yyyy,MM,dd,HH,mm,(ss)]
+                if (Array.isArray(dt)) {
+                    const [y, m, d, hh = 0, mm = 0] = dt;
+                    const pad = n => String(n).padStart(2, '0');
+                    return `${y}-${pad(m)}-${pad(d)} ${pad(hh)}:${pad(mm)}`;
+                }
+                const s = String(dt);
+                return s.replace('T', ' ').substring(0, 16);
+            }
+
+            function fmtUbicacion(h) {
+                if (!h) return '-';
+                const partes = [];
+                if (h.provincia) partes.push(h.provincia);
+                if (h.localidad) partes.push(h.localidad);
+                const addr = [h.calle, h.altura].filter(v => v != null && v !== '').join(' ');
+                if (addr) partes.push(addr.trim());
+                const coords = (h.latitud != null && h.longitud != null)
+                  ? `(lat ${h.latitud}, lon ${h.longitud})`
+                  : null;
+                if (coords) partes.push(coords);
+                return partes.length ? partes.join(', ') : '-';
+            }
+
+            // Simula una llamada a this.adminService.obtenerDatosHecho(hechoId)
+            function obtenerDatosHecho(hechoId) {
+                if (!hechosOriginales) return null;
+                // Si es array, buscamos por id; si es objeto, accedemos por clave
+                if (Array.isArray(hechosOriginales)) {
+                    return hechosOriginales.find(h => String(h.id) === String(hechoId)) || null;
+                }
+                if (typeof hechosOriginales === 'object') {
+                    return hechosOriginales[String(hechoId)] || hechosOriginales[hechoId] || null;
+                }
+                return null;
+            }
+
+            lista.addEventListener('change', function() {
+                const idSel = this.value;
+                if (!idSel) {
+                    detalle.classList.add('hidden');
+                    if (btnVerHecho) {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
+                    return;
+                }
+
+                const solicitud = solicitudes.find(s => String(s.id) === String(idSel));
+                if (!solicitud) {
+                    detalle.classList.add('hidden');
+                    if (btnVerHecho) {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
+                    return;
+                }
+
+                solicitudIdInput.value = solicitud.id;
+                fechaSolicitud.textContent = fmtFecha(solicitud.fechaDeAlta);
+                // Mostrar el solicitante real de la solicitud (no el contribuyente del hecho)
+                const solicitante = solicitud.solicitante;
+                if (solicitante) {
+                    const nombreCompleto = [solicitante.nombre, solicitante.apellido]
+                        .filter(v => v != null && v !== '')
+                        .join(' ')
+                        .trim();
+                    usuarioSolicitud.textContent = nombreCompleto || 'Desconocido';
+                } else {
+                    usuarioSolicitud.textContent = 'Desconocido';
+                }
+
+                // Link al detalle del hecho original
+                if (btnVerHecho) {
+                    const base = btnVerHecho.dataset?.base || '/hechos/';
+                    const hechoId = solicitud.idHecho || solicitud.hechoModificado?.id;
+                    if (hechoId) {
+                        btnVerHecho.href = base + hechoId;
+                        btnVerHecho.setAttribute('aria-disabled', 'false');
+                        btnVerHecho.style.pointerEvents = 'auto';
+                    } else {
+                        btnVerHecho.href = '#';
+                        btnVerHecho.setAttribute('aria-disabled', 'true');
+                        btnVerHecho.style.pointerEvents = 'none';
+                    }
+                }
+
+                // Antes: obtener datos del hecho original
+                const hechoOriginal = obtenerDatosHecho(solicitud.idHecho);
+                if (hechoOriginal) {
+                    tituloAntes.textContent = hechoOriginal.titulo ?? '-';
+                    descripcionAntes.textContent = hechoOriginal.descripcion ?? '-';
+                    categoriaAntes.textContent = hechoOriginal.categoria ?? '-';
+                    ubicacionAntes.textContent = fmtUbicacion(hechoOriginal);
+                    fechaAntes.textContent = fmtFecha(hechoOriginal.fechaAcontecimiento);
+                } else {
+                    tituloAntes.textContent = '-';
+                    descripcionAntes.textContent = '-';
+                    categoriaAntes.textContent = '-';
+                    ubicacionAntes.textContent = '-';
+                    fechaAntes.textContent = '-';
+                }
+
+                // Propuesto: del hechoModificado
+                const h = solicitud.hechoModificado || {};
+                tituloDespues.textContent = h.titulo ?? '-';
+                descripcionDespues.textContent = h.descripcion ?? '-';
+                categoriaDespues.textContent = h.categoria ?? '-';
+                ubicacionDespues.textContent = fmtUbicacion(h);
+                fechaDespues.textContent = fmtFecha(h.fechaAcontecimiento);
+
+                detalle.classList.remove('hidden');
+            });
+
+            // Enviar siempre el id seleccionado, incluso si no se disparó el change
+            form.addEventListener('submit', (e) => {
+                if (!solicitudIdInput.value) {
+                    solicitudIdInput.value = lista.value || '';
+                }
+                if (!solicitudIdInput.value) {
+                    e.preventDefault();
+                    alert('Seleccioná una solicitud antes de enviar.');
+                }
+            });
+        });
+        /*]]>*/
+    </script>
+</head>
+<body>
+<!-- Header fragment -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Sidebar fragment -->
+    <div th:replace="fragments/sidebar :: sidebar"></div>
+
+    <!-- Content Area -->
+    <main class="content-area">
+        <div class="form-container">
+            <div class="form-card">
+                <h2>Gestión de solicitudes de edición de hechos</h2>
+
+                <!-- Selección de solicitud -->
+                <div class="form-group">
+                    <label for="listaSolicitudes">Solicitudes pendientes</label>
+                    <select id="listaSolicitudes" class="form-select">
+                        <option value="">Seleccione una solicitud</option>
+                        <option th:each="solicitud : ${solicitudes}"
+                                th:value="${solicitud.id}"
+                                th:text="'Hecho ' + ${solicitud.hechoModificado.titulo} + ' (' + ${#temporals.format(solicitud.fechaDeAlta, 'dd/MM/yyyy HH:mm')} + ')'">
+                        </option>
+                    </select>
+                </div>
+
+                <form id="formGestionEdicion" th:action="@{/admin/gestionEdicion}" method="post">
+                    <input type="hidden" name="solicitudId" id="solicitudId" />
+                    <input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                    <!-- Detalle de solicitud -->
+                    <div id="detalleSolicitud" class="hidden">
+
+                        <div class="info-block" style="display:flex; justify-content: space-between; align-items:flex-start; gap: 1rem;">
+                            <div>
+                                <strong>Fecha de solicitud:</strong> <span id="fechaSolicitud">-</span><br>
+                                <strong>Usuario solicitante:</strong> <span id="usuarioSolicitud">-</span>
+                            </div>
+                            <a id="btnVerHecho"
+                               class="btn btn-tertiary"
+                               th:attr="data-base=@{/hechos/}"
+                               href="#"
+                               role="button"
+                               aria-label="Ver detalle del hecho"
+                               aria-disabled="true"
+                               style="white-space:nowrap; pointer-events: none;">
+                                Ver detalle
+                            </a>
+                        </div>
+
+                        <!-- Datos antes / después -->
+                        <div class="form-group">
+                            <label>Datos del hecho</label>
+                            <div class="two-column">
+                                <div class="column hecho-details">
+                                    <h4>Antes</h4>
+                                    <label>Título:</label> <span id="tituloAntes">-</span>
+                                    <label>Descripción:</label> <span id="descripcionAntes">-</span>
+                                    <label>Categoría:</label> <span id="categoriaAntes">-</span>
+                                    <label>Ubicación:</label>
+                                    <span id="ubicacionAntes">-</span>
+                                    <label>Fecha del acontecimiento:</label> <span id="fechaAntes">-</span>
+                                </div>
+                                <div class="column hecho-details">
+                                    <h4>Propuesto</h4>
+                                    <label>Título:</label> <span id="tituloDespues">-</span>
+                                    <label>Descripción:</label> <span id="descripcionDespues">-</span>
+                                    <label>Categoría:</label> <span id="categoriaDespues">-</span>
+                                    <label>Ubicación:</label>
+                                    <span id="ubicacionDespues">-</span>
+                                    <label>Fecha del acontecimiento:</label> <span id="fechaDespues">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sugerencia -->
+                        <div class="form-group">
+                            <label for="sugerencia">Sugerencia (opcional)</label>
+                            <textarea id="sugerencia" name="sugerencia" class="textarea" placeholder="Escriba una sugerencia opcional..."></textarea>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="form-actions">
+                            <button type="submit" name="accion" value="confirmar" class="btn btn-primary">Aceptar</button>
+                            <button type="submit" name="accion" value="confirmar-sugerencia" class="btn btn-tertiary">Aceptar con sugerencia</button>
+                            <button type="submit" name="accion" value="rechazar" class="btn btn-secondary">Rechazar</button>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    
+</div>
+
+<!-- Footer fragment -->
+<div th:replace="fragments/footer :: footer"></div>
+
+</body>
+</html>

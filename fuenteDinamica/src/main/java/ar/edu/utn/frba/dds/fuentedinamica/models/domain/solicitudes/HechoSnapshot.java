@@ -8,6 +8,7 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.domain.origen.Origen;
 import ar.edu.utn.frba.dds.fuentedinamica.models.domain.ubicacion.Ubicacion;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -28,6 +29,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -43,14 +45,16 @@ public class HechoSnapshot {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
+  @Column(name = "idHechoOriginal")
+  private String idHechoOriginal;
+
   @Column(name = "titulo")
   private String titulo;
 
   @Column(nullable = true, name = "descripcion")
   private String descripcion;
 
-  @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-  @JoinColumn(name = "categoria_id")
+  @Embedded
   private Categoria categoria;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
@@ -78,12 +82,20 @@ public class HechoSnapshot {
   )
   private List<Etiqueta> etiquetas;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+  @OneToMany(fetch = FetchType.LAZY)
   @JoinColumn(name = "hecho_snap_id")
   private List<ContenidoMultimedia> contenidoMultimedia;
 
   @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "contribuyente_id")
   private Contribuyente contribuyente;
+
+  public void agregarMultimedia(ContenidoMultimedia contenido) {
+
+    if (this.contenidoMultimedia == null) {
+      this.contenidoMultimedia = new ArrayList<>();
+    }
+    this.contenidoMultimedia.add(contenido);
+  }
 
 }

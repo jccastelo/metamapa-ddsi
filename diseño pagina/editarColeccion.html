@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración - Metamapa</title>
+    <link rel="icon" href="C:\Users\cristina\Downloads\Captura de pantalla_5-9-2025_124941_.jpeg" type="image/png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-menu a:hover {
+            color: #87ceeb;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            padding: 8px 15px;
+            transition: background 0.3s ease;
+        }
+
+        .search-container:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .search-input {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            width: 200px;
+            outline: none;
+            margin-right: 10px;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-icon {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .search-icon:hover {
+            color: #87ceeb;
+        }
+
+        .user-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .user-icon:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            gap: 2rem;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .menu-section {
+            margin-bottom: 2rem;
+        }
+
+        .menu-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .menu-item {
+            display: block;
+            padding: 0.75rem;
+            color: #666;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #f0f2ff;
+            color: #667eea;
+        }
+
+        .menu-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Form Container */
+        .form-container {
+            width: 100%;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .form-card h2 {
+            color: #333;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            text-align: center;
+            font-weight: 300;
+        }
+
+        /* Collection Selection */
+        .collection-selector {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .collection-selector h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .collection-search {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .collection-search input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .collection-search button {
+            padding: 0.75rem 1.5rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .collection-search button:hover {
+            background: #5a6fd8;
+        }
+
+        .collection-dropdown {
+            position: relative;
+        }
+
+        .collection-list {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* Criteria and Sources Sections */
+        .criteria-sources-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .criteria-section, .sources-section {
+            padding: 1.5rem;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .criteria-section h4, .sources-section h4 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .criteria-list, .sources-list {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-height: 120px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .criteria-item, .sources-item {
+            padding: 0.5rem;
+            background: #f0f2ff;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 0.2rem 0.5rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .add-btn {
+            padding: 0.5rem 1rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+         /* Footer */
+        .footer {
+            background: #333;
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 2rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        .footer-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #87ceeb, #667eea);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .footer-links h3 {
+            margin-bottom: 1rem;
+            color: #87ceeb;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: #87ceeb;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 2rem auto 0;
+            padding: 2rem 2rem 0;
+            border-top: 1px solid #555;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .social-icon {
+            width: 35px;
+            height: 35px;
+            background: #555;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: #87ceeb;
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="nav-container">
+            <a href="#" class="logo">Metamapa</a>
+            <ul class="nav-menu">
+                <li><a href="#hechos">Hechos</a></li>
+                <li><a href="#colecciones">Colecciones</a></li>
+                <li><a href="#visualizar">Visualizar Hechos</a></li>
+                <li><a href="#legales">Legales</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li>
+                    <div class="search-container">
+                        <input type="text" class="search-input" placeholder="Buscar...">
+                        <button class="search-icon">🔍</button>
+                    </div>
+                </li>
+            </ul>
+            <div class="user-icon">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3>Panel de Administración</h3>
+            
+            <div class="menu-section">
+                <h4>Gestión Hechos</h4>
+                <a href="#" class="menu-item" onclick="showSection('gestionHechos')">Solicitudes de alta</a>
+                <a href="#" class="menu-item" onclick="showSection('solicitudesEdicion')">Solicitudes de edición</a>
+                <a href="#" class="menu-item" onclick="showSection('solicitudesEliminacion')">Solicitudes de eliminación</a>
+                <a href="#" class="menu-item" onclick="showSection('importarArchivo')">Importar archivo</a>
+            </div>
+
+            <div class="menu-section">
+                <h4>Gestión Colecciones</h4>
+                <a href="#" class="menu-item" onclick="showSection('crearColeccion')">Crear colección</a>
+                <a href="#" class="menu-item active" onclick="showSection('editarColeccion')">Editar colección</a>
+                <a href="#" class="menu-item" onclick="showSection('eliminarColeccion')">Eliminar colección</a>
+            </div>
+
+             <div class="menu-section">
+                <h4>Gestión Fuentes</h4>
+                <a href="#" class="menu-item" onclick="showSection('crearFuente')">Crear fuente</a>
+                <a href="#" class="menu-item" onclick="showSection('editarFuente')">Editar fuente</a>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <div class="form-container">
+                <div class="form-card">
+                    <h2>Editar Colección</h2>
+                    
+                    <div id="alertContainer"></div>
+                    
+                    <!-- Collection Selection -->
+                    <div class="collection-selector">
+                        <h3>Lista de colecciones</h3>
+                        <div class="collection-search">
+                            <input type="text" id="collectionSearch" placeholder="Búsqueda por nombre">
+                            <button onclick="searchCollections()">🔍</button>
+                        </div>
+                        <select class="collection-list" id="collectionList" onchange="selectCollection()">
+                            <option value="">Seleccionar colección...</option>
+                            <option value="coleccion1">Colección1</option>
+                            <option value="coleccion2">Historia Argentina</option>
+                            <option value="coleccion3">Eventos Mundiales</option>
+                            <option value="coleccion4">Ciencia y Tecnología</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Collection Details Form -->
+                    <div id="collectionDetails" style="display: none;">
+                        <form id="editCollectionForm">
+                            <div class="form-group">
+                                <label for="collectionName">Nombre:</label>
+                                <input type="text" id="collectionName" class="form-input" placeholder="nombre random textbox editable">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="collectionDescription">Descripción:</label>
+                                <textarea id="collectionDescription" class="form-input form-textarea" placeholder="nombre random textbox editable"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="consensusAlgorithm">Algoritmo de consenso:</label>
+                                <select id="consensusAlgorithm" class="form-select">
+                                    <option value="algoritmo1">Algoritmo de consenso</option>
+                                    <option value="algoritmo2">Mayoría simple</option>
+                                    <option value="algoritmo3">Consenso ponderado</option>
+                                    <option value="algoritmo4">Unanimidad</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Criteria and Sources -->
+                            <div class="criteria-sources-container">
+                                <!-- Criteria Section -->
+                                <div class="criteria-section">
+                                    <h4>
+                                        Lista de criterios de pertenencia
+                                        <span style="background: #007bff; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem;">I</span>
+                                    </h4>
+                                    <div class="criteria-list" id="criteriaList">
+                                        <div class="criteria-item">
+                                            <span>Criterio temporal: 1800-1900</span>
+                                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                                        </div>
+                                        <div class="criteria-item">
+                                            <span>Criterio geográfico: Argentina</span>
+                                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="add-btn" onclick="addCriteria()">Agregar criterio</button>
+                                </div>
+                                
+                                <!-- Sources Section -->
+                                <div class="sources-section">
+                                    <h4>
+                                        Lista de fuentes
+                                        <span style="background: #007bff; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.8rem;">II</span>
+                                    </h4>
+                                    <div class="sources-list" id="sourcesList">
+                                        <div class="sources-item">
+                                            <span>Archivo General de la Nación</span>
+                                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                                        </div>
+                                        <div class="sources-item">
+                                            <span>Biblioteca Nacional</span>
+                                            <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="add-btn" onclick="addSource()">Agregar fuente</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Form Actions -->
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="cancelEdit()">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Aplicar cambios</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+ <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">logo</div>
+            <div class="footer-links">
+                <h3>Legales</h3>
+                <a href="#">Términos y Condiciones</a>
+                <a href="#">Privacidad</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2025 Metamapa</div>
+            <div class="social-icons">
+                <a href="#" class="social-icon">📞</a>
+                <a href="#" class="social-icon">✉️</a>
+                <a href="#" class="social-icon">💼</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let selectedCollection = null;
+
+        // Sample collection data
+        const collections = {
+            'coleccion1': {
+                name: 'Colección1',
+                description: 'Descripción de la primera colección',
+                algorithm: 'algoritmo1'
+            },
+            'coleccion2': {
+                name: 'Historia Argentina',
+                description: 'Eventos históricos de Argentina desde la independencia',
+                algorithm: 'algoritmo2'
+            },
+            'coleccion3': {
+                name: 'Eventos Mundiales',
+                description: 'Principales eventos que marcaron la historia mundial',
+                algorithm: 'algoritmo3'
+            },
+            'coleccion4': {
+                name: 'Ciencia y Tecnología',
+                description: 'Descubrimientos e innovaciones tecnológicas importantes',
+                algorithm: 'algoritmo4'
+            }
+        };
+
+        // Handle menu item clicks
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all items
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+            });
+        });
+
+        // Search collections
+        function searchCollections() {
+            const searchTerm = document.getElementById('collectionSearch').value.toLowerCase();
+            const collectionList = document.getElementById('collectionList');
+            const options = collectionList.querySelectorAll('option');
+            
+            options.forEach(option => {
+                if (option.value === '') return; // Skip placeholder option
+                
+                const optionText = option.textContent.toLowerCase();
+                option.style.display = optionText.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        // Select collection and load details
+        function selectCollection() {
+            const collectionList = document.getElementById('collectionList');
+            const selectedValue = collectionList.value;
+            const collectionDetails = document.getElementById('collectionDetails');
+            
+            if (selectedValue && collections[selectedValue]) {
+                selectedCollection = collections[selectedValue];
+                loadCollectionDetails(selectedValue);
+                collectionDetails.style.display = 'block';
+            } else {
+                collectionDetails.style.display = 'none';
+                selectedCollection = null;
+            }
+        }
+
+        // Load collection details into form
+        function loadCollectionDetails(collectionId) {
+            const collection = collections[collectionId];
+            
+            document.getElementById('collectionName').value = collection.name;
+            document.getElementById('collectionDescription').value = collection.description;
+            document.getElementById('consensusAlgorithm').value = collection.algorithm;
+        }
+
+        // Add new criteria
+        function addCriteria() {
+            const criteriaText = prompt('Ingrese el nuevo criterio:');
+            if (criteriaText && criteriaText.trim()) {
+                const criteriaList = document.getElementById('criteriaList');
+                const criteriaItem = document.createElement('div');
+                criteriaItem.className = 'criteria-item';
+                criteriaItem.innerHTML = `
+                    <span>${criteriaText.trim()}</span>
+                    <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                `;
+                criteriaList.appendChild(criteriaItem);
+            }
+        }
+
+        // Add new source
+        function addSource() {
+            const sourceText = prompt('Ingrese la nueva fuente:');
+            if (sourceText && sourceText.trim()) {
+                const sourcesList = document.getElementById('sourcesList');
+                const sourceItem = document.createElement('div');
+                sourceItem.className = 'sources-item';
+                sourceItem.innerHTML = `
+                    <span>${sourceText.trim()}</span>
+                    <button type="button" class="remove-btn" onclick="removeItem(this)">×</button>
+                `;
+                sourcesList.appendChild(sourceItem);
+            }
+        }
+
+        // Remove item (criteria or source)
+        function removeItem(button) {
+            if (confirm('¿Está seguro de que desea eliminar este elemento?')) {
+                button.parentElement.remove();
+            }
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            if (confirm('¿Está seguro de que desea cancelar? Se perderán todos los cambios no guardados.')) {
+                document.getElementById('collectionList').value = '';
+                document.getElementById('collectionDetails').style.display = 'none';
+                selectedCollection = null;
+                hideAlert();
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('editCollectionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simulate saving
+            const formData = {
+                name: document.getElementById('collectionName').value,
+                description: document.getElementById('collectionDescription').value,
+                algorithm: document.getElementById('consensusAlgorithm').value
+            };
+            
+            // Simple validation
+            if (!formData.name.trim()) {
+                showAlert('El nombre de la colección es obligatorio.', 'error');
+                return;
+            }
+            
+            if (!formData.description.trim()) {
+                showAlert('La descripción de la colección es obligatoria.', 'error');
+                return;
+            }
+            
+            // Simulate API call

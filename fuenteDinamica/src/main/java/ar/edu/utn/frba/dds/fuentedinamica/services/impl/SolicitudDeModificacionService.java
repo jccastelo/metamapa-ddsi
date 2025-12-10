@@ -23,11 +23,15 @@ import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.input.SolicitudDeModificacionInputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuentedinamica.models.dtos.output.SolicitudDeModificacionOutputDTO;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IAdministradorRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IHechoRepository;
+import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.IMultimediaRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.models.repositories.ISolicitudDeModificacionRepository;
 import ar.edu.utn.frba.dds.fuentedinamica.services.ISolicitudDeModificacionService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -40,8 +44,18 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   @Autowired
   private ISolicitudDeModificacionRepository solicitudRepository;
+
   @Autowired
   private IHechoRepository hechoRepository;
+
+  @Autowired
+  private ApiWebService apiWebService;
+
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
+
+  @Autowired
+  private IMultimediaRepository multimediaRepository;
 
   @Override
   public SolicitudDeModificacionOutputDTO crearSolicitud(SolicitudDeModificacionInputDTO solicitudDto) {
@@ -108,8 +122,10 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
       throw new SolicitudNoEncontradaException();
     }
     solicitud.aceptarRevision(LocalDateTime.now(), administrador);
-    solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoARevisar());
+    this.solicitudRepository.save(solicitud);
+    Hecho hecho = solicitud.getHechoARevisar();
+    this.hechoRepository.save(hecho);
+    this.apiWebService.editarHechoEnAgregador(this.hechoToDto(hecho));
   }
 
   @Override
@@ -124,7 +140,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     }
     solicitud.aceptarConSugerencia(LocalDateTime.now(), administrador, comentario);
     solicitudRepository.save(solicitud);
-    hechoRepository.save(solicitud.getHechoARevisar());
+    Hecho hecho = solicitud.getHechoARevisar();
+    this.hechoRepository.save(hecho);
+    this.apiWebService.editarHechoEnAgregador(this.hechoToDto(hecho));
   }
 
   @Override
@@ -141,6 +159,26 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitudRepository.save(solicitud);
   }
 
+  @Override
+  public List<HechoOutputDTO> obtenerHechos() {
+    return this.solicitudRepository.findAll()
+        .stream()
+        .filter(s -> PosibleEstado.PENDIENTE.equals(s.getEstadoRevisionActual()))
+        .map(SolicitudDeModificacion::getHechoARevisar)
+        .map(this::hechoToDto)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<SolicitudDeModificacionOutputDTO> obtenerSolicitudesPendientes() {
+    return this.solicitudRepository.findAll()
+        .stream()
+        .filter(s -> PosibleEstado.PENDIENTE.equals(s.getEstadoRevisionActual()))
+        .map(this::solicitudDeModificacionOutputDTO)
+        .collect(Collectors.toList());
+  }
+
+
 
 
 
@@ -155,6 +193,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     solicitudDto.setHechoModificado(hechoSnapToDto(solicitud.getHechoModificado()));
     solicitudDto.setFechaDeAlta(solicitud.getFechaDeAlta());
     solicitudDto.setEstadosRevision(this.estadosToDto(solicitud.getEstadosRevision()));
+    solicitudDto.setSolicitante(this.contribuyenteToDto(solicitud.getSolicitante()));
     //solicitud.setHistorialModificados(solicitud.getHistorialModificados());
     return solicitudDto;
   }
@@ -183,26 +222,30 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   private AdministradorDto administradorToDto(Administrador administrador) {
     AdministradorDto administradorDto = new AdministradorDto();
+    administradorDto.setId(administrador.getId());
     administradorDto.setNombre(administrador.getNombre());
     administradorDto.setApellido(administrador.getApellido());
     return administradorDto;
   }
 
   private Contribuyente contribuyenteFromDto(ContribuyenteDto contribuyenteDto) {
-    Contribuyente contribuyente = new Contribuyente();
-    contribuyente.setNombre(contribuyenteDto.getNombre());
-    if (contribuyenteDto.getApellido() != null) {
+    Contribuyente contribuyente = this.contribuyenteRepository.findById(contribuyenteDto.getId()).orElse(new Contribuyente());
+
+    if (contribuyente.getId() == null) {
+      contribuyente.setId(contribuyenteDto.getId());
+      contribuyente.setNombre(contribuyenteDto.getNombre());
       contribuyente.setApellido(contribuyenteDto.getApellido());
-    }
-    if (contribuyenteDto.getFechaDeNacimiento() != null) {
       contribuyente.setFechaNacimiento(contribuyenteDto.getFechaDeNacimiento());
+      contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+      this.contribuyenteRepository.save(contribuyente);
     }
-    contribuyente.setEstaRegistrado(contribuyenteDto.getEstaRegistrado());
+
     return contribuyente;
   }
 
   private ContribuyenteDto contribuyenteToDto(Contribuyente contribuyente) {
     ContribuyenteDto contribuyenteDto = new ContribuyenteDto();
+    contribuyenteDto.setId(contribuyente.getId());
     contribuyenteDto.setNombre(contribuyente.getNombre());
     if (contribuyente.getApellido() != null) {
       contribuyenteDto.setApellido(contribuyente.getApellido());
@@ -221,7 +264,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
     hechoOutputDTO.setCategoria(hecho.getCategoria().getNombre());
-    hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
+    //hechoOutputDTO.setEtiquetasId(hecho.getEtiquetas().stream().map(Etiqueta::getId).collect(Collectors.toList()));
     hechoOutputDTO.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     hechoOutputDTO.setFechaDeCarga(hecho.getFechaDeCarga());
     var contenidoMultimedia = hecho.getContenidoMultimedia();
@@ -244,13 +287,14 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
 
     var contribuyente = hecho.getContribuyente();
-    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    hechoOutputDTO.setContribuyente(this.contribuyenteToDto(contribuyente));
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }
 
   private ContenidoMultimediaDto multimediaToDto(ContenidoMultimedia contenidoMultimedia) {
     ContenidoMultimediaDto multimediaDto = new ContenidoMultimediaDto();
+    multimediaDto.setId(contenidoMultimedia.getId());
     multimediaDto.setDescripcion(contenidoMultimedia.getDescripcion());
     multimediaDto.setPath(contenidoMultimedia.getPath());
     multimediaDto.setTipoContenido(this.tipoContenidoToDto(contenidoMultimedia.getTipoContenido()));
@@ -258,29 +302,39 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
   }
 
   private String tipoContenidoToDto(TipoContenido tipoContenido) {
+    if (tipoContenido == null) {
+      return null;
+    }
     return switch (tipoContenido) {
-      case VIDEO -> "Video";
-      case TEXTO -> "Texto";
-      case AUDIO -> "Audio";
-      case FOTO -> "Foto";
-      default -> null;
+      case VIDEO -> "VIDEO";
+      case TEXTO -> "TEXTO";
+      case AUDIO -> "AUDIO";
+      case FOTO -> "FOTO";
     };
   }
 
   private ContenidoMultimedia multimediaFromDto(ContenidoMultimediaDto contenidoMultimediaDto) {
-    ContenidoMultimedia contenidoMultimedia = new ContenidoMultimedia();
+    var id = contenidoMultimediaDto.getId();
+    ContenidoMultimedia contenidoMultimedia = this.multimediaRepository.findById(id).orElse(new ContenidoMultimedia());
+    if (contenidoMultimedia.getId() == null) {
+      contenidoMultimedia.setId(id);
+    }
     contenidoMultimedia.setDescripcion(contenidoMultimediaDto.getDescripcion());
     contenidoMultimedia.setPath(contenidoMultimediaDto.getPath());
     contenidoMultimedia.setTipoContenido(this.tipoContenidoFromDto(contenidoMultimediaDto.getTipoContenido()));
+    this.multimediaRepository.save(contenidoMultimedia);
     return contenidoMultimedia;
   }
 
   private TipoContenido tipoContenidoFromDto(String tipoContenido) {
+    if (tipoContenido == null) {
+      return null;
+    }
     return switch (tipoContenido) {
-      case "Video" -> TipoContenido.VIDEO;
-      case "Texto" -> TipoContenido.TEXTO;
-      case "Audio" -> TipoContenido.AUDIO;
-      case "Foto" -> TipoContenido.FOTO;
+      case "VIDEO" -> TipoContenido.VIDEO;
+      case "TEXTO" -> TipoContenido.TEXTO;
+      case "AUDIO" -> TipoContenido.AUDIO;
+      case "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
   }
@@ -294,8 +348,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     HechoSnapshot hechoSnapshot = new HechoSnapshot();
 
     if (hechoDto.getId() != null) {
-      hechoSnapshot.setId(hechoDto.getId());
+      hechoSnapshot.setIdHechoOriginal(hechoDto.getId());
     }
+
 
     if (hechoDto.getTitulo() != null) {
       hechoSnapshot.setTitulo(hechoDto.getTitulo());
@@ -356,9 +411,15 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     }
 
     if (hechoDto.getContenidoMultimedia() != null) {
-      hechoSnapshot.setContenidoMultimedia(
-          this.multimediasFromDto(hechoDto.getContenidoMultimedia())
-      );
+      hechoDto.getContenidoMultimedia()
+          .forEach(contenidoMultimediaDto -> {
+            ContenidoMultimedia cm = this.multimediaFromDto(contenidoMultimediaDto);
+            hechoSnapshot.agregarMultimedia(cm);
+          });
+    }
+
+    if (hechoDto.getEstaEliminado() != null) {
+      hechoSnapshot.setEstaEliminado(hechoDto.getEstaEliminado());
     }
 
     return hechoSnapshot;
@@ -366,7 +427,7 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
 
   private HechoOutputDTO hechoSnapToDto(HechoSnapshot hecho) {
     HechoOutputDTO hechoOutputDTO = new HechoOutputDTO();
-    hechoOutputDTO.setId(hecho.getId());
+    hechoOutputDTO.setId(hecho.getIdHechoOriginal());
     hechoOutputDTO.setTitulo(hecho.getTitulo());
     hechoOutputDTO.setDescripcion(hecho.getDescripcion());
     if (hecho.getCategoria() != null) {
@@ -395,7 +456,9 @@ public class SolicitudDeModificacionService implements ISolicitudDeModificacionS
     hechoOutputDTO.setAltura(hecho.getUbicacion().getAltura());
 
     var contribuyente = hecho.getContribuyente();
-    hechoOutputDTO.setContribuyente(new ContribuyenteDto(contribuyente.getNombre(), contribuyente.getApellido(), contribuyente.getFechaNacimiento(), contribuyente.getEstaRegistrado()));
+    if (contribuyente != null) {
+      hechoOutputDTO.setContribuyente(this.contribuyenteToDto(contribuyente));
+    }
     hechoOutputDTO.setEstaEliminado(hecho.getEstaEliminado());
     return hechoOutputDTO;
   }

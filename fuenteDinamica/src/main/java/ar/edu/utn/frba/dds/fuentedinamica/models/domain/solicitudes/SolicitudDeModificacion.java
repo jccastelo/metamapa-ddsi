@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -37,7 +38,7 @@ public class SolicitudDeModificacion {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = {CascadeType.MERGE,  CascadeType.PERSIST})
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "contribuyente_id")
   private Contribuyente solicitante;
 
@@ -53,6 +54,7 @@ public class SolicitudDeModificacion {
 
   @OneToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
   @JoinColumn(name = "solicitudModificacion_id")
+  @OrderBy("fechaDeRevision ASC")
   private List<EstadoRevision> estadosRevision;
 
   //private List<HechoSnapshot> historialModificados;
@@ -108,10 +110,11 @@ public class SolicitudDeModificacion {
 
   private Hecho snapshotAHecho(HechoSnapshot hecho) {
     Hecho copia = new Hecho();
+    copia.setId(hecho.getIdHechoOriginal());
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
     copia.setCategoria(hecho.getCategoria());
-    copia.setContenidoMultimedia(hecho.getContenidoMultimedia());
+    hecho.getContenidoMultimedia().forEach(copia::agregarMultimedia);
     copia.setUbicacion(hecho.getUbicacion());
     copia.setFechaAcontecimiento(hecho.getFechaAcontecimiento());
     copia.setOrigen(Origen.CONTRIBUYENTE);
@@ -122,6 +125,7 @@ public class SolicitudDeModificacion {
 
   private HechoSnapshot hechoASnapshot(Hecho hecho) {
     HechoSnapshot copia = new HechoSnapshot();
+    copia.setIdHechoOriginal(hecho.getId());
     copia.setTitulo(hecho.getTitulo());
     copia.setDescripcion(hecho.getDescripcion());
     copia.setCategoria(hecho.getCategoria());

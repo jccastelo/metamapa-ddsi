@@ -19,7 +19,6 @@ import lombok.Setter;
 @Setter
 public class Administrador {
   @Id
-  @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
   @Column(name = "nombre")

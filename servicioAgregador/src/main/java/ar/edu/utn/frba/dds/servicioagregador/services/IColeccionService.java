@@ -11,8 +11,13 @@ import java.util.stream.Collectors;
 
 public interface IColeccionService {
   ColeccionOutputDTO crearColeccion(ColeccionInputDTO coleccionDTO);
+
   Mono<Void> refrescarColecciones();
-  public ColeccionOutputDTO obtenerColeccionPorId(String id);
-  public List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id);
+
+  ColeccionOutputDTO obtenerColeccionPorId(String id);
+
+  List<HechoOutputDTO> obtenerHechosDeColeccionPorId(String id,Integer page, Integer size);
+
   void consensuarColecciones(LocalDateTime fecha);
+
 }

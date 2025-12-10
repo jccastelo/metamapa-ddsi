@@ -10,6 +10,7 @@ import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Coordenadas
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.ubicacion.Ubicacion;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.ICategoriaRepository;
+import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IContribuyenteRepository;
 import ar.edu.utn.frba.dds.servicioagregador.models.repositories.IEtiquetaRepository;
 import ar.edu.utn.frba.dds.servicioagregador.services.INormalizadorService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,9 @@ public class HechoDinamicoMapper implements HechoMapper {
 
   @Autowired
   private IEtiquetaRepository etiquetaRepository;
+
+  @Autowired
+  private IContribuyenteRepository contribuyenteRepository;
 
   @Autowired
   private INormalizadorService normalizadorService;
@@ -86,21 +90,26 @@ public class HechoDinamicoMapper implements HechoMapper {
       hecho.setOrigen(this.matchearOrigen(hechoDto.getOrigen()));
     }
 
-    if (hechoDto.getEtiquetasId() != null) {
-      hecho.setEtiquetas(
-          hechoDto.getEtiquetasId().stream()
-              .filter(Objects::nonNull)
-              .map(this.etiquetaRepository::findEtiquetaById)
-              .filter(Objects::nonNull)
-              .collect(Collectors.toList())
-      );
-    }
+//    if (hechoDto.getEtiquetasId() != null) {
+//      hecho.setEtiquetas(
+//          hechoDto.getEtiquetasId().stream()
+//              .filter(Objects::nonNull)
+//              .map(this.etiquetaRepository::findEtiquetaById)
+//              .filter(Objects::nonNull)
+//              .collect(Collectors.toList())
+//      );
+//    }
 
     if (hechoDto.getContribuyente() != null) {
-      Contribuyente contribuyente = new Contribuyente();
-      contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
-      contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
-      contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+      Contribuyente contribuyente = this.contribuyenteRepository.findById(hechoDto.getContribuyente().getId()).orElse(new Contribuyente());
+      if (contribuyente.getId() == null) {
+        contribuyente.setId(hechoDto.getContribuyente().getId());
+        contribuyente.setNombre(hechoDto.getContribuyente().getNombre());
+        contribuyente.setApellido(hechoDto.getContribuyente().getApellido());
+        contribuyente.setFechaNacimiento(hechoDto.getContribuyente().getFechaDeNacimiento());
+        this.contribuyenteRepository.save(contribuyente);
+      }
+
       hecho.setContribuyente(contribuyente);
     }
 
@@ -109,6 +118,7 @@ public class HechoDinamicoMapper implements HechoMapper {
           hechoDto.getContenidoMultimedia().stream()
               .map(dto -> {
                 ContenidoMultimedia cm = new ContenidoMultimedia();
+                cm.setId(dto.getId());
                 cm.setPath(dto.getPath());
                 cm.setDescripcion(dto.getDescripcion());
                 cm.setTipoContenido(this.tipoContenidoFromDto(dto.getTipoContenido()));
@@ -135,10 +145,10 @@ public class HechoDinamicoMapper implements HechoMapper {
 
   private TipoContenido tipoContenidoFromDto(String tipoContenido) {
     return switch (tipoContenido) {
-      case "Video" -> TipoContenido.VIDEO;
-      case "Texto" -> TipoContenido.TEXTO;
-      case "Audio" -> TipoContenido.AUDIO;
-      case "Foto" -> TipoContenido.FOTO;
+      case "VIDEO" -> TipoContenido.VIDEO;
+      case "TEXTO" -> TipoContenido.TEXTO;
+      case "AUDIO" -> TipoContenido.AUDIO;
+      case "FOTO" -> TipoContenido.FOTO;
       default -> null;
     };
   }

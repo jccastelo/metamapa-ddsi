@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -30,9 +31,9 @@ public abstract class Fuente {
   @Column(name = "tipo")
   protected String tipo;
 
-  public abstract List<Hecho> importarHechos();
+  public abstract List<Hecho> importarHechos(CriterioFuente criterio);
 
-  public abstract List<Hecho> importarHechosRecientes();
+  public abstract List<Hecho> importarHechosRecientes(LocalDateTime fecha);
 
   public abstract void eliminarHecho(Hecho hecho);
 }

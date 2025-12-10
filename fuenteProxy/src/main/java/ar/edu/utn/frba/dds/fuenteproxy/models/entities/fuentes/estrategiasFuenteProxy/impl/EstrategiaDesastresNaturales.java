@@ -7,7 +7,6 @@ import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.input.DesastresNaturalesRespo
 import ar.edu.utn.frba.dds.fuenteproxy.models.dtos.output.HechoOutputDTO;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.Proxy;
 import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.EstrategiaImportacionProxy;
-import ar.edu.utn.frba.dds.fuenteproxy.models.entities.fuentes.estrategiasFuenteProxy.impl.headers.Authorization;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,22 +19,24 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Getter
 @Setter
 public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy {
-  //private Authorization accessToken;
+
   private final String accessTokenString;
   private WebClient webClient;
-  public EstrategiaDesastresNaturales(WebClient webClient1) {
+  public EstrategiaDesastresNaturales(WebClient webClient) {
     Properties props = new Properties();
+    String ayuda;
     try {
       props.load(getClass().getClassLoader().getResourceAsStream("application.properties"));
       this.accessTokenString = props.getProperty("desastres_auto");
+      ayuda = props.getProperty("desastres_url");
     } catch (IOException e) {
       throw new RuntimeException("No se pudo leer el archivo de configuración", e);
     }
-    webClient1 = WebClient.builder()
+
+    this.webClient = WebClient.builder()
+        .baseUrl(ayuda)
         .defaultHeaders(headers -> headers.set(HttpHeaders.AUTHORIZATION, this.accessTokenString))
         .build();
-
-    this.webClient = webClient1;
 
     //System.out.printf("Creando WebClient\n\n\n\n\n%s\n\n\n\n\n\n",this.accessTokenString);
   }
@@ -46,7 +47,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
     hechoDTO.setId(inputOriginal.getId());
     hechoDTO.setTitulo(inputOriginal.getTitulo());
     hechoDTO.setDescripcion(inputOriginal.getDescripcion());
-    hechoDTO.setCategoriasId(List.of(inputOriginal.getCategoria()));
+    hechoDTO.setCategoria(inputOriginal.getCategoria());
     hechoDTO.setLatitud(inputOriginal.getLatitud());
     hechoDTO.setLongitud(inputOriginal.getLongitud());
     hechoDTO.setFechaAcontecimiento(inputOriginal.getFecha_hecho());
@@ -58,7 +59,7 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
   public List<HechoOutputDTO> obtenerHechosDeFuente(String urlServicio, Proxy proxy) {
     if(urlServicio == null) throw new NullPointerException("La url del servicio esta vacia");
 
-    WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
+    //WebClient webClient = WebClient.builder().baseUrl(urlServicio).build();
     //System.out.printf("\n\n\n\n\n\n\n\n\n\n\nhola%sadios\n\n\n\n\n\n\n\n\n\n\n",urlServicio);
     AtomicInteger page = new AtomicInteger(1);
     Integer perPage = 100;
@@ -90,5 +91,19 @@ public class EstrategiaDesastresNaturales implements EstrategiaImportacionProxy 
       }
     } while (listaDePagina != null && !listaDePagina.isEmpty());
     return listaCompleta;
+  }
+
+  @Override
+  public HechoOutputDTO obtenerHechoParticular(String url, String idHecho) {
+    return this.webClient
+        .get()
+        .uri(uriBuilder -> uriBuilder
+            .path("/api/desastres/{id}")
+            .build(idHecho))
+        .header(HttpHeaders.AUTHORIZATION, this.accessTokenString)
+        .retrieve()
+        .bodyToMono(DesastresNaturalesInputDTO.class)
+        .map(this::convertirAHecho)
+        .block();
   }
 }

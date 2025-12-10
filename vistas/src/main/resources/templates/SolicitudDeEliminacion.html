@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metamapa - Solicitud de eliminacion</title>
+    <link th:href="@{/css/solicitudDeEliminacion.css}" rel="stylesheet" />
+    <link th:href="@{/css/navbar.css}" rel="stylesheet" />
+    <link th:href="@{/css/footer.css}" rel="stylesheet" />
+</head>
+
+<body>
+    <!-- Header -->
+<div th:replace="fragments/navbar :: navbar"></div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="page-header">
+                <div class="user-icon">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    
+                    </svg>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <h1>SOLICITUD DE ELIMINACIÓN</h1>
+
+                <form th:action="@{'/hechos/' + ${hechoId} + '/eliminar'}" method="post">
+                    <div class="form-section">
+                        <div class="section-header" >Título del Hecho</div>
+                        <div class="section-content">
+                            <div style="display:flex; gap: 1rem; flex-wrap: wrap;">
+                                <div> <span th:text="${hecho != null && hecho.titulo != null} ? ${hecho.titulo} : 'Hecho'">-</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <div class="section-header">Motivo</div>
+                        <div class="section-content">
+                            <textarea name="motivo" placeholder="Ingrese el motivo de la solicitud" required minlength="500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons" style="display:flex; gap: 1rem;">
+                        <a class="btn btn-cancel" th:href="@{'/hechos/' + ${hechoId}}">CANCELAR</a>
+                        <button type="submit" class="btn btn-submit">ENVIAR</button>
+                    </div>
+
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+
+ <!-- Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+
+    <script>
+        // Buscador (si existe en layout)
+        const searchInput = document.querySelector('.search-input');
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('Búsqueda:', this.value);
+                }
+            });
+        }
+        const searchIcon = document.querySelector('.search-icon');
+        if (searchIcon) {
+            searchIcon.addEventListener('click', function() {
+                const searchValue = searchInput ? searchInput.value : '';
+                console.log('Búsqueda:', searchValue);
+            });
+        }
+    </script>
+</body>
+</html>

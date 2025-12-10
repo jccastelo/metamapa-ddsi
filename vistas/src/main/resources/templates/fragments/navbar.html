@@ -1,0 +1,66 @@
+<!-- Navbar fragment -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+<header th:fragment="navbar" class="header">
+    <div class="nav-container">
+        <a href="/home" class="logo">Metamapa</a>
+        <ul class="nav-menu">
+            <li><a th:href="@{/visualizarHechos}">Visualizar Hechos</a></li>
+            <li><a href="/legales">Legales</a></li>
+            <li><a th:href="@{/estadisticas}">Estadisticas</a></li>
+        </ul>
+
+        <div class="user-section" style="display: flex; align-items: center; gap: 12px;">
+            <!-- Si el usuario está autenticado -->
+            <div th:if="${#authorization.expression('isAuthenticated()')}"
+                 style="display: flex; align-items: center; gap: 12px;">
+
+
+                <!-- 🔨 Botón visible solo para ADMINISTRADOR -->
+                <a th:if="${#authorization.expression('hasRole(''ADMINISTRADOR'')')}"
+                   th:href="@{/admin}"
+                   title="Panel de Administración"
+                   class="auth-button">
+                    🔨
+                </a>
+
+
+            <span th:text="${#authentication.name}"
+                  style="font-weight: 500; color: #f0f0f0;"></span>
+
+                <!-- Botón de logout estilizado -->
+                <form th:action="@{/logout}" method="post" style="margin: 0;">
+                    <button type="submit"
+                            class="auth-button">
+                        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M16 13v-2H7V8l-5 4 5 4v-3h9zm3-10H5c-1.1 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4
+                             c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5
+                             c0-1.1-.9-2-2-2z"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Si NO está autenticado -->
+            <a th:unless="${#authorization.expression('isAuthenticated()')}"
+               th:href="@{/login}"
+               class="auth-button">
+                <span>Login</span>
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4
+                     -4 1.79-4 4 1.79 4 4 4zm0 2
+                     c-2.67 0-8 1.34-8 4v2h16v-2
+                     c0-2.66-5.33-4-8-4z"/>
+                </svg>
+            </a>
+        </div>
+
+    </div>
+</header>
+
+</body>
+</html>

@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.adapters;
 
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.Hecho;
+import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.CriterioFuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Fuente;
 import ar.edu.utn.frba.dds.servicioagregador.models.domain.fuentes.Proxy;
 import ar.edu.utn.frba.dds.servicioagregador.models.dtos.input.HechoInputDTO;
@@ -14,6 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class FuenteProxyAdapter {
@@ -28,11 +30,18 @@ public class FuenteProxyAdapter {
     this.webClient = WebClient.create(this.baseUrl);
   }
 
-  public List<Hecho> importarHechos(Proxy proxy, Fuente fuente) {
+  public List<Hecho> importarHechos(Proxy proxy, Fuente fuente, CriterioFuente criterio) {
     List<Hecho> hechos;
     hechos = webClient
         .get()
-        .uri("/{proxyId}/hechos", proxy.getId())
+        .uri(uriBuilder -> uriBuilder
+            .path("/{proxyId}/hechos")
+            .queryParamIfPresent("categoria", Optional.ofNullable(criterio.getCategoria()))
+            .queryParamIfPresent("fechaDesde", Optional.ofNullable(criterio.getFechaDesde()))
+            .queryParamIfPresent("fechaHasta", Optional.ofNullable(criterio.getFechaHasta()))
+            .queryParamIfPresent("provincia", Optional.ofNullable(criterio.getProvincia()))
+            .queryParamIfPresent("localidad", Optional.ofNullable(criterio.getLocalidad()))
+            .build(proxy.getId()))
         .retrieve()
         .bodyToFlux(HechoInputDTO.class)
         .map(hechoDto -> this.mapper.mapearHecho(hechoDto))
@@ -42,6 +51,7 @@ public class FuenteProxyAdapter {
     if (hechos != null) {
       hechos.forEach(hecho -> hecho.setFuente(fuente));
     }
+
     return hechos;
   }
 

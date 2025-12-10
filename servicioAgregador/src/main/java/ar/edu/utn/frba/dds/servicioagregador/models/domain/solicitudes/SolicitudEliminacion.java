@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,7 +36,7 @@ public class SolicitudEliminacion {
   @GeneratedValue(strategy = GenerationType.UUID)
   private String id;
 
-  @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL) // TODO sacar cdo armemos bn esto
+  @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "solicitante_id")
   private Contribuyente solicitante;
 
@@ -49,8 +50,9 @@ public class SolicitudEliminacion {
   @Column(name = "fecha_solicitud")
   private LocalDateTime fechaSolicitud;
 
-  @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+  @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
   @JoinColumn(name = "solicitud_id")
+  @OrderBy("fechaDeRevision ASC")
   private List<EstadoSolicitud> estadosDeSolicitud;
 
   @Column(name = "esSpam")
@@ -62,7 +64,6 @@ public class SolicitudEliminacion {
     this.hechoAEliminar = hechoAEliminar;
     this.motivoSolicitud = motivoSolicitud;
     this.estadosDeSolicitud = new ArrayList<>();
-    this.estadosDeSolicitud.add(new EstadoSolicitud());
     this.fechaSolicitud = LocalDateTime.now();
     this.esSpam = false;
   }
@@ -81,6 +82,10 @@ public class SolicitudEliminacion {
     this.hechoAEliminar.setEstaEliminado(false);
     this.esSpam = true;
     this.estadosDeSolicitud.add(new EstadoSolicitud(PosibleEstado.RECHAZADA));
+  }
+
+  public void agregarEstadoPendiente() {
+    this.estadosDeSolicitud.add(new EstadoSolicitud());
   }
 
   public PosibleEstado getEstadoSolicitudActual() {
